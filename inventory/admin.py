@@ -1,8 +1,7 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 
 from .models import Receipt, ReceiptItem, StockMovement, Transfer, TransferItem
 from .services import post_receipt, post_transfer
-
 
 @admin.register(StockMovement)
 class StockMovementAdmin(admin.ModelAdmin):
@@ -32,7 +31,9 @@ class DocumentAdmin(admin.ModelAdmin):
 
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)
-        type(self).post_function(form.instance)
+        warnings = type(self).post_function(form.instance) or []
+        for warning in warnings:
+            self.message_user(request, warning, messages.WARNING)
 
     def has_delete_permission(self, request, obj=None):
         return False  # الإلغاء سيأتي في خطوة لاحقة، والحذف يترك حركات يتيمة
