@@ -11,6 +11,7 @@ from django.db import models
 from django.utils import timezone
 
 from catalog.models import Branch, Product
+from core.models import Cancellable, item_label
 
 
 class StockMovement(models.Model):
@@ -53,7 +54,9 @@ class StockMovement(models.Model):
 positive_qty = MinValueValidator(Decimal('0.001'), 'الكمية يجب أن تكون أكبر من صفر.')
 
 
-class Receipt(models.Model):
+class Receipt(Cancellable):
+    has_stock_movements = True
+
     branch = models.ForeignKey(Branch, on_delete=models.PROTECT, verbose_name='الفرع المستلِم')
     date = models.DateField('التاريخ', default=timezone.localdate)
     source_note = models.CharField('المصدر', max_length=255, blank=True,
@@ -66,6 +69,7 @@ class Receipt(models.Model):
         verbose_name = 'سند تنزيل'
         verbose_name_plural = 'سندات التنزيل'
         ordering = ['-date', '-id']
+        permissions = [('cancel_receipt', 'يمكنه إلغاء سند التنزيل')]
 
     def __str__(self):
         return f'سند تنزيل #{self.pk} - {self.branch}'
@@ -80,8 +84,13 @@ class ReceiptItem(models.Model):
         verbose_name = 'بند'
         verbose_name_plural = 'البنود'
 
+    def __str__(self):
+        return item_label(self)
 
-class Transfer(models.Model):
+
+class Transfer(Cancellable):
+    has_stock_movements = True
+
     from_branch = models.ForeignKey(Branch, on_delete=models.PROTECT,
                                     related_name='transfers_out', verbose_name='من فرع')
     to_branch = models.ForeignKey(Branch, on_delete=models.PROTECT,
@@ -96,6 +105,7 @@ class Transfer(models.Model):
         verbose_name = 'تحويل'
         verbose_name_plural = 'التحويلات بين الفروع'
         ordering = ['-date', '-id']
+        permissions = [('cancel_transfer', 'يمكنه إلغاء التحويل')]
 
     def __str__(self):
         return f'تحويل #{self.pk}: {self.from_branch} ← {self.to_branch}'
@@ -113,3 +123,6 @@ class TransferItem(models.Model):
     class Meta:
         verbose_name = 'بند'
         verbose_name_plural = 'البنود'
+
+    def __str__(self):
+        return item_label(self)

@@ -17,6 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
+admin.site.site_header = 'عبر المحيط للأخشاب'
+admin.site.site_title = 'عبر المحيط للأخشاب'
+admin.site.index_title = 'لوحة الإدارة'
+
 urlpatterns = [
     path('admin/', admin.site.urls),
 ]

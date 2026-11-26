@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'core',
     'catalog',
     'inventory',
     'sales',
@@ -105,13 +106,17 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'ar'
 
 TIME_ZONE = 'Asia/Amman'
 
 USE_I18N = True
 
 USE_TZ = True
+
+# تنسيق العرض المعتاد في الأردن: 3,591.250 والتاريخ Y-m-d (انظر config/formats/ar/formats.py)
+FORMAT_MODULE_PATH = 'config.formats'
+USE_THOUSAND_SEPARATOR = True
 
 
 # Static files (CSS, JavaScript, Images)

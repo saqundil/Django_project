@@ -1,3 +1,4 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib import messages
@@ -12,8 +13,8 @@ from catalog.models import Branch, Customer, Product
 from inventory.models import StockMovement
 from inventory.services import add_opening_stock, stock_balance
 
-from .models import Sale, SaleItem
-from .services import post_sale
+from .models import Payment, Sale, SaleItem
+from .services import customer_balance, customer_statement, post_sale, suggest_price
 
 
 class SalesTestBase(TestCase):
@@ -243,3 +244,297 @@ class SaleAdminTests(SalesTestBase):
         self.assertEqual(Sale.objects.count(), 0)
         self.assertEqual(SaleItem.objects.count(), 0)
         self.assertFalse(StockMovement.objects.filter(kind=StockMovement.Kind.SALE).exists())
+
+
+# ---------------------------------------------------------------- customer accounts
+
+class CustomerAccountTestBase(SalesTestBase):
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.customer.opening_balance = Decimal('50')
+        cls.customer.save()
+        cls.other_customer = Customer.objects.create(name='أبو خالد')
+
+    def credit_sale(self, items, paid='0', date=None, customer=None):
+        sale = Sale.objects.create(branch=self.shop, kind=Sale.Kind.CREDIT,
+                                   customer=customer or self.customer, date=date or self.today,
+                                   paid_at_sale=Decimal(paid))
+        for product, qty, price in items:
+            SaleItem.objects.create(sale=sale, product=product,
+                                    qty=Decimal(qty), unit_price=Decimal(price))
+        post_sale(sale)
+        sale.refresh_from_db()
+        return sale
+
+    def payment(self, amount, date=None, note='', customer=None):
+        return Payment.objects.create(customer=customer or self.customer, branch=self.shop,
+                                      date=date or self.today, amount=Decimal(amount), note=note)
+
+
+class CustomerBalanceTests(CustomerAccountTestBase):
+
+    # A1
+    def test_balance_follows_rule(self):
+        self.credit_sale([(self.pine, '10', '10')], paid='30')   # 100 مدفوع منها 30
+        self.payment('20')
+        self.assertEqual(customer_balance(self.customer), Decimal('100'))  # 50 + 100 − 30 − 20
+
+    # A2
+    def test_cash_sale_with_customer_does_not_change_balance(self):
+        before = customer_balance(self.customer)
+        sale = self.make_sale([(self.pine, '3', '10')], customer=self.customer)
+        post_sale(sale)
+        sale.refresh_from_db()
+        self.assertEqual(sale.total, Decimal('30'))
+        self.assertEqual(before, Decimal('50'))
+        self.assertEqual(customer_balance(self.customer), before)
+
+    # A3
+    def test_editing_credit_sale_then_post_updates_balance(self):
+        sale = self.credit_sale([(self.pine, '2', '10')])
+        self.assertEqual(customer_balance(self.customer), Decimal('70'))
+
+        item = sale.items.get()
+        item.qty = Decimal('5')
+        item.save()
+        post_sale(sale)
+        self.assertEqual(customer_balance(self.customer), Decimal('100'))
+
+
+class CustomerStatementTests(CustomerAccountTestBase):
+
+    # A4
+    def test_statement_order_opening_row_and_final_balance(self):
+        d1 = self.today - timedelta(days=3)
+        d2 = self.today - timedelta(days=2)
+        d3 = self.today - timedelta(days=1)
+        # أُدخلت بترتيب مختلف عن ترتيب التواريخ
+        sale2 = self.credit_sale([(self.mdf, '1', '40')], date=d3)
+        pay = self.payment('25', date=d2)
+        sale1 = self.credit_sale([(self.pine, '2', '30')], paid='15', date=d1)
+
+        rows = customer_statement(self.customer)
+        self.assertEqual(len(rows), 5)
+
+        self.assertIsNone(rows[0]['date'])
+        self.assertEqual(rows[0]['description'], 'رصيد افتتاحي')
+        self.assertEqual(rows[0]['balance'], Decimal('50'))
+
+        self.assertIn(f'فاتورة #{sale1.pk}', rows[1]['description'])
+        self.assertEqual(rows[1]['debit'], Decimal('60'))
+        self.assertEqual(rows[2]['description'], f'مدفوع عند استلام فاتورة #{sale1.pk}')
+        self.assertEqual(rows[2]['credit'], Decimal('15'))
+        self.assertEqual(rows[2]['date'], d1)
+        self.assertIn(f'دفعة #{pay.pk}', rows[3]['description'])
+        self.assertIn(f'فاتورة #{sale2.pk}', rows[4]['description'])
+
+        dates = [row['date'] for row in rows[1:]]
+        self.assertEqual(dates, sorted(dates))
+        self.assertEqual([row['balance'] for row in rows],
+                         [Decimal(v) for v in ('50', '110', '95', '70', '110')])
+        self.assertEqual(rows[-1]['balance'], customer_balance(self.customer))
+
+    # A5
+    def test_same_day_sale_and_payment_ordered_by_entry_time(self):
+        sale = self.credit_sale([(self.pine, '1', '10')], paid='4')
+        pay = self.payment('5')
+
+        # الدفعة أُدخلت قبل الفاتورة بساعة، رغم أن رقمها أكبر
+        Payment.objects.filter(pk=pay.pk).update(created_at=sale.created_at - timedelta(hours=1))
+        rows = customer_statement(self.customer)
+        self.assertIn(f'دفعة #{pay.pk}', rows[1]['description'])
+        self.assertIn(f'فاتورة #{sale.pk}', rows[2]['description'])
+        self.assertEqual(rows[3]['description'], f'مدفوع عند استلام فاتورة #{sale.pk}')
+
+        # والعكس: الدفعة بعد الفاتورة بساعة
+        Payment.objects.filter(pk=pay.pk).update(created_at=sale.created_at + timedelta(hours=1))
+        rows = customer_statement(self.customer)
+        self.assertIn(f'فاتورة #{sale.pk}', rows[1]['description'])
+        self.assertEqual(rows[2]['description'], f'مدفوع عند استلام فاتورة #{sale.pk}')
+        self.assertIn(f'دفعة #{pay.pk}', rows[3]['description'])
+        self.assertEqual(rows[-1]['balance'], customer_balance(self.customer))
+
+
+class SuggestPriceTests(CustomerAccountTestBase):
+
+    # A6
+    def test_suggest_price(self):
+        self.assertEqual(suggest_price(self.customer, self.pine), Decimal('12.500'))
+
+        self.credit_sale([(self.pine, '1', '11')], date=self.today - timedelta(days=5))
+        self.credit_sale([(self.pine, '1', '11.750')], date=self.today - timedelta(days=1))
+        # فاتورة أقدم تاريخًا أُدخلت لاحقًا: لا يجب أن تغلب
+        self.credit_sale([(self.pine, '1', '9')], date=self.today - timedelta(days=10))
+        self.assertEqual(suggest_price(self.customer, self.pine), Decimal('11.750'))
+
+        self.assertEqual(suggest_price(self.other_customer, self.pine), Decimal('12.500'))
+        self.assertEqual(suggest_price(self.customer, self.mdf), Decimal('8'))
+        self.assertEqual(suggest_price(None, self.pine), Decimal('12.500'))
+
+
+class CustomerAdminTests(CustomerAccountTestBase):
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.admin_user = get_user_model().objects.create_superuser(
+            username='admin', email='admin@example.com', password='pass12345'
+        )
+
+    def setUp(self):
+        self.client.force_login(self.admin_user)
+
+    # A7
+    def test_admin_add_payment_sets_creator_and_delete_is_forbidden(self):
+        data = {
+            'customer': self.customer.pk,
+            'branch': self.shop.pk,
+            'date': self.today.isoformat(),
+            'amount': '20',
+            'method': Payment.Method.CHEQUE,
+            'note': 'شيك رقم 7',
+        }
+        response = self.client.post(reverse('admin:sales_payment_add'), data)
+        self.assertEqual(response.status_code, 302)
+
+        payment = Payment.objects.get()
+        self.assertEqual(payment.created_by, self.admin_user)
+        self.assertEqual(payment.amount, Decimal('20'))
+        self.assertEqual(customer_balance(self.customer), Decimal('30'))
+
+        response = self.client.get(reverse('admin:sales_payment_delete', args=[payment.pk]))
+        self.assertEqual(response.status_code, 403)
+
+    # A8
+    def test_admin_customer_change_and_add_pages(self):
+        self.credit_sale([(self.pine, '3', '41.15')])   # 123.45
+        self.assertEqual(customer_balance(self.customer), Decimal('173.450'))
+
+        response = self.client.get(reverse('admin:catalog_customer_change', args=[self.customer.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'الرصيد الحالي')
+        self.assertContains(response, '173.450')
+        self.assertContains(response, 'رصيد افتتاحي')
+
+        response = self.client.get(reverse('admin:catalog_customer_add'))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, '<td>رصيد افتتاحي</td>')
+
+    # A9
+    def test_admin_customer_list_shows_balance_column(self):
+        self.payment('7.25')
+        response = self.client.get(reverse('admin:catalog_customer_changelist'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'الرصيد الحالي')
+        self.assertContains(response, '42.750')   # 50 − 7.25
+
+    # A10
+    def test_admin_statement_escapes_html(self):
+        evil = Product.objects.create(name='<script>alert("p")</script>', default_price=Decimal('1'))
+        self.credit_sale([(evil, '1', '5')])
+        self.payment('1', note='<b>bold</b><script>alert("n")</script>')
+
+        response = self.client.get(reverse('admin:catalog_customer_change', args=[self.customer.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, '<script>alert("p")</script>')
+        self.assertNotContains(response, '<script>alert("n")</script>')
+        self.assertNotContains(response, '<b>bold</b>')
+        self.assertContains(response, '&lt;script&gt;alert(&quot;p&quot;)&lt;/script&gt;')
+        self.assertContains(response, '&lt;b&gt;bold&lt;/b&gt;')
+
+    # B6
+    def test_admin_statement_items_on_separate_lines_with_bdi(self):
+        sale = self.credit_sale([(self.mdf, '2', '14.750'), (self.pine, '10', '6')])
+        response = self.client.get(reverse('admin:catalog_customer_change', args=[self.customer.pk]))
+        self.assertContains(response, f'<bdi>فاتورة #{sale.pk} من {self.shop}</bdi>:')
+        self.assertContains(response, f'<br><bdi>{self.mdf.name}</bdi> × 2 بسعر 14.75')
+        self.assertContains(response, f'<br><bdi>{self.pine.name}</bdi> × 10 بسعر 6')
+        self.assertNotContains(response, '× 2.000')   # الكميات بلا أصفار زائدة
+
+
+# ---------------------------------------------------------------- admin hardening
+
+class AdminHardeningTests(SalesTestBase):
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.admin_user = get_user_model().objects.create_superuser(
+            username='admin', email='admin@example.com', password='pass12345'
+        )
+
+    def setUp(self):
+        self.client.force_login(self.admin_user)
+
+    def assert_no_edit_delete_icons(self, response):
+        self.assertEqual(response.status_code, 200)
+        for css in ('change-related', 'delete-related', 'view-related'):
+            self.assertNotContains(response, css)
+
+    # B2
+    def test_sale_form_icons(self):
+        response = self.client.get(reverse('admin:sales_sale_add'))
+        self.assert_no_edit_delete_icons(response)
+        self.assertNotContains(response, 'id="add_id_branch"')
+        self.assertNotContains(response, 'id="add_id_items-')   # الصنف داخل البنود
+        self.assertContains(response, 'id="add_id_customer"')
+
+    def test_payment_form_icons(self):
+        response = self.client.get(reverse('admin:sales_payment_add'))
+        self.assert_no_edit_delete_icons(response)
+        self.assertNotContains(response, 'id="add_id_branch"')
+        self.assertContains(response, 'id="add_id_customer"')
+
+    def test_receipt_and_transfer_forms_have_no_related_icons(self):
+        for url in (reverse('admin:inventory_receipt_add'), reverse('admin:inventory_transfer_add')):
+            response = self.client.get(url)
+            self.assert_no_edit_delete_icons(response)
+            self.assertNotContains(response, 'add-related')
+
+    def sale_post_data(self, qty='2', price='12'):
+        return {
+            'branch': self.shop.pk, 'kind': Sale.Kind.CASH, 'customer': '',
+            'date': self.today.isoformat(), 'discount': '0', 'paid_at_sale': '0', 'note': '',
+            'items-TOTAL_FORMS': '1', 'items-INITIAL_FORMS': '0',
+            'items-MIN_NUM_FORMS': '1', 'items-MAX_NUM_FORMS': '1000',
+            'items-0-product': self.pine.pk, 'items-0-qty': qty, 'items-0-unit_price': price,
+        }
+
+    # B3
+    def test_add_sale_redirects_to_its_change_page(self):
+        self.stock(self.pine, '1')
+        response = self.client.post(reverse('admin:sales_sale_add'), self.sale_post_data(qty='3'),
+                                    follow=True)
+        sale = Sale.objects.get()
+        change_url = reverse('admin:sales_sale_change', args=[sale.pk])
+        self.assertRedirects(response, change_url)
+        # الموظف يرى الإجمالي والتحذير في صفحة الفاتورة نفسها
+        self.assertContains(response, '36.000')
+        warnings = [m for m in response.context['messages'] if m.level == messages.WARNING]
+        self.assertEqual(len(warnings), 1)
+
+    def test_save_and_add_another_still_goes_to_add_page(self):
+        self.stock(self.pine, '10')
+        data = {**self.sale_post_data(), '_addanother': '1'}
+        response = self.client.post(reverse('admin:sales_sale_add'), data)
+        self.assertRedirects(response, reverse('admin:sales_sale_add'))
+
+    # B1
+    def test_sales_list_number_and_date_format(self):
+        self.stock(self.pine, '1000')
+        sale = self.make_sale([(self.pine, '1', '3591.25')])
+        post_sale(sale)
+        response = self.client.get(reverse('admin:sales_sale_changelist'))
+        self.assertContains(response, '3,591.250')
+        self.assertContains(response, self.today.strftime('%Y-%m-%d'))
+
+    def test_number_column_has_no_thousand_separator(self):
+        self.stock(self.pine, '10')
+        Sale.objects.create(id=1024, branch=self.shop, date=self.today)
+        response = self.client.get(reverse('admin:sales_sale_changelist'))
+        change_url = reverse('admin:sales_sale_change', args=[1024])
+        self.assertContains(response, f'<a href="{change_url}">1024</a>', html=True)
+        self.assertNotContains(response, '1,024')
+        self.assertContains(response, 'الرقم')

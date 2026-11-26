@@ -1,4 +1,20 @@
+import re
+
+from django.core.exceptions import ValidationError
 from django.db import models
+
+
+def normalize_phone(value):
+    """صيغة موحّدة للهاتف: بلا مسافات أو شرطات أو أقواس، والبادئة +962 أو 00962 تصير 0.
+    مثال: '+962 79 111-2233' → '0791112233'."""
+    value = re.sub(r'[\s\-()]', '', value or '')
+    for prefix in ('+962', '00962'):
+        if value.startswith(prefix):
+            return '0' + value[len(prefix):]
+    return value
+
+
+PHONE_TAKEN_MESSAGE = 'يوجد زبون آخر مسجّل بنفس رقم الهاتف. ابحث عنه في قائمة الزبائن بدل إضافته من جديد.'
 
 
 class Branch(models.Model):
@@ -51,6 +67,26 @@ class Customer(models.Model):
         verbose_name = 'زبون'
         verbose_name_plural = 'الزبائن'
         ordering = ['name']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['phone'], condition=~models.Q(phone=''), name='unique_customer_phone',
+                violation_error_message=PHONE_TAKEN_MESSAGE,
+            ),
+        ]
 
     def __str__(self):
         return self.name
+
+    def save(self, *args, **kwargs):
+        self.phone = normalize_phone(self.phone)
+        super().save(*args, **kwargs)
+
+    def clean(self):
+        # التوحيد قبل التحقق، حتى يعمل قيد عدم التكرار على الصيغة الموحّدة
+        self.phone = normalize_phone(self.phone)
+        # القيد المشروط يرفع خطأً عامًا أعلى النموذج، فنتحقق هنا لتظهر الرسالة تحت حقل الهاتف.
+        # وحين يُرفع الخطأ هنا يتخطى Django فحص القيد نفسه، فلا تتكرر الرسالة.
+        if self.phone:
+            others = Customer.objects.filter(phone=self.phone).exclude(pk=self.pk)
+            if others.exists():
+                raise ValidationError({'phone': PHONE_TAKEN_MESSAGE})

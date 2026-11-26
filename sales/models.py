@@ -6,17 +6,19 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
-from django.db import models
 from django.utils import timezone
 
 from catalog.models import Branch, Customer, Product
+from core.models import Cancellable, item_label
 
 ZERO = Decimal('0')
 positive = MinValueValidator(Decimal('0.001'), 'القيمة يجب أن تكون أكبر من صفر.')
 not_negative = MinValueValidator(ZERO, 'القيمة لا يمكن أن تكون سالبة.')
 
 
-class Sale(models.Model):
+class Sale(Cancellable):
+    has_stock_movements = True
+
     class Kind(models.TextChoices):
         CASH = 'cash', 'كاش'
         CREDIT = 'credit', 'على الحساب'
@@ -42,6 +44,7 @@ class Sale(models.Model):
         verbose_name = 'فاتورة بيع'
         verbose_name_plural = 'فواتير البيع'
         ordering = ['-date', '-id']
+        permissions = [('cancel_sale', 'يمكنه إلغاء فاتورة البيع')]
 
     def __str__(self):
         return f'فاتورة #{self.pk}'
@@ -66,8 +69,35 @@ class SaleItem(models.Model):
         verbose_name = 'بند'
         verbose_name_plural = 'البنود'
 
+    def __str__(self):
+        return item_label(self)
+
     def save(self, *args, **kwargs):
         qty = Decimal(str(self.qty))
         unit_price = Decimal(str(self.unit_price))
         self.line_total = (qty * unit_price).quantize(Decimal('0.001'), rounding=ROUND_HALF_UP)
         super().save(*args, **kwargs)
+
+class Payment(Cancellable):
+    class Method(models.TextChoices):
+        CASH = 'cash', 'نقدًا'
+        CHEQUE = 'cheque', 'شيك'
+        TRANSFER = 'transfer', 'تحويل بنكي'
+
+    customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name='payments', verbose_name='الزبون')
+    branch = models.ForeignKey(Branch, on_delete=models.PROTECT, verbose_name='الفرع المستلِم')
+    date = models.DateField('التاريخ', default=timezone.localdate)
+    amount = models.DecimalField('المبلغ', max_digits=12, decimal_places=3, validators=[positive])
+    method = models.CharField('طريقة الدفع', max_length=10, choices=Method.choices, default=Method.CASH)
+    note = models.CharField('ملاحظة', max_length=255, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, editable=False, verbose_name='أدخله')
+    created_at = models.DateTimeField('وقت الإدخال', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'دفعة'
+        verbose_name_plural = 'الدفعات'
+        ordering = ['-date', '-id']
+        permissions = [('cancel_payment', 'يمكنه إلغاء الدفعة')]
+
+    def __str__(self):
+        return f'دفعة #{self.pk} - {self.customer} - {self.amount}'

@@ -305,3 +305,46 @@ class AdminTests(InventoryTestBase):
         self.assertEqual(pine_movement.branch, self.warehouse)
         self.assertEqual(pine_movement.kind, StockMovement.Kind.RECEIPT)
         self.assertEqual(stock_balance(self.warehouse, self.pine), Decimal('10'))
+
+    # 12
+    def test_admin_add_receipt_redirects_to_its_change_page(self):
+        data = {
+            'branch': self.warehouse.pk,
+            'date': self.today.isoformat(),
+            'source_note': '',
+            **self.management_form('items', 1, 0),
+            'items-0-product': self.pine.pk,
+            'items-0-qty': '4',
+        }
+        response = self.client.post(reverse('admin:inventory_receipt_add'), data)
+        receipt = Receipt.objects.get()
+        self.assertRedirects(response, reverse('admin:inventory_receipt_change', args=[receipt.pk]))
+
+    # 13
+    def test_movement_list_document_column_links_to_source(self):
+        add_opening_stock(self.warehouse, self.mdf, Decimal('3'), self.today)
+        receipt = self.make_receipt(self.warehouse, [(self.pine, '10')])
+        post_receipt(receipt)
+
+        response = self.client.get(reverse('admin:inventory_stockmovement_changelist'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'column-document')
+        self.assertNotContains(response, 'column-source')
+        self.assertContains(response, 'المستند')
+        receipt_url = reverse('admin:inventory_receipt_change', args=[receipt.pk])
+        self.assertContains(response, f'<a href="{receipt_url}">{receipt}</a>', html=True)
+
+        # الرصيد الافتتاحي: خلية المستند فارغة
+        opening = StockMovement.objects.get(kind=StockMovement.Kind.OPENING)
+        admin_obj = response.context['cl'].model_admin
+        self.assertEqual(admin_obj.document(opening), '')
+
+    # 14
+    def test_movement_qty_shown_ltr_with_sign_and_color(self):
+        add_opening_stock(self.warehouse, self.pine, Decimal('40'), self.today)
+        transfer = Transfer.objects.create(from_branch=self.warehouse, to_branch=self.shop, date=self.today)
+        TransferItem.objects.create(transfer=transfer, product=self.pine, qty=Decimal('37'))
+        post_transfer(transfer)
+        response = self.client.get(reverse('admin:inventory_stockmovement_changelist'))
+        self.assertContains(response, '<span dir="ltr" style="color: #ba2121;">-37.000</span>', html=True)
+        self.assertContains(response, '<span dir="ltr" style="color: #2e7d32;">37.000</span>', html=True)

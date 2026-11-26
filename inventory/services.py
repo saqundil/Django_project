@@ -6,13 +6,15 @@ from django.db.models import Sum
 
 from .models import StockMovement
 
+THREE_PLACES = Decimal('0.001')
 
 def stock_balance(branch, product, until=None):
     """رصيد صنف في فرع، حتى تاريخ معيّن أو حتى الآن."""
     movements = StockMovement.objects.filter(branch=branch, product=product)
     if until is not None:
         movements = movements.filter(date__lte=until)
-    return movements.aggregate(total=Sum('qty'))['total'] or Decimal('0')
+    total = movements.aggregate(total=Sum('qty'))['total'] or Decimal('0')
+    return Decimal(total).quantize(THREE_PLACES)
 
 
 def post_movements(source, lines):
@@ -40,8 +42,10 @@ def add_opening_stock(branch, product, qty, date, note=''):
 
 @transaction.atomic
 def post_receipt(receipt):
-    """يسجّل حركات سند التنزيل: موجبة في الفرع المستلِم."""
+    """يسجّل حركات سند التنزيل: موجبة في الفرع المستلِم. السند الملغى لا حركات له."""
     clear_movements(receipt)
+    if receipt.is_cancelled:
+        return
     post_movements(receipt, [
         {
             'branch': receipt.branch,
@@ -56,8 +60,10 @@ def post_receipt(receipt):
 
 @transaction.atomic
 def post_transfer(transfer):
-    """يسجّل حركتين لكل بند: سالبة في الفرع المرسِل، وموجبة في المستقبِل."""
+    """يسجّل حركتين لكل بند: سالبة في الفرع المرسِل، وموجبة في المستقبِل. التحويل الملغى لا حركات له."""
     clear_movements(transfer)
+    if transfer.is_cancelled:
+        return
     lines = []
     for item in transfer.items.all():
         lines.append({
