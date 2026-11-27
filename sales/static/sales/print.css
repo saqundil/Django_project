@@ -1,0 +1,59 @@
+/* صفحات الطباعة: A4 والإيصال الحراري 80 ملم. لا يظهر أي عنصر واجهة عند الطباعة. */
+* { box-sizing: border-box; }
+body { margin: 0; color: #000; background: #fff; font-family: Tahoma, "Segoe UI", Arial, sans-serif; }
+.print-toolbar {
+  display: flex; gap: 10px; justify-content: center; padding: 10px; background: #0b5c6b;
+}
+.print-toolbar button { font: inherit; padding: 6px 18px; border-radius: 6px; border: 0; cursor: pointer; }
+.print-toolbar .primary { background: #fff; color: #0b5c6b; font-weight: bold; }
+.num { direction: ltr; unicode-bidi: isolate; }
+.cancelled-stamp {
+  border: 4px solid #b42318; color: #b42318; font-weight: bold; text-align: center;
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ---------------------------------------------------------------- A4 */
+@page a4 { size: A4; margin: 14mm 12mm; }
+body.a4 { font-size: 11pt; }
+.a4 .sheet { page: a4; width: 186mm; margin: 0 auto; padding: 8mm 0; position: relative; }
+@media screen { .a4 .sheet { background: #fff; padding: 12mm; width: 210mm; box-shadow: 0 0 8px rgba(0,0,0,.2); margin: 14px auto; } body.a4 { background: #e5e8ea; } }
+.a4 .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #000; padding-bottom: 6mm; }
+.a4 .company h1 { margin: 0 0 2mm; font-size: 20pt; }
+.a4 .company div { font-size: 10pt; }
+.a4 .doc-title { text-align: left; }
+.a4 .doc-title h2 { margin: 0; font-size: 16pt; }
+.a4 .doc-title .no { font-size: 14pt; font-weight: bold; }
+.a4 .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 10mm; margin: 5mm 0; }
+.a4 .meta div span { color: #444; }
+.a4 table.lines { width: 100%; border-collapse: collapse; margin-top: 3mm; }
+.a4 table.lines th, .a4 table.lines td { border: 1px solid #000; padding: 2mm 2.5mm; text-align: right; }
+.a4 table.lines th { background: #eee; }
+.a4 table.lines td.num, .a4 table.lines th.num { text-align: left; }
+.a4 .bottom { display: flex; justify-content: space-between; margin-top: 5mm; gap: 10mm; }
+.a4 .sums { width: 80mm; border-collapse: collapse; }
+.a4 .sums td { padding: 1.5mm 2mm; border-bottom: 1px solid #ccc; }
+.a4 .sums td.num { text-align: left; font-weight: bold; }
+.a4 .sums tr.grand td { border-top: 2px solid #000; border-bottom: 2px solid #000; font-size: 13pt; }
+.a4 .sign { margin-top: 18mm; display: flex; justify-content: space-between; }
+.a4 .sign div { width: 70mm; border-top: 1px solid #000; padding-top: 2mm; text-align: center; }
+.a4 .cancelled-stamp { font-size: 26pt; padding: 3mm; margin: 4mm 0; }
+.a4 .cancelled-stamp small { display: block; font-size: 11pt; font-weight: normal; }
+
+/* ---------------------------------------------------------------- إيصال 80 ملم */
+@page receipt { size: 80mm auto; margin: 0; }
+body.receipt { font-size: 11pt; line-height: 1.45; }
+.receipt .paper { page: receipt; width: 72mm; margin: 0 auto; padding: 3mm 0 6mm; }
+@media screen { body.receipt { background: #e5e8ea; } .receipt .paper { background: #fff; padding: 4mm; width: 80mm; margin: 14px auto; box-shadow: 0 0 8px rgba(0,0,0,.2); } }
+.receipt .center { text-align: center; }
+.receipt h1 { font-size: 14pt; margin: 0; }
+.receipt .small { font-size: 9pt; }
+.receipt hr { border: 0; border-top: 1px dashed #000; margin: 2mm 0; }
+.receipt .row { display: flex; justify-content: space-between; gap: 2mm; }
+.receipt .item { margin-bottom: 1.5mm; }
+.receipt .item .name { font-weight: bold; }
+.receipt .grand { font-size: 15pt; font-weight: bold; border-top: 2px solid #000; border-bottom: 2px solid #000; padding: 1mm 0; margin: 1mm 0; }
+.receipt .cancelled-stamp { font-size: 18pt; padding: 1.5mm; margin: 2mm 0; }

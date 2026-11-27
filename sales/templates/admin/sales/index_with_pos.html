@@ -1,0 +1,13 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+  {% if perms.sales.add_sale %}
+    <div class="module" id="pos-shortcut">
+      <h2>شاشة البيع</h2>
+      <p style="padding: 10px 12px; margin: 0;">
+        <a href="{% url 'sales:new' %}" class="button" style="padding: 8px 16px; font-size: 1.05em;">فاتورة جديدة (شاشة البيع)</a>
+      </p>
+    </div>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

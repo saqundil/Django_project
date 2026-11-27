@@ -101,3 +101,18 @@ class Payment(Cancellable):
 
     def __str__(self):
         return f'دفعة #{self.pk} - {self.customer} - {self.amount}'
+
+
+class PosSubmission(models.Model):
+    """رمز فريد لكل نموذج فاتورة في شاشة البيع، يمنع إنشاء فاتورتين من نفس النموذج
+    (ضغطتان سريعتان أو إعادة إرسال). جدول مستقل حتى لا يدخل الرمز في سجل التعديلات."""
+    token = models.UUIDField('رمز النموذج', unique=True)
+    sale = models.OneToOneField(Sale, on_delete=models.CASCADE, null=True, related_name='pos_submission')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'إرسال من شاشة البيع'
+        verbose_name_plural = 'إرسالات شاشة البيع'
+
+    def __str__(self):
+        return str(self.token)

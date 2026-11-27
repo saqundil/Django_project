@@ -1,0 +1,183 @@
+{% extends "sales/base.html" %}
+{% load static %}
+{% block title %}فاتورة جديدة{% endblock %}
+{% block body_class %}pos-new{% endblock %}
+
+{% block content %}
+<div id="pos" class="pos">
+  <ul id="non-field-errors" class="form-errors" hidden></ul>
+
+  <section class="pos-head">
+    <div class="field branch-field">
+      <label for="branch">الفرع</label>
+      <select id="branch" class="branch-select">
+        <option value="">— اختر الفرع —</option>
+        {% for branch in branches %}<option value="{{ branch.pk }}">{{ branch.name }}</option>{% endfor %}
+      </select>
+      <div class="error" data-error-for="branch"></div>
+    </div>
+
+    <div class="field kind-field">
+      <span class="label" id="kind-label">نوع البيع</span>
+      <div class="kind-buttons" role="radiogroup" aria-labelledby="kind-label">
+        <button type="button" class="kind-btn" data-kind="cash" role="radio" aria-checked="true">كاش</button>
+        <button type="button" class="kind-btn" data-kind="credit" role="radio" aria-checked="false">على الحساب</button>
+      </div>
+      <div class="error" data-error-for="kind"></div>
+    </div>
+
+    <div class="field customer-field">
+      <label for="customer-input">الزبون <span class="hint" id="customer-hint">(اختياري في الكاش)</span></label>
+      <div class="customer-row">
+        <div class="combo" id="customer-combo">
+          <input id="customer-input" type="text" autocomplete="off" placeholder="اكتب الاسم أو الهاتف"
+                 role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="customer-results">
+          <ul class="combo-results" id="customer-results" role="listbox" hidden></ul>
+        </div>
+        <button type="button" id="customer-clear" class="icon-btn" title="إزالة الزبون" aria-label="إزالة الزبون" hidden>×</button>
+        {% if can_add_customer %}
+          <button type="button" id="customer-new" class="btn-secondary">+ زبون جديد</button>
+        {% endif %}
+      </div>
+      <div class="customer-info" id="customer-info" hidden>
+        <span id="customer-phone" dir="ltr"></span>
+        <span>الرصيد الحالي: <b id="customer-balance" dir="ltr"></b></span>
+      </div>
+      <div class="error" data-error-for="customer"></div>
+    </div>
+
+    <div class="field date-field">
+      <label for="sale-date">التاريخ</label>
+      <input id="sale-date" type="date">
+      <div class="error" data-error-for="date"></div>
+    </div>
+  </section>
+
+  <table class="items" id="items">
+    <thead>
+      <tr>
+        <th class="c-num">#</th>
+        <th class="c-product">الصنف</th>
+        <th class="c-unit">الوحدة</th>
+        <th class="c-avail">المتوفر</th>
+        <th class="c-qty">الكمية</th>
+        <th class="c-price">سعر الوحدة</th>
+        <th class="c-total">المجموع</th>
+        <th class="c-del"><span class="sr-only">حذف</span></th>
+      </tr>
+    </thead>
+    <tbody id="items-body"></tbody>
+  </table>
+  <div class="error" data-error-for="items"></div>
+  <button type="button" id="add-row" class="btn-secondary">+ سطر جديد</button>
+
+  <section class="pos-foot">
+    <div class="keys-help">
+      <b>Enter</b> الحقل التالي (لا يحفظ) ·
+      <b>↑ ↓</b> التنقل في نتائج البحث ·
+      <b>Enter</b> في صنف فارغ: الخصم ·
+      <b>Delete</b> في حقل فارغ أو <b>Ctrl+Delete</b>: حذف السطر ·
+      <b>F9</b> حفظ الفاتورة
+    </div>
+    <div class="totals">
+      <div class="t-row"><span>المجموع</span><b id="subtotal" dir="ltr">0.000</b></div>
+      <div class="t-row">
+        <label for="discount">الخصم</label>
+        <input id="discount" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+      </div>
+      <div class="error" data-error-for="discount"></div>
+      <div class="t-row grand"><span>الإجمالي</span><b id="total" dir="ltr">0.000</b></div>
+      <div class="credit-only" id="credit-block" hidden>
+        <div class="t-row">
+          <label for="paid">المدفوع الآن</label>
+          <input id="paid" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+        </div>
+        <div class="error" data-error-for="paid_at_sale"></div>
+        <div class="t-row"><span>المتبقي</span><b id="remaining" dir="ltr">0.000</b></div>
+        <div class="t-row"><span>رصيد الزبون بعد الفاتورة</span><b id="balance-after" dir="ltr">—</b></div>
+      </div>
+      <button type="button" id="save-btn" class="btn-primary">حفظ الفاتورة (F9)</button>
+    </div>
+  </section>
+</div>
+
+<template id="row-template">
+  <tr class="item-row">
+    <td class="c-num"></td>
+    <td class="c-product">
+      <div class="combo">
+        <input type="text" class="in-product" autocomplete="off" placeholder="ابحث عن الصنف"
+               role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="الصنف">
+        <ul class="combo-results" role="listbox" hidden></ul>
+      </div>
+      <div class="error" data-row-error="product"></div>
+    </td>
+    <td class="c-unit"></td>
+    <td class="c-avail" dir="ltr"></td>
+    <td class="c-qty">
+      <input type="text" class="in-qty" inputmode="decimal" autocomplete="off" aria-label="الكمية">
+      <div class="error" data-row-error="qty"></div>
+      <div class="stock-warn" hidden></div>
+    </td>
+    <td class="c-price">
+      <input type="text" class="in-price" inputmode="decimal" autocomplete="off" aria-label="سعر الوحدة">
+      <div class="error" data-row-error="unit_price"></div>
+    </td>
+    <td class="c-total" dir="ltr"></td>
+    <td class="c-del"><button type="button" class="del-row" title="حذف السطر" aria-label="حذف السطر">×</button></td>
+  </tr>
+</template>
+
+<dialog id="confirm-dialog" class="dialog confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">تأكيد حفظ الفاتورة</h2>
+  <dl class="confirm-list">
+    <dt>الفرع</dt><dd id="cf-branch" class="cf-branch"></dd>
+    <dt>نوع البيع</dt><dd id="cf-kind"></dd>
+    <dt>الزبون</dt><dd id="cf-customer"></dd>
+    <dt>عدد البنود</dt><dd id="cf-count"></dd>
+  </dl>
+  <div class="cf-total-box">الإجمالي <b id="cf-total" dir="ltr"></b></div>
+  <dl class="confirm-list" id="cf-credit" hidden>
+    <dt>المدفوع الآن</dt><dd id="cf-paid" dir="ltr"></dd>
+    <dt>المتبقي</dt><dd id="cf-remaining" dir="ltr"></dd>
+    <dt>رصيد الزبون بعدها</dt><dd id="cf-balance" dir="ltr"></dd>
+  </dl>
+  <ul id="cf-warnings" class="cf-warnings" hidden></ul>
+  <div class="dialog-actions">
+    <button type="button" id="cf-confirm" class="btn-primary">تأكيد الحفظ (F9)</button>
+    <button type="button" id="cf-back" class="btn-secondary">رجوع (Esc)</button>
+  </div>
+</dialog>
+
+{% if can_add_customer %}
+<dialog id="customer-dialog" class="dialog" aria-labelledby="customer-dialog-title">
+  <h2 id="customer-dialog-title">زبون جديد</h2>
+  <div class="field">
+    <label for="nc-name">الاسم</label>
+    <input id="nc-name" type="text" autocomplete="off" maxlength="150">
+    <div class="error" data-nc-error="name"></div>
+  </div>
+  <div class="field">
+    <label for="nc-phone">الهاتف</label>
+    <input id="nc-phone" type="text" inputmode="tel" autocomplete="off" maxlength="30" dir="ltr">
+    <div class="error" data-nc-error="phone"></div>
+  </div>
+  <div class="error" data-nc-error="__all__"></div>
+  <div class="dialog-actions">
+    <button type="button" id="nc-save" class="btn-primary">إضافة الزبون</button>
+    <button type="button" id="nc-cancel" class="btn-secondary">رجوع (Esc)</button>
+  </div>
+</dialog>
+{% endif %}
+
+<form id="sale-form" method="post" action="{% url 'sales:new' %}" hidden>
+  {% csrf_token %}
+  <input type="hidden" name="form_token" value="{{ form_token }}">
+  <div id="hidden-fields"></div>
+</form>
+
+{{ state|json_script:"pos-state" }}
+{{ urls|json_script:"pos-urls" }}
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'sales/pos.js' %}"></script>{% endblock %}

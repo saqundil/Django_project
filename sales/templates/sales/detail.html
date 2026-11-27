@@ -1,0 +1,70 @@
+{% extends "sales/base.html" %}
+{% load pos_extras %}
+{% block title %}{{ sale }}{% endblock %}
+
+{% block content %}
+<div class="sale-page">
+  <div class="sale-actions">
+    <a class="btn-primary" href="{% url 'sales:print_a4' sale.pk %}" target="_blank" rel="noopener">طباعة A4</a>
+    <a class="btn-primary" href="{% url 'sales:print_receipt' sale.pk %}" target="_blank" rel="noopener">طباعة إيصال</a>
+    {% if can_add_sale %}
+      <a class="btn-secondary" id="new-same-branch" href="{% url 'sales:new' %}?branch={{ sale.branch_id }}">فاتورة جديدة ({{ sale.branch }})</a>
+    {% endif %}
+    {% if admin_url %}
+      <a class="btn-link" href="{{ admin_url }}">فتح في لوحة الإدارة (تعديل / إلغاء)</a>
+    {% endif %}
+  </div>
+
+  {% if sale.is_cancelled %}
+    <div class="cancel-banner">
+      <b>هذه الفاتورة ملغاة</b>، ولا أثر لها على المخزون أو الأرصدة.<br>
+      السبب: {{ sale.cancel_reason }}
+      {% if sale.cancelled_by %} — ألغاها: {{ sale.cancelled_by }}{% endif %}
+      {% if sale.cancelled_at %} — في: {{ sale.cancelled_at }}{% endif %}
+    </div>
+  {% endif %}
+
+  <div class="card">
+    <h1 style="margin:0 0 12px;font-size:1.4rem;">فاتورة بيع رقم {{ sale.pk }}</h1>
+    <div class="summary">
+      <div><span>الفرع</span><b class="branch-big">{{ sale.branch }}</b></div>
+      <div><span>نوع البيع</span><b>{{ sale.get_kind_display }}</b></div>
+      <div><span>التاريخ</span><b>{{ sale.date }}</b></div>
+      <div><span>الزبون</span><b>{% if sale.customer %}<bdi>{{ sale.customer }}</bdi>{% else %}—{% endif %}</b>{% if sale.customer.phone %}<small class="muted" dir="ltr">{{ sale.customer.phone }}</small>{% endif %}</div>
+      <div><span>أدخلها</span><b>{{ sale.created_by|default:"—" }}</b></div>
+      <div><span>وقت الإدخال</span><b>{{ sale.created_at }}</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <table class="lines">
+      <thead><tr><th>#</th><th>الصنف</th><th>الوحدة</th><th class="num">الكمية</th><th class="num">سعر الوحدة</th><th class="num">المجموع</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td><bdi>{{ item.product }}</bdi></td>
+            <td>{{ item.product.unit }}</td>
+            <td class="num">{{ item.qty|qty }}</td>
+            <td class="num">{{ item.unit_price|money }}</td>
+            <td class="num">{{ item.line_total|money }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="sum-box">
+      <div class="t-row"><span>المجموع</span><b dir="ltr">{{ subtotal|money }}</b></div>
+      <div class="t-row"><span>الخصم</span><b dir="ltr">{{ sale.discount|money }}</b></div>
+      <div class="t-row grand"><span>الإجمالي</span><b dir="ltr" id="sale-total">{{ sale.total|money }}</b></div>
+      {% if is_credit %}
+        <div class="t-row"><span>المدفوع عند البيع</span><b dir="ltr">{{ sale.paid_at_sale|money }}</b></div>
+        <div class="t-row"><span>المتبقي</span><b dir="ltr">{{ remaining|money }}</b></div>
+        {% if balance_after is not None %}
+          <div class="t-row"><span>رصيد الزبون بعد الفاتورة</span><b dir="ltr">{{ balance_after|money }}</b></div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

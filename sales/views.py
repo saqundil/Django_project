@@ -1,3 +1,395 @@
-from django.shortcuts import render
+"""شاشة البيع: إدخال الفواتير خارج لوحة الإدارة، وصفحة الفاتورة، وطباعتها.
 
-# Create your views here.
+الخادم لا يثق بأي رقم محسوب في المتصفح: يستقبل الفرع والنوع والزبون والتاريخ والخصم والمدفوع
+والبنود (صنف وكمية وسعر) فقط، ثم يحسب كل شيء بنفسه عبر SaleItem.save و post_sale.
+"""
+import uuid
+from decimal import Decimal
+from functools import wraps
+
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required, permission_required
+from django.db import IntegrityError, transaction
+from django.db.models import Q
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse, reverse_lazy
+from django.utils import timezone
+from django.views.decorators.http import require_GET, require_POST
+
+from catalog.models import Branch, Customer, Product, normalize_phone
+from core import audit
+from core.models import AuditLog
+from inventory.services import stock_balance
+
+from .forms import PosItemForm, PosSaleForm, QuickCustomerForm
+from .models import PosSubmission, Sale
+from .services import customer_balance, customer_statement, post_sale, suggest_price
+
+SEARCH_LIMIT = 15
+MAX_ITEMS = 200
+SESSION_BRANCH_KEY = 'pos_branch_id'
+LOGIN_URL = reverse_lazy('admin:login')
+
+
+def pos_permission(*perms):
+    """غير المسجّل يُحوَّل إلى صفحة دخول لوحة الإدارة (302)، والمسجّل بلا صلاحية يأخذ 403."""
+    def decorator(view):
+        @wraps(view)
+        @login_required(login_url=LOGIN_URL)
+        @permission_required(perms, raise_exception=True)
+        def wrapped(request, *args, **kwargs):
+            return view(request, *args, **kwargs)
+        return wrapped
+    return decorator
+
+
+def _dec(value):
+    """Decimal كنص بثلاث خانات، للـ JSON."""
+    return None if value is None else str(Decimal(value).quantize(Decimal('0.001')))
+
+
+def _int_or_none(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _ids(values):
+    ids = []
+    for value in values:
+        for part in str(value).split(','):
+            number = _int_or_none(part)
+            if number is not None:
+                ids.append(number)
+    return ids[:MAX_ITEMS]
+
+
+def _active_branch(branch_id):
+    if branch_id is None:
+        return None
+    return Branch.objects.filter(pk=branch_id, is_active=True).first()
+
+
+def _words_filter(query, *fields):
+    """كل كلمة من البحث يجب أن تظهر في أحد الحقول، فيعمل البحث بجزء من الاسم: "سويدي 2" يجد "لوح سويدي 2 سم"."""
+    condition = Q()
+    for word in query.split():
+        word_q = Q()
+        for field in fields:
+            word_q |= Q(**{f'{field}__icontains': word})
+        condition &= word_q
+    return condition
+
+
+def _product_json(product, branch):
+    return {
+        'id': product.pk,
+        'name': product.name,
+        'unit': product.unit,
+        'default_price': _dec(product.default_price),
+        'available': _dec(stock_balance(branch, product)) if branch else None,
+    }
+
+
+def _customer_json(customer):
+    return {
+        'id': customer.pk,
+        'name': customer.name,
+        'phone': customer.phone,
+        'balance': _dec(customer_balance(customer)),
+    }
+
+
+# ---------------------------------------------------------------- JSON endpoints
+
+@require_GET
+@pos_permission('sales.add_sale')
+def api_products(request):
+    """?q=نص للبحث، أو ?ids=1,2 لأصناف بعينها. و branch لعرض المتوفر فيه. الفعّالة فقط."""
+    branch = _active_branch(_int_or_none(request.GET.get('branch')))
+    products = Product.objects.filter(is_active=True)
+    ids = _ids(request.GET.getlist('ids'))
+    if ids:
+        products = products.filter(pk__in=ids)
+    else:
+        query = request.GET.get('q', '').strip()
+        if not query:
+            return JsonResponse({'results': []})
+        products = products.filter(_words_filter(query, 'name', 'category'))[:SEARCH_LIMIT]
+    return JsonResponse({'results': [_product_json(p, branch) for p in products]})
+
+
+@require_GET
+@pos_permission('sales.add_sale')
+def api_customers(request):
+    """?q= بالاسم أو الهاتف (بأي صيغة). الفعّالون فقط، مع الرصيد الحالي."""
+    query = request.GET.get('q', '').strip()
+    if not query:
+        return JsonResponse({'results': []})
+    condition = _words_filter(query, 'name', 'phone')
+    phone = normalize_phone(query)
+    if phone and phone != query:
+        condition |= Q(phone__icontains=phone)
+    customers = Customer.objects.filter(is_active=True).filter(condition)[:SEARCH_LIMIT]
+    return JsonResponse({'results': [_customer_json(c) for c in customers]})
+
+
+@require_GET
+@pos_permission('sales.add_sale')
+def api_prices(request):
+    """السعر المقترح (suggest_price) لزبون وصنف أو أكثر: ?customer=5&product=1&product=2.
+    بلا زبون: السعر الافتراضي."""
+    customer_id = _int_or_none(request.GET.get('customer'))
+    customer = None
+    if customer_id is not None:
+        customer = Customer.objects.filter(pk=customer_id).first()
+        if customer is None:
+            return JsonResponse({'error': 'الزبون غير موجود.'}, status=404)
+    products = Product.objects.filter(pk__in=_ids(request.GET.getlist('product')))
+    return JsonResponse({'prices': {str(p.pk): _dec(suggest_price(customer, p)) for p in products}})
+
+
+@require_POST
+@pos_permission('sales.add_sale', 'catalog.add_customer')
+def api_add_customer(request):
+    """إضافة زبون بالاسم والهاتف. التوحيد ومنع التكرار من Customer.clean، والتسجيل في AuditLog
+    بنفس شكل سجل لوحة الإدارة."""
+    form = QuickCustomerForm(request.POST)
+    if form.is_valid():
+        try:
+            with transaction.atomic():
+                customer = form.save()
+                audit.record(request.user, AuditLog.Action.CREATE, customer,
+                             audit.diff(customer, None, audit.snapshot(customer)))
+        except IntegrityError:
+            # إضافة متزامنة بنفس الهاتف بين التحقق والحفظ
+            form.add_error('phone', Customer._meta.constraints[0].violation_error_message)
+        else:
+            return JsonResponse({'customer': _customer_json(customer)}, status=201)
+    errors = {field: [str(e) for e in errs] for field, errs in form.errors.items()}
+    return JsonResponse({'errors': errors}, status=400)
+
+
+# ---------------------------------------------------------------- new sale screen
+
+def _parse_items(post):
+    """البنود من POST كقوائم متوازية. السطر الفارغ تمامًا يُتجاهل."""
+    products = post.getlist('item_product')
+    qtys = post.getlist('item_qty')
+    prices = post.getlist('item_price')
+    edited = post.getlist('item_price_edited')
+    rows = []
+    for i in range(min(max(len(products), len(qtys), len(prices)), MAX_ITEMS)):
+        row = {
+            'product': (products[i] if i < len(products) else '').strip(),
+            'qty': (qtys[i] if i < len(qtys) else '').strip(),
+            'unit_price': (prices[i] if i < len(prices) else '').strip(),
+            'price_edited': (edited[i] if i < len(edited) else '') == '1',
+        }
+        if row['product'] or row['qty']:
+            rows.append(row)
+    return rows
+
+
+def _errors(form):
+    return {field: [str(e) for e in errs] for field, errs in form.errors.items()}
+
+
+def _state_from_post(post, sale_form, item_forms, rows, non_field_errors):
+    """حالة الشاشة بعد خطأ: كل ما أدخله الموظف، مع الرسائل تحت الحقول المعنية."""
+    branch = _active_branch(_int_or_none(post.get('branch')))
+    customer_id = _int_or_none(post.get('customer'))
+    customer = Customer.objects.filter(pk=customer_id, is_active=True).first() if customer_id else None
+    product_ids = [_int_or_none(row['product']) for row in rows]
+    products = Product.objects.filter(is_active=True).in_bulk([p for p in product_ids if p])
+    items = []
+    for row, product_id, form in zip(rows, product_ids, item_forms):
+        product = products.get(product_id)
+        items.append({
+            'product': _product_json(product, branch) if product else None,
+            'qty': row['qty'],
+            'unit_price': row['unit_price'],
+            'price_edited': row['price_edited'],
+            'errors': _errors(form),
+        })
+    errors = _errors(sale_form)
+    form_non_field = errors.pop('__all__', [])
+    return {
+        'branch': branch.pk if branch else None,
+        'kind': post.get('kind') if post.get('kind') in Sale.Kind.values else Sale.Kind.CASH,
+        'customer': _customer_json(customer) if customer else None,
+        'date': post.get('date', ''),
+        'discount': post.get('discount', ''),
+        'paid': post.get('paid_at_sale', ''),
+        'items': items,
+        'errors': errors,
+        'non_field_errors': form_non_field + non_field_errors,
+    }
+
+
+def _initial_branch(request):
+    """الفرع من ?branch= (زر "فاتورة جديدة بنفس الفرع")، وإلا آخر فرع في الجلسة. لا فرع افتراضي غير ذلك:
+    الموظف يختاره صراحة أول مرة، حتى لا تُسجَّل فاتورة على فرع خاطئ دون انتباه."""
+    branch = _active_branch(_int_or_none(request.GET.get('branch')))
+    if branch is None:
+        branch = _active_branch(request.session.get(SESSION_BRANCH_KEY))
+    if branch is not None:
+        request.session[SESSION_BRANCH_KEY] = branch.pk
+    return branch
+
+
+def _render_new(request, state, token, status=200):
+    context = {
+        'branches': Branch.objects.filter(is_active=True),
+        'state': state,
+        'form_token': token,
+        'can_add_customer': request.user.has_perm('catalog.add_customer'),
+        'urls': {
+            'products': reverse('sales:api_products'),
+            'customers': reverse('sales:api_customers'),
+            'prices': reverse('sales:api_prices'),
+            'add_customer': reverse('sales:api_add_customer'),
+        },
+    }
+    return render(request, 'sales/new.html', context, status=status)
+
+
+def _existing_submission(token):
+    return PosSubmission.objects.filter(token=token, sale__isnull=False).select_related('sale').first()
+
+
+@pos_permission('sales.add_sale')
+def new_sale(request):
+    if request.method != 'POST':
+        branch = _initial_branch(request)
+        state = {
+            'branch': branch.pk if branch else None,
+            'kind': Sale.Kind.CASH,
+            'customer': None,
+            'date': timezone.localdate().isoformat(),
+            'discount': '',
+            'paid': '',
+            'items': [],
+            'errors': {},
+            'non_field_errors': [],
+        }
+        return _render_new(request, state, uuid.uuid4())
+
+    try:
+        token = uuid.UUID(request.POST.get('form_token', ''))
+    except ValueError:
+        token = None
+
+    # نفس النموذج أُرسل من قبل وحُفظ: لا فاتورة ثانية، نعرض الأولى
+    if token is not None:
+        existing = _existing_submission(token)
+        if existing:
+            messages.info(request, f'{existing.sale} محفوظة من قبل، ولم تُنشأ فاتورة ثانية.')
+            return redirect('sales:detail', pk=existing.sale_id)
+
+    sale_form = PosSaleForm(request.POST)
+    rows = _parse_items(request.POST)
+    item_forms = [PosItemForm({'product': r['product'], 'qty': r['qty'], 'unit_price': r['unit_price']})
+                  for r in rows]
+    non_field_errors = []
+    if token is None:
+        non_field_errors.append('النموذج غير صالح. أعد تحميل الصفحة وأدخل الفاتورة من جديد.')
+    if not rows:
+        non_field_errors.append('أضف بندًا واحدًا على الأقل.')
+
+    forms_valid = sale_form.is_valid() & all([f.is_valid() for f in item_forms])
+    if non_field_errors or not forms_valid:
+        state = _state_from_post(request.POST, sale_form, item_forms, rows, non_field_errors)
+        return _render_new(request, state, token or uuid.uuid4(), status=400)
+
+    try:
+        with transaction.atomic():
+            # الرمز أولًا: الإرسال الثاني المتزامن يصطدم بقيد التفرد ويُلغى كاملًا
+            submission = PosSubmission.objects.create(token=token)
+            sale = sale_form.save(commit=False)
+            sale.created_by = request.user
+            sale.save()
+            for form in item_forms:
+                item = form.save(commit=False)
+                item.sale = sale
+                item.save()
+            warnings = post_sale_and_audit(request.user, sale)
+            submission.sale = sale
+            submission.save(update_fields=['sale'])
+    except IntegrityError:
+        existing = _existing_submission(token)
+        if existing is None:
+            raise
+        messages.info(request, f'{existing.sale} محفوظة من قبل، ولم تُنشأ فاتورة ثانية.')
+        return redirect('sales:detail', pk=existing.sale_id)
+
+    request.session[SESSION_BRANCH_KEY] = sale.branch_id
+    messages.success(request, f'تم حفظ {sale}.')
+    for warning in warnings:
+        messages.warning(request, warning)
+    return redirect('sales:detail', pk=sale.pk)
+
+
+def post_sale_and_audit(user, sale):
+    """نفس ترتيب لوحة الإدارة: حركات المخزون والإجمالي بعد البنود، ثم سجل "إنشاء" بلقطة الفاتورة كاملة."""
+    warnings = post_sale(sale) or []
+    audit.record(user, AuditLog.Action.CREATE, sale, audit.diff(sale, None, audit.snapshot(sale, 'items')))
+    return warnings
+
+
+# ---------------------------------------------------------------- invoice page and printing
+
+def balance_after_sale(sale):
+    """رصيد الزبون بعد هذه الفاتورة كما في كشف حسابه (customer_statement)،
+    أي بعد سطر الفاتورة وسطر المدفوع عند استلامها. لبيع الحساب النشط فقط."""
+    if sale.kind != Sale.Kind.CREDIT or sale.is_cancelled or sale.customer_id is None:
+        return None
+    rows = customer_statement(sale.customer)
+    prefix = f'فاتورة #{sale.pk} '
+    for index, row in enumerate(rows):
+        if row.get('title', '').startswith(prefix):
+            if sale.paid_at_sale and index + 1 < len(rows):
+                return rows[index + 1]['balance']
+            return row['balance']
+    return None
+
+
+def _sale_context(request, pk):
+    sale = get_object_or_404(
+        Sale.objects.select_related('branch', 'customer', 'created_by', 'cancelled_by'), pk=pk)
+    items = list(sale.items.select_related('product').order_by('id'))
+    subtotal = sum((item.line_total for item in items), Decimal('0'))
+    credit = sale.kind == Sale.Kind.CREDIT
+    return {
+        'sale': sale,
+        'items': items,
+        'subtotal': subtotal,
+        'is_credit': credit,
+        'remaining': sale.total - sale.paid_at_sale if credit else None,
+        'balance_after': balance_after_sale(sale),
+        'company': settings.COMPANY_INFO,
+    }
+
+
+@pos_permission('sales.view_sale')
+def sale_detail(request, pk):
+    context = _sale_context(request, pk)
+    user = request.user
+    context['can_add_sale'] = user.has_perm('sales.add_sale')
+    if user.is_staff and (user.has_perm('sales.change_sale') or user.has_perm('sales.view_sale')):
+        context['admin_url'] = reverse('admin:sales_sale_change', args=[pk])
+    return render(request, 'sales/detail.html', context)
+
+
+@pos_permission('sales.view_sale')
+def print_a4(request, pk):
+    return render(request, 'sales/print_a4.html', _sale_context(request, pk))
+
+
+@pos_permission('sales.view_sale')
+def print_receipt(request, pk):
+    return render(request, 'sales/print_receipt.html', _sale_context(request, pk))
+

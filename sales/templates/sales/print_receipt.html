@@ -1,0 +1,53 @@
+{% load static pos_extras %}<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ sale }} — إيصال</title>
+  <link rel="stylesheet" href="{% static 'sales/print.css' %}">
+</head>
+<body class="receipt">
+  <div class="print-toolbar no-print">
+    <button type="button" id="print-now" class="primary">طباعة</button>
+    <button type="button" id="print-close">إغلاق</button>
+  </div>
+  <div class="paper">
+    <div class="center">
+      <h1>{{ company.name }}</h1>
+      <div class="small">{{ company.address }}</div>
+      <div class="small">هاتف: <span class="num">{{ company.phone }}</span></div>
+    </div>
+    <hr>
+    {% if sale.is_cancelled %}<div class="cancelled-stamp">ملغاة</div>{% endif %}
+    <div class="row"><span>فاتورة رقم</span><b class="num">{{ sale.pk }}</b></div>
+    <div class="row"><span>التاريخ</span><span class="num">{{ sale.date }}</span></div>
+    <div class="row"><span>الفرع</span><b>{{ sale.branch }}</b></div>
+    <div class="row"><span>النوع</span><b>{{ sale.get_kind_display }}</b></div>
+    {% if sale.customer %}
+      <div class="row"><span>الزبون</span><b><bdi>{{ sale.customer }}</bdi></b></div>
+      {% if sale.customer.phone %}<div class="row"><span>الهاتف</span><span class="num">{{ sale.customer.phone }}</span></div>{% endif %}
+    {% endif %}
+    <hr>
+    {% for item in items %}
+      <div class="item">
+        <div class="name"><bdi>{{ item.product }}</bdi></div>
+        <div class="row"><span><bdi class="num">{{ item.qty|qty }}</bdi> {{ item.product.unit }} × <bdi class="num">{{ item.unit_price|money }}</bdi></span><b class="num">{{ item.line_total|money }}</b></div>
+      </div>
+    {% endfor %}
+    <hr>
+    <div class="row"><span>المجموع</span><span class="num">{{ subtotal|money }}</span></div>
+    {% if sale.discount %}<div class="row"><span>الخصم</span><span class="num">{{ sale.discount|money }}</span></div>{% endif %}
+    <div class="row grand"><span>الإجمالي</span><span class="num">{{ sale.total|money }}</span></div>
+    {% if is_credit %}
+      <div class="row"><span>المدفوع</span><span class="num">{{ sale.paid_at_sale|money }}</span></div>
+      <div class="row"><span>المتبقي</span><b class="num">{{ remaining|money }}</b></div>
+      {% if balance_after is not None %}<div class="row"><span>رصيدك بعد الفاتورة</span><b class="num">{{ balance_after|money }}</b></div>{% endif %}
+    {% endif %}
+    <hr>
+    <div class="small">أدخلها: {{ sale.created_by|default:"—" }}</div>
+    <div class="small">توقيع المستلم: ....................</div>
+    <div class="center small" style="margin-top:2mm;">شكرًا لتعاملكم معنا</div>
+  </div>
+  <script src="{% static 'sales/print.js' %}"></script>
+</body>
+</html>
