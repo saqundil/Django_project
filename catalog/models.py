@@ -3,6 +3,8 @@ import re
 from django.core.exceptions import ValidationError
 from django.db import models
 
+from core.text import normalize_arabic
+
 
 def normalize_phone(value):
     """صيغة موحّدة للهاتف: بلا مسافات أو شرطات أو أقواس، والبادئة +962 أو 00962 تصير 0.
@@ -37,6 +39,8 @@ class Branch(models.Model):
 
 class Product(models.Model):
     name = models.CharField('اسم الصنف', max_length=150, unique=True)
+    search_name = models.CharField('الاسم للبحث', max_length=150, blank=True, editable=False, db_index=True,
+                                   help_text='الاسم بعد توحيد الحروف العربية، يُملأ تلقائيًا')
     category = models.CharField('الفئة', max_length=100, blank=True)
     unit = models.CharField('الوحدة', max_length=30, default='لوح')
     default_price = models.DecimalField('السعر الافتراضي', max_digits=12, decimal_places=3, default=0)
@@ -51,9 +55,18 @@ class Product(models.Model):
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        self.search_name = normalize_arabic(self.name)
+        update_fields = kwargs.get('update_fields')
+        if update_fields is not None and 'name' in update_fields:
+            kwargs['update_fields'] = {*update_fields, 'search_name'}
+        super().save(*args, **kwargs)
+
 
 class Customer(models.Model):
     name = models.CharField('اسم الزبون', max_length=150)
+    search_name = models.CharField('الاسم للبحث', max_length=150, blank=True, editable=False, db_index=True,
+                                   help_text='الاسم بعد توحيد الحروف العربية، يُملأ تلقائيًا')
     phone = models.CharField('الهاتف', max_length=30, blank=True)
     opening_balance = models.DecimalField(
         'الرصيد الافتتاحي', max_digits=12, decimal_places=3, default=0,
@@ -79,6 +92,10 @@ class Customer(models.Model):
 
     def save(self, *args, **kwargs):
         self.phone = normalize_phone(self.phone)
+        self.search_name = normalize_arabic(self.name)
+        update_fields = kwargs.get('update_fields')
+        if update_fields is not None and 'name' in update_fields:
+            kwargs['update_fields'] = {*update_fields, 'search_name'}
         super().save(*args, **kwargs)
 
     def clean(self):

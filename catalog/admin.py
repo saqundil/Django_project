@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.utils.formats import localize
 from django.utils.html import format_html, format_html_join
 
-from core.admin_mixins import AuditAdminMixin
+from core.admin_mixins import ArabicSearchMixin, AuditAdminMixin
 from sales.services import customer_balance, customer_statement
 
 from .models import Branch, Customer, Product
@@ -15,18 +15,19 @@ class BranchAdmin(admin.ModelAdmin):
 
 
 @admin.register(Product)
-class ProductAdmin(AuditAdminMixin, admin.ModelAdmin):
+class ProductAdmin(ArabicSearchMixin, AuditAdminMixin, admin.ModelAdmin):
     list_display = ['name', 'category', 'unit', 'default_price', 'is_active']
     list_filter = ['category', 'is_active']
-    search_fields = ['name']
+    search_fields = ['search_name']   # البحث الفعلي في ArabicSearchMixin
     list_editable = ['default_price']
 
 
 @admin.register(Customer)
-class CustomerAdmin(AuditAdminMixin, admin.ModelAdmin):
+class CustomerAdmin(ArabicSearchMixin, AuditAdminMixin, admin.ModelAdmin):
     list_display = ['name', 'phone', 'current_balance', 'is_active']
     list_filter = ['is_active']
-    search_fields = ['name', 'phone']
+    search_fields = ['search_name', 'phone']   # البحث الفعلي في ArabicSearchMixin
+    search_raw_fields = ('phone',)
     readonly_fields = ['current_balance', 'statement']
 
     def get_readonly_fields(self, request, obj=None):

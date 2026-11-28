@@ -14,6 +14,7 @@ from django.utils.html import format_html, format_html_join
 from . import audit
 from .models import AuditLog
 from .services import cancel_document, preview_cancel_stock_effect
+from .text import search_words_q
 
 
 def _qty(value):
@@ -73,6 +74,18 @@ class AuditAdminMixin:
             '<table><thead><tr><th>{}</th><th>{}</th><th>{}</th><th>{}</th></tr></thead><tbody>{}</tbody></table>',
             'الوقت', 'المستخدم', 'العملية', 'التغيير', rows,
         )
+
+
+class ArabicSearchMixin:
+    """بحث يتجاهل الفروق الإملائية العربية: نص البحث يُوحَّد ويُبحث في search_name،
+    وكل كلمة تُبحث وحدها. الحقول في search_raw_fields (مثل الهاتف) تُبحث كما هي.
+    يعمل أيضًا في autocomplete، لأن Django يستدعي get_search_results هناك."""
+    search_raw_fields = ()
+
+    def get_search_results(self, request, queryset, search_term):
+        if not search_term.strip():
+            return queryset, False
+        return queryset.filter(search_words_q(search_term, raw_fields=self.search_raw_fields)), False
 
 
 class CancelForm(forms.Form):

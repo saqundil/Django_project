@@ -21,6 +21,7 @@ from django.views.decorators.http import require_GET, require_POST
 from catalog.models import Branch, Customer, Product, normalize_phone
 from core import audit
 from core.models import AuditLog
+from core.text import search_words_q
 from inventory.services import stock_balance
 
 from .forms import PosItemForm, PosSaleForm, QuickCustomerForm
@@ -73,17 +74,6 @@ def _active_branch(branch_id):
     return Branch.objects.filter(pk=branch_id, is_active=True).first()
 
 
-def _words_filter(query, *fields):
-    """كل كلمة من البحث يجب أن تظهر في أحد الحقول، فيعمل البحث بجزء من الاسم: "سويدي 2" يجد "لوح سويدي 2 سم"."""
-    condition = Q()
-    for word in query.split():
-        word_q = Q()
-        for field in fields:
-            word_q |= Q(**{f'{field}__icontains': word})
-        condition &= word_q
-    return condition
-
-
 def _product_json(product, branch):
     return {
         'id': product.pk,
@@ -118,7 +108,8 @@ def api_products(request):
         query = request.GET.get('q', '').strip()
         if not query:
             return JsonResponse({'results': []})
-        products = products.filter(_words_filter(query, 'name', 'category'))[:SEARCH_LIMIT]
+        # الاسم بعد توحيد الحروف العربية؛ والفئة كما هي (كما كان البحث سابقًا)
+        products = products.filter(search_words_q(query, raw_fields=('category',)))[:SEARCH_LIMIT]
     return JsonResponse({'results': [_product_json(p, branch) for p in products]})
 
 
@@ -129,7 +120,7 @@ def api_customers(request):
     query = request.GET.get('q', '').strip()
     if not query:
         return JsonResponse({'results': []})
-    condition = _words_filter(query, 'name', 'phone')
+    condition = search_words_q(query, raw_fields=('phone',))
     phone = normalize_phone(query)
     if phone and phone != query:
         condition |= Q(phone__icontains=phone)
