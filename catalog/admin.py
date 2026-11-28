@@ -1,8 +1,10 @@
 from django.contrib import admin
+from django.contrib.admin.utils import unquote
 from django.utils.formats import localize
 from django.utils.html import format_html, format_html_join
 
-from core.admin_mixins import ArabicSearchMixin, AuditAdminMixin
+from core.admin_mixins import ArabicSearchMixin, AuditAdminMixin, NoHistoryForWarehouseViewerMixin
+from core.permissions import is_warehouse_viewer
 from sales.services import customer_balance, customer_statement
 
 from .models import Branch, Customer, Product
@@ -12,14 +14,41 @@ from .models import Branch, Customer, Product
 class BranchAdmin(admin.ModelAdmin):
     list_display = ['name', 'kind', 'is_active']
     list_filter = ['kind', 'is_active']
+    filter_horizontal = ['users']
 
 
 @admin.register(Product)
-class ProductAdmin(ArabicSearchMixin, AuditAdminMixin, admin.ModelAdmin):
+class ProductAdmin(NoHistoryForWarehouseViewerMixin, ArabicSearchMixin, AuditAdminMixin, admin.ModelAdmin):
     list_display = ['name', 'category', 'unit', 'default_price', 'is_active']
     list_filter = ['category', 'is_active']
     search_fields = ['search_name']   # البحث الفعلي في ArabicSearchMixin
     list_editable = ['default_price']
+    change_form_template = 'admin/catalog/product/change_form.html'
+    # ما يُخفى عن "مشاهد المخزن فقط": السعر، وسجل التعديلات لأنه يعرض تغييرات السعر.
+    # وصفحة "التاريخ" ممنوعة عنه للسبب نفسه (NoHistoryForWarehouseViewerMixin).
+    hidden_from_warehouse_viewer = ('default_price', 'audit_history')
+
+    def get_list_display(self, request):
+        fields = list(super().get_list_display(request))
+        if is_warehouse_viewer(request.user):
+            fields = [f for f in fields if f not in self.hidden_from_warehouse_viewer]
+        return fields
+
+    def get_fields(self, request, obj=None):
+        fields = list(super().get_fields(request, obj))
+        if is_warehouse_viewer(request.user):
+            fields = [f for f in fields if f not in self.hidden_from_warehouse_viewer]
+        return fields
+
+    def change_view(self, request, object_id, form_url='', extra_context=None):
+        """المشاهد يرى في صفحة الصنف رصيده في فروعه المسندة."""
+        extra_context = dict(extra_context or {})
+        if is_warehouse_viewer(request.user):
+            from inventory.views import product_stock_by_branch   # تجنّب استيراد دائري catalog ↔ inventory
+            obj = self.get_object(request, unquote(object_id))
+            if obj is not None:
+                extra_context['stock_by_branch'] = product_stock_by_branch(request.user, obj)
+        return super().change_view(request, object_id, form_url, extra_context)
 
 
 @admin.register(Customer)

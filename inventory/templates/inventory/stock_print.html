@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} — {{ site_header }}</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; margin: 20px; color: #000; }
+    h1 { font-size: 1.3em; margin: 0 0 4px; }
+    .meta { color: #444; margin-bottom: 12px; font-size: .9em; }
+    table { border-collapse: collapse; width: 100%; font-size: .9em; }
+    th, td { border: 1px solid #999; padding: 4px 6px; }
+    th { background: #eee; }
+    .qty { text-align: left; white-space: nowrap; }
+    .negative { font-weight: bold; }
+    .no-print { margin-bottom: 12px; }
+    @media print { .no-print { display: none; } body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <div class="no-print"><button type="button" onclick="window.print()">طباعة</button></div>
+  <h1>{{ site_header }} — {{ title }}</h1>
+  <div class="meta">
+    الفروع: {% for branch in branches %}{{ branch }}{% if not forloop.last %}، {% endif %}{% empty %}—{% endfor %}
+    {% if filters.q %} · بحث: {{ filters.q }}{% endif %}
+    · {{ printed_at|date:"Y-m-d H:i" }} · {{ user.get_full_name|default:user.username }}
+  </div>
+  {% include "inventory/_stock_table.html" with link_products=False %}
+  <script>window.addEventListener('load', function () { window.print(); });</script>
+</body>
+</html>

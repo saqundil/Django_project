@@ -1,0 +1,27 @@
+<table id="stock-table">
+  <thead>
+    <tr>
+      <th>الصنف</th>
+      <th>الفئة</th>
+      <th>الوحدة</th>
+      {% for branch in branches %}<th class="qty">{{ branch }}</th>{% endfor %}
+      {% if branches|length > 1 %}<th class="qty">المجموع</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{% if link_products %}<a href="{% url 'admin:catalog_product_change' row.product.pk %}">{{ row.product }}</a>{% else %}{{ row.product }}{% endif %}</td>
+        <td>{{ row.product.category }}</td>
+        <td>{{ row.product.unit }}</td>
+        {% for qty in row.balances %}
+          <td class="qty"><span dir="ltr" {% if qty < 0 %}class="negative"{% endif %}>{{ qty|floatformat:"3g" }}</span></td>
+        {% endfor %}
+        {% if branches|length > 1 %}
+          <td class="qty"><span dir="ltr" {% if row.total < 0 %}class="negative"{% endif %}>{{ row.total|floatformat:"3g" }}</span></td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p>عدد الأصناف: {{ rows|length }}</p>

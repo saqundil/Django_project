@@ -78,6 +78,10 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
+# بعد الدخول بلا next صالح (مثلًا next لموقع خارجي) يذهب المستخدم للوحة الإدارة،
+# بدل الافتراضي /accounts/profile/ غير الموجود في المشروع.
+LOGIN_REDIRECT_URL = '/admin/'
+
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases

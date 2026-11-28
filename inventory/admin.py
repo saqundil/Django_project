@@ -6,7 +6,9 @@ from django.urls import NoReverseMatch, reverse
 from django.utils.formats import localize
 from django.utils.html import format_html
 
-from core.admin_mixins import AuditAdminMixin, CancellableAdminMixin, LockedWhenCancelledInlineMixin
+from core.admin_mixins import (AuditAdminMixin, BranchScopedAdminMixin, CancellableAdminMixin,
+                               LockedWhenCancelledInlineMixin)
+from core.permissions import is_warehouse_viewer
 
 from .models import Receipt, ReceiptItem, StockMovement, Transfer, TransferItem
 from .services import post_receipt, post_transfer
@@ -30,7 +32,7 @@ class RelatedIconsMixin:
 
 
 @admin.register(StockMovement)
-class StockMovementAdmin(admin.ModelAdmin):
+class StockMovementAdmin(BranchScopedAdminMixin, admin.ModelAdmin):
     list_display = ['date', 'branch', 'product', 'kind', 'qty_display', 'document', 'note']
     list_filter = ['branch', 'kind', 'date']
     search_fields = ['product__name', 'note']
@@ -59,6 +61,19 @@ class StockMovementAdmin(admin.ModelAdmin):
             return str(obj.source)
         return format_html('<a href="{}">{}</a>', url, obj.source)
 
+    @admin.display(description='المستند')
+    def document_for_viewer(self, obj):
+        """عمود المستند لـ "مشاهد المخزن": رابط لمستندات المخزن فقط، والفاتورة نص بلا رابط لأنها خارج صلاحيته."""
+        if obj.content_type_id is not None and obj.content_type.app_label != self.opts.app_label:
+            return '' if obj.source is None else str(obj.source)
+        return self.document(obj)
+
+    def get_list_display(self, request):
+        fields = list(super().get_list_display(request))
+        if is_warehouse_viewer(request.user):
+            fields = ['document_for_viewer' if f == 'document' else f for f in fields]
+        return fields
+
     def has_add_permission(self, request):
         return False
 
@@ -69,7 +84,8 @@ class StockMovementAdmin(admin.ModelAdmin):
         return False
 
 
-class DocumentAdmin(CancellableAdminMixin, AuditAdminMixin, RelatedIconsMixin, admin.ModelAdmin):
+class DocumentAdmin(BranchScopedAdminMixin, CancellableAdminMixin, AuditAdminMixin, RelatedIconsMixin,
+                    admin.ModelAdmin):
     """سلوك مشترك للمستندات: تسجيل من أدخلها، وتسجيل حركاتها بعد حفظ البنود،
     وسجل التعديلات، والإلغاء."""
     post_function = None
@@ -127,6 +143,7 @@ class TransferItemInline(LockedWhenCancelledInlineMixin, RelatedIconsMixin, admi
 @admin.register(Transfer)
 class TransferAdmin(DocumentAdmin):
     post_function = post_transfer
+    branch_fields = ('from_branch', 'to_branch')
     inlines = [TransferItemInline]
     list_display = ['number', 'date', 'from_branch', 'to_branch', 'note', 'status_badge', 'created_by']
     list_filter = ['status', 'from_branch', 'to_branch', 'date']

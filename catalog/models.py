@@ -1,5 +1,6 @@
 import re
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -27,6 +28,10 @@ class Branch(models.Model):
     name = models.CharField('الاسم', max_length=100, unique=True)
     kind = models.CharField('النوع', max_length=20, choices=Kind.choices, default=Kind.SHOP)
     is_active = models.BooleanField('فعّال', default=True)
+    # المستخدمون المسندون للفرع. يقيّد حاليًا دور "مشاهد المخزن فقط" وحده (core/permissions.py)،
+    # وبقية الأدوار تتجاهله.
+    users = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name='assigned_branches',
+                                   verbose_name='المستخدمون المسندون')
 
     class Meta:
         verbose_name = 'فرع'

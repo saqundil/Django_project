@@ -1,0 +1,4 @@
+{% extends "admin/change_form_object_tools.html" %}
+{# زر "التاريخ" مخفي عن "مشاهد المخزن فقط"؛ hide_history من NoHistoryForWarehouseViewerMixin في core/admin_mixins.py. #}
+{# Django يبحث عن هذا القالب لكل تطبيق قبل القالب العام، فلا يتأثر غير المشاهد. #}
+{% block object-tools-items %}{% if not hide_history %}{{ block.super }}{% endif %}{% endblock %}

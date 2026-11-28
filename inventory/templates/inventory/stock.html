@@ -1,0 +1,48 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  #stock-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 15px; }
+  #stock-table td.qty, #stock-table th.qty { text-align: left; white-space: nowrap; }
+  #stock-table .negative { color: #ba2121; font-weight: bold; }
+  #stock-table tfoot td { font-weight: bold; }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">الرئيسية</a> &rsaquo; الكميات المتوفرة
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  {% if perms.inventory.export_stock_report %}
+    <ul class="object-tools">
+      <li><a href="{% url 'inventory:stock_print' %}?{{ request.GET.urlencode }}" target="_blank">طباعة</a></li>
+      <li><a href="{% url 'inventory:stock_export' %}?{{ request.GET.urlencode }}">تصدير Excel (CSV)</a></li>
+    </ul>
+  {% endif %}
+  <form method="get" id="stock-filters">
+    <label>الفرع:
+      <select name="branch">
+        <option value="">{% if all_branches|length > 1 %}كل الفروع{% else %}—{% endif %}</option>
+        {% for branch in all_branches %}
+          <option value="{{ branch.pk }}" {% if filters.branch == branch.pk %}selected{% endif %}>{{ branch }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>بحث: <input type="search" name="q" value="{{ filters.q }}" placeholder="اسم الصنف أو الفئة"></label>
+    <label><input type="checkbox" name="nonzero" value="1" {% if filters.nonzero %}checked{% endif %}> إخفاء الأصناف بلا رصيد</label>
+    <button type="submit" class="button">عرض</button>
+  </form>
+
+  {% if not all_branches %}
+    <p class="errornote">لا يوجد فرع مسند لحسابك. اطلب من المدير إسناد فرع لك.</p>
+  {% elif not rows %}
+    <p>لا توجد أصناف مطابقة.</p>
+  {% else %}
+    {% include "inventory/_stock_table.html" with link_products=perms.catalog.view_product %}
+  {% endif %}
+</div>
+{% endblock %}

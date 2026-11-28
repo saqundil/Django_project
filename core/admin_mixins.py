@@ -13,6 +13,7 @@ from django.utils.html import format_html, format_html_join
 
 from . import audit
 from .models import AuditLog
+from .permissions import filter_by_branch, is_warehouse_viewer
 from .services import cancel_document, preview_cancel_stock_effect
 from .text import search_words_q
 
@@ -86,6 +87,39 @@ class ArabicSearchMixin:
         if not search_term.strip():
             return queryset, False
         return queryset.filter(search_words_q(search_term, raw_fields=self.search_raw_fields)), False
+
+
+class NoHistoryForWarehouseViewerMixin:
+    """صفحة "التاريخ" الافتراضية في Django ممنوعة عن "مشاهد المخزن فقط" (403)، وزرها مخفي عنه.
+    السبب: تعرض أسماء الحقول التي تغيّرت ومن غيّرها (مثل "تم تغيير السعر الافتراضي")، وهذا خارج ما يراه.
+    إخفاء الزر عبر hide_history في admin/<app>/change_form_object_tools.html. بقية الأدوار بلا تغيير."""
+
+    def history_view(self, request, object_id, extra_context=None):
+        if is_warehouse_viewer(request.user):
+            raise PermissionDenied
+        return super().history_view(request, object_id, extra_context)
+
+    def change_view(self, request, object_id, form_url='', extra_context=None):
+        if is_warehouse_viewer(request.user):
+            extra_context = {**(extra_context or {}), 'hide_history': True}
+        return super().change_view(request, object_id, form_url, extra_context)
+
+
+class BranchScopedAdminMixin(NoHistoryForWarehouseViewerMixin):
+    """يقصر القائمة وصفحات التفاصيل على فروع المستخدم إن كان "مشاهد المخزن فقط"، وبقية الأدوار بلا تغيير.
+    صفحة تفاصيل سجل من فرع آخر لا تُفتح، لأن Django يجلب السجل عبر get_queryset.
+    وفي فلتر الفرع الجانبي لا تظهر للمشاهد إلا الفروع الموجودة في سجلاته، لا كل الفروع.
+    ويمنع عنه صفحة "التاريخ" (NoHistoryForWarehouseViewerMixin)."""
+    branch_fields = ('branch',)
+
+    def get_queryset(self, request):
+        return filter_by_branch(super().get_queryset(request), request.user, *self.branch_fields)
+
+    def get_list_filter(self, request):
+        filters = list(super().get_list_filter(request))
+        if not is_warehouse_viewer(request.user):
+            return filters
+        return [(f, admin.RelatedOnlyFieldListFilter) if f in self.branch_fields else f for f in filters]
 
 
 class CancelForm(forms.Form):

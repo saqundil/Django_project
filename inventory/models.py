@@ -43,6 +43,7 @@ class StockMovement(models.Model):
         verbose_name = 'حركة مخزون'
         verbose_name_plural = 'حركات المخزون'
         ordering = ['-date', '-id']
+        permissions = [('export_stock_report', 'يمكنه طباعة وتصدير تقرير المخزون')]
         indexes = [
             models.Index(fields=['branch', 'product', 'date']),
             models.Index(fields=['content_type', 'object_id']),

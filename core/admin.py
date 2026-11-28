@@ -1,8 +1,12 @@
 from django.contrib import admin
+from django.contrib.auth import get_user_model
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.urls import NoReverseMatch, reverse
 from django.utils.html import format_html
 
 from . import audit
+from catalog.models import Branch
+
 from .models import AuditLog
 
 
@@ -40,3 +44,23 @@ class AuditLogAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+class AssignedBranchInline(admin.TabularInline):
+    """الفروع المسندة للمستخدم في صفحته. تقيّد دور "مشاهد المخزن فقط" (Group: warehouse_viewer) فقط.
+    تعديلها يتطلب صلاحية تعديل الفروع (catalog.change_branch)، كقاعدة Django لجداول الربط."""
+    model = Branch.users.through
+    extra = 1
+    verbose_name = 'فرع مسند'
+    verbose_name_plural = 'الفروع المسندة (لدور مشاهد المخزن)'
+
+
+User = get_user_model()
+admin.site.unregister(User)
+
+
+@admin.register(User)
+class UserAdmin(BaseUserAdmin):
+    """صفحة المستخدمين الافتراضية نفسها، مضافًا إليها الفروع المسندة. الـ Groups (ومنها warehouse_viewer)
+    تُسند من حقل "المجموعات" في نفس الصفحة."""
+    inlines = [*BaseUserAdmin.inlines, AssignedBranchInline]

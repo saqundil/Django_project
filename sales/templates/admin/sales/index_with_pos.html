@@ -9,5 +9,13 @@
       </p>
     </div>
   {% endif %}
+  {% if perms.inventory.view_stockmovement %}
+    <div class="module" id="stock-shortcut">
+      <h2>المخزون</h2>
+      <p style="padding: 10px 12px; margin: 0;">
+        <a href="{% url 'inventory:stock' %}" class="button" style="padding: 8px 16px; font-size: 1.05em;">الكميات المتوفرة</a>
+      </p>
+    </div>
+  {% endif %}
   {{ block.super }}
 {% endblock %}
