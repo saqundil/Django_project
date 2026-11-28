@@ -3,3 +3,5 @@ config/settings_review.py
 review_screenshots/
 db_review_before_constraint.sqlite3
 .env
+__pycache__/
+*.pyc
