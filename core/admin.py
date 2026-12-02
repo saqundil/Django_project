@@ -1,8 +1,12 @@
 from django.contrib import admin
 from django.contrib.auth import get_user_model
+from django.contrib.auth.admin import GroupAdmin as BaseGroupAdmin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.contrib.auth.models import Group
 from django.urls import NoReverseMatch, reverse
 from django.utils.html import format_html
+from unfold.admin import ModelAdmin, TabularInline
+from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
 from . import audit
 from catalog.models import Branch
@@ -12,7 +16,7 @@ from .models import AuditLog
 
 
 @admin.register(AuditLog)
-class AuditLogAdmin(PlainReadonlyRelationsMixin, admin.ModelAdmin):
+class AuditLogAdmin(PlainReadonlyRelationsMixin, ModelAdmin):
     """سجل التعديلات للقراءة فقط."""
     list_display = ['created_at', 'user', 'action', 'document', 'summary']
     list_filter = ['action', ('user', admin.RelatedOnlyFieldListFilter),
@@ -47,7 +51,7 @@ class AuditLogAdmin(PlainReadonlyRelationsMixin, admin.ModelAdmin):
         return False
 
 
-class AssignedBranchInline(admin.TabularInline):
+class AssignedBranchInline(TabularInline):
     """الفروع المسندة للمستخدم في صفحته. تقيّد دور "مشاهد المخزن فقط" (Group: warehouse_viewer) فقط.
     تعديلها يتطلب صلاحية تعديل الفروع (catalog.change_branch)، كقاعدة Django لجداول الربط."""
     model = Branch.users.through
@@ -57,11 +61,22 @@ class AssignedBranchInline(admin.TabularInline):
 
 
 User = get_user_model()
+# المستخدمون والمجموعات مسجّلة من django.contrib.auth بـ ModelAdmin العادي: تُعاد بفئات unfold لتطابق بقية اللوحة
 admin.site.unregister(User)
+admin.site.unregister(Group)
 
 
 @admin.register(User)
-class UserAdmin(BaseUserAdmin):
+class UserAdmin(BaseUserAdmin, ModelAdmin):
     """صفحة المستخدمين الافتراضية نفسها، مضافًا إليها الفروع المسندة. الـ Groups (ومنها warehouse_viewer)
     تُسند من حقل "المجموعات" في نفس الصفحة."""
     inlines = [*BaseUserAdmin.inlines, AssignedBranchInline]
+    # نماذج unfold (نفس حقول Django ومنطقه، بتنسيق الثيم)
+    form = UserChangeForm
+    add_form = UserCreationForm
+    change_password_form = AdminPasswordChangeForm
+
+
+@admin.register(Group)
+class GroupAdmin(BaseGroupAdmin, ModelAdmin):
+    pass

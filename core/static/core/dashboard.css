@@ -1,0 +1,13 @@
+/* طبقة فوق ثيم unfold (settings.UNFOLD['STYLES']). الألوان من متغيرات unfold (--color-primary-*، --color-base-*)
+   فتعمل في الوضعين الفاتح والداكن. صفحات الطباعة لا تحمّل هذا الملف. */
+
+:root {
+  /* الخط العربي المضمّن أولًا، و Inter (مضمّن في unfold) احتياطًا */
+  --font-sans: "IBM Plex Sans Arabic", "Inter", sans-serif;
+}
+
+/* المبالغ والكميات: أرقام بعرض ثابت فتتحاذى في الأعمدة */
+.num, td.field-total, td.field-paid_at_sale, td.field-amount, td.field-default_price,
+td.field-current_balance, td.field-qty_display, [data-numeric] {
+  font-variant-numeric: tabular-nums;
+}

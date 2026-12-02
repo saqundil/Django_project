@@ -113,3 +113,21 @@ class SaleDetailInDashboardTests(DashboardData):
         page = self.client.get(reverse('sales:detail', args=[self.sale.pk]))
         self.assertNotContains(page, '>تعديل</a>')
         self.assertNotContains(page, 'customer-statement-link')   # لا صلاحية على الزبائن
+
+
+class ThemeHeaderPermissionTests(DashboardData):
+    """unfold يبني مسار العنوان (التطبيق › النموذج) بلا فحص صلاحية؛ templates/unfold/helpers/header_title.html
+    يجعل الجزء رابطًا فقط لمن يفتحه."""
+
+    def test_add_only_user_sees_no_link_to_forbidden_changelist(self):
+        user = get_user_model().objects.create_user('d_adder', password='x', is_staff=True)
+        user.user_permissions.set(Permission.objects.filter(codename__in=['add_sale', 'add_customer']))
+        self.client.force_login(user)
+        page = self.client.get(reverse('admin:catalog_customer_add'))
+        self.assertEqual(page.status_code, 200)
+        self.assertNotContains(page, f'href="{reverse("admin:catalog_customer_changelist")}"')
+        self.assertContains(page, 'الزبائن')   # العنوان نفسه يبقى نصًا
+
+    def test_superuser_keeps_links(self):
+        page = self.client.get(reverse('admin:catalog_customer_add'))
+        self.assertContains(page, f'href="{reverse("admin:catalog_customer_changelist")}"')

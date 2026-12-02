@@ -104,12 +104,20 @@
   "line": 115
  },
  {
+  "route": "dashboard/search/",
+  "name": "admin:search",
+  "view": "unfold.sites.UnfoldAdminSite.search",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/unfold/sites.py",
+  "line": 231
+ },
+ {
   "route": "dashboard/",
   "name": "admin:index",
-  "view": "django.contrib.admin.sites.AdminSite.index",
+  "view": "unfold.sites.UnfoldAdminSite.index",
   "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/sites.py",
-  "line": 557
+  "file": "venv/Lib/site-packages/unfold/sites.py",
+  "line": 119
  },
  {
   "route": "dashboard/login/",
@@ -130,10 +138,10 @@
  {
   "route": "dashboard/password_change/",
   "name": "admin:password_change",
-  "view": "django.contrib.admin.sites.AdminSite.password_change",
+  "view": "unfold.sites.UnfoldAdminSite.password_change",
   "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/sites.py",
-  "line": 351
+  "file": "venv/Lib/site-packages/unfold/sites.py",
+  "line": 301
  },
  {
   "route": "dashboard/password_change/done/",
@@ -168,60 +176,12 @@
   "line": 9
  },
  {
-  "route": "dashboard/auth/group/",
-  "name": "admin:auth_group_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
-  "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321
- },
- {
-  "route": "dashboard/auth/group/add/",
-  "name": "admin:auth_group_add",
-  "view": "django.contrib.admin.options.ModelAdmin.add_view",
-  "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2248
- },
- {
-  "route": "dashboard/auth/group/<path:object_id>/history/",
-  "name": "admin:auth_group_history",
-  "view": "django.contrib.admin.options.ModelAdmin.history_view",
-  "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2578
- },
- {
-  "route": "dashboard/auth/group/<path:object_id>/delete/",
-  "name": "admin:auth_group_delete",
-  "view": "django.contrib.admin.options.ModelAdmin.delete_view",
-  "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2503
- },
- {
-  "route": "dashboard/auth/group/<path:object_id>/change/",
-  "name": "admin:auth_group_change",
-  "view": "django.contrib.admin.options.ModelAdmin.change_view",
-  "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2251
- },
- {
-  "route": "dashboard/auth/group/<path:object_id>/",
-  "name": null,
-  "view": "django.views.generic.base.View.as_view.<locals>.view",
-  "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/views/generic/base.py",
-  "line": 97
- },
- {
   "route": "dashboard/core/auditlog/",
   "name": "admin:core_auditlog_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108
  },
  {
   "route": "dashboard/core/auditlog/add/",
@@ -274,10 +234,10 @@
  {
   "route": "dashboard/auth/user/",
   "name": "admin:auth_user_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108
  },
  {
   "route": "dashboard/auth/user/add/",
@@ -320,12 +280,60 @@
   "line": 97
  },
  {
-  "route": "dashboard/catalog/branch/",
-  "name": "admin:catalog_branch_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "route": "dashboard/auth/group/",
+  "name": "admin:auth_group_changelist",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108
+ },
+ {
+  "route": "dashboard/auth/group/add/",
+  "name": "admin:auth_group_add",
+  "view": "django.contrib.admin.options.ModelAdmin.add_view",
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321
+  "line": 2248
+ },
+ {
+  "route": "dashboard/auth/group/<path:object_id>/history/",
+  "name": "admin:auth_group_history",
+  "view": "django.contrib.admin.options.ModelAdmin.history_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2578
+ },
+ {
+  "route": "dashboard/auth/group/<path:object_id>/delete/",
+  "name": "admin:auth_group_delete",
+  "view": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2503
+ },
+ {
+  "route": "dashboard/auth/group/<path:object_id>/change/",
+  "name": "admin:auth_group_change",
+  "view": "django.contrib.admin.options.ModelAdmin.change_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2251
+ },
+ {
+  "route": "dashboard/auth/group/<path:object_id>/",
+  "name": null,
+  "view": "django.views.generic.base.View.as_view.<locals>.view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/views/generic/base.py",
+  "line": 97
+ },
+ {
+  "route": "dashboard/catalog/branch/",
+  "name": "admin:catalog_branch_changelist",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108
  },
  {
   "route": "dashboard/catalog/branch/add/",
@@ -370,10 +378,10 @@
  {
   "route": "dashboard/catalog/product/",
   "name": "admin:catalog_product_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108
  },
  {
   "route": "dashboard/catalog/product/add/",
@@ -405,7 +413,7 @@
   "view": "catalog.admin.ProductAdmin.change_view",
   "kind": "مولّد من الأدمن",
   "file": "catalog/admin.py",
-  "line": 44
+  "line": 45
  },
  {
   "route": "dashboard/catalog/product/<path:object_id>/",
@@ -418,10 +426,10 @@
  {
   "route": "dashboard/catalog/customer/",
   "name": "admin:catalog_customer_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108
  },
  {
   "route": "dashboard/catalog/customer/add/",
@@ -466,10 +474,10 @@
  {
   "route": "dashboard/inventory/stockmovement/",
   "name": "admin:inventory_stockmovement_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "يدوي",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108
  },
  {
   "route": "dashboard/inventory/stockmovement/add/",
@@ -522,10 +530,10 @@
  {
   "route": "dashboard/inventory/receipt/",
   "name": "admin:inventory_receipt_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "يدوي",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108
  },
  {
   "route": "dashboard/inventory/receipt/add/",
@@ -578,10 +586,10 @@
  {
   "route": "dashboard/inventory/transfer/",
   "name": "admin:inventory_transfer_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "يدوي",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108
  },
  {
   "route": "dashboard/inventory/transfer/add/",
@@ -634,10 +642,10 @@
  {
   "route": "dashboard/sales/sale/",
   "name": "admin:sales_sale_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "يدوي",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108
  },
  {
   "route": "dashboard/sales/sale/add/",
@@ -690,10 +698,10 @@
  {
   "route": "dashboard/sales/payment/",
   "name": "admin:sales_payment_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "يدوي",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108
  },
  {
   "route": "dashboard/sales/payment/add/",
@@ -736,7 +744,7 @@
   "line": 97
  },
  {
-  "route": "dashboard/^(?P<app_label>auth|core|catalog|inventory|sales)/$",
+  "route": "dashboard/^(?P<app_label>core|auth|catalog|inventory|sales)/$",
   "name": "admin:app_list",
   "view": "django.contrib.admin.sites.AdminSite.app_index",
   "kind": "مولّد من الأدمن",

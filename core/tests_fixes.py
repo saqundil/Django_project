@@ -407,11 +407,13 @@ class Fix09LoginRedirectTests(FixData):
         response = self.login_post('f_cashier', 'https://evil.example/')
         self.assertRedirects(response, reverse('sales:new'), fetch_redirect_response=False)
 
-    def test_real_browser_flow_uses_hidden_next(self):
-        """صفحة الدخول تضع next=/dashboard/ في النموذج؛ إرسالها كما هي يوصل الكاشير لشاشة البيع."""
+    def test_real_browser_flow_without_next(self):
+        """صفحة دخول unfold لا تضع حقل next مخفيًا: النموذج يُرسل لعنوان الصفحة نفسه. إرساله كما هو
+        (بلا next) يوصل الكاشير لشاشة البيع، ومع ?next= في العنوان يُحترم (test_real_next_is_respected)."""
         page = self.client.get(reverse('admin:login'))
-        self.assertContains(page, f'name="next" value="{reverse("admin:index")}"')
-        response = self.login_post('f_cashier', reverse('admin:index'))
+        self.assertContains(page, f'action="{reverse("admin:login")}"')
+        self.assertNotContains(page, 'name="next"')
+        response = self.client.post(reverse('admin:login'), {'username': 'f_cashier', 'password': 'x'})
         self.assertRedirects(response, reverse('sales:new'), fetch_redirect_response=False)
 
 

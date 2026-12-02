@@ -168,7 +168,7 @@
   "kind": "يدوي",
   "file": "sales/views.py",
   "line": 377,
-  "path": "/dashboard/sales/43/",
+  "path": "/dashboard/sales/44/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -222,7 +222,7 @@
   "kind": "يدوي",
   "file": "sales/views.py",
   "line": 401,
-  "path": "/dashboard/sales/43/print/a4/",
+  "path": "/dashboard/sales/44/print/a4/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -276,7 +276,7 @@
   "kind": "يدوي",
   "file": "sales/views.py",
   "line": 406,
-  "path": "/dashboard/sales/43/print/receipt/",
+  "path": "/dashboard/sales/44/print/receipt/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -702,12 +702,66 @@
   }
  },
  {
+  "route": "dashboard/search/",
+  "name": "admin:search",
+  "view": "unfold.sites.UnfoldAdminSite.search",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/unfold/sites.py",
+  "line": 231,
+  "path": "/dashboard/search/",
+  "method": "GET",
+  "cells": {
+   "anon": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "regular": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "staff": {
+    "status": 200,
+    "text": "200",
+    "expected_allow": null,
+    "flag": ""
+   },
+   "cashier": {
+    "status": 200,
+    "text": "200",
+    "expected_allow": null,
+    "flag": ""
+   },
+   "keeper": {
+    "status": 200,
+    "text": "200",
+    "expected_allow": null,
+    "flag": ""
+   },
+   "inactive": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "superuser": {
+    "status": 200,
+    "text": "200",
+    "expected_allow": null,
+    "flag": ""
+   }
+  }
+ },
+ {
   "route": "dashboard/",
   "name": "admin:index",
-  "view": "django.contrib.admin.sites.AdminSite.index",
+  "view": "unfold.sites.UnfoldAdminSite.index",
   "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/sites.py",
-  "line": 557,
+  "file": "venv/Lib/site-packages/unfold/sites.py",
+  "line": 119,
   "path": "/dashboard/",
   "method": "GET",
   "cells": {
@@ -866,10 +920,10 @@
  {
   "route": "dashboard/password_change/",
   "name": "admin:password_change",
-  "view": "django.contrib.admin.sites.AdminSite.password_change",
+  "view": "unfold.sites.UnfoldAdminSite.password_change",
   "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/sites.py",
-  "line": 351,
+  "file": "venv/Lib/site-packages/unfold/sites.py",
+  "line": 301,
   "path": "/dashboard/password_change/",
   "method": "GET",
   "cells": {
@@ -1086,7 +1140,7 @@
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/contrib/contenttypes/views.py",
   "line": 9,
-  "path": "/dashboard/r/18/43/",
+  "path": "/dashboard/r/18/44/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -1103,19 +1157,19 @@
    },
    "staff": {
     "status": 302,
-    "text": "302→http://testserver/dashboard/sales/43/",
+    "text": "302→http://testserver/dashboard/sales/44/",
     "expected_allow": null,
     "flag": ""
    },
    "cashier": {
     "status": 302,
-    "text": "302→http://testserver/dashboard/sales/43/",
+    "text": "302→http://testserver/dashboard/sales/44/",
     "expected_allow": null,
     "flag": ""
    },
    "keeper": {
     "status": 302,
-    "text": "302→http://testserver/dashboard/sales/43/",
+    "text": "302→http://testserver/dashboard/sales/44/",
     "expected_allow": null,
     "flag": ""
    },
@@ -1127,331 +1181,7 @@
    },
    "superuser": {
     "status": 302,
-    "text": "302→http://testserver/dashboard/sales/43/",
-    "expected_allow": null,
-    "flag": ""
-   }
-  }
- },
- {
-  "route": "dashboard/auth/group/",
-  "name": "admin:auth_group_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
-  "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321,
-  "path": "/dashboard/auth/group/",
-  "method": "GET",
-  "cells": {
-   "anon": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "regular": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "staff": {
-    "status": 403,
-    "text": "403",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "cashier": {
-    "status": 403,
-    "text": "403",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "keeper": {
-    "status": 403,
-    "text": "403",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "inactive": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "superuser": {
-    "status": 200,
-    "text": "200",
-    "expected_allow": true,
-    "flag": ""
-   }
-  }
- },
- {
-  "route": "dashboard/auth/group/add/",
-  "name": "admin:auth_group_add",
-  "view": "django.contrib.admin.options.ModelAdmin.add_view",
-  "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2248,
-  "path": "/dashboard/auth/group/add/",
-  "method": "GET",
-  "cells": {
-   "anon": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "regular": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "staff": {
-    "status": 403,
-    "text": "403",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "cashier": {
-    "status": 403,
-    "text": "403",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "keeper": {
-    "status": 403,
-    "text": "403",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "inactive": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "superuser": {
-    "status": 200,
-    "text": "200",
-    "expected_allow": true,
-    "flag": ""
-   }
-  }
- },
- {
-  "route": "dashboard/auth/group/<path:object_id>/history/",
-  "name": "admin:auth_group_history",
-  "view": "django.contrib.admin.options.ModelAdmin.history_view",
-  "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2578,
-  "path": "/dashboard/auth/group/1/history/",
-  "method": "GET",
-  "cells": {
-   "anon": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "regular": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "staff": {
-    "status": 403,
-    "text": "403",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "cashier": {
-    "status": 403,
-    "text": "403",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "keeper": {
-    "status": 403,
-    "text": "403",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "inactive": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "superuser": {
-    "status": 200,
-    "text": "200",
-    "expected_allow": true,
-    "flag": ""
-   }
-  }
- },
- {
-  "route": "dashboard/auth/group/<path:object_id>/delete/",
-  "name": "admin:auth_group_delete",
-  "view": "django.contrib.admin.options.ModelAdmin.delete_view",
-  "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2503,
-  "path": "/dashboard/auth/group/1/delete/",
-  "method": "GET",
-  "cells": {
-   "anon": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "regular": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "staff": {
-    "status": 403,
-    "text": "403",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "cashier": {
-    "status": 403,
-    "text": "403",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "keeper": {
-    "status": 403,
-    "text": "403",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "inactive": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "superuser": {
-    "status": 200,
-    "text": "200",
-    "expected_allow": true,
-    "flag": ""
-   }
-  }
- },
- {
-  "route": "dashboard/auth/group/<path:object_id>/change/",
-  "name": "admin:auth_group_change",
-  "view": "django.contrib.admin.options.ModelAdmin.change_view",
-  "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2251,
-  "path": "/dashboard/auth/group/1/change/",
-  "method": "GET",
-  "cells": {
-   "anon": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "regular": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "staff": {
-    "status": 403,
-    "text": "403",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "cashier": {
-    "status": 403,
-    "text": "403",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "keeper": {
-    "status": 403,
-    "text": "403",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "inactive": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": false,
-    "flag": ""
-   },
-   "superuser": {
-    "status": 200,
-    "text": "200",
-    "expected_allow": true,
-    "flag": ""
-   }
-  }
- },
- {
-  "route": "dashboard/auth/group/<path:object_id>/",
-  "name": null,
-  "view": "django.views.generic.base.View.as_view.<locals>.view",
-  "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/views/generic/base.py",
-  "line": 97,
-  "path": "/dashboard/auth/group/1/",
-  "method": "GET",
-  "cells": {
-   "anon": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": null,
-    "flag": ""
-   },
-   "regular": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": null,
-    "flag": ""
-   },
-   "staff": {
-    "status": 302,
-    "text": "302→/dashboard/auth/group/1/change/",
-    "expected_allow": null,
-    "flag": ""
-   },
-   "cashier": {
-    "status": 302,
-    "text": "302→/dashboard/auth/group/1/change/",
-    "expected_allow": null,
-    "flag": ""
-   },
-   "keeper": {
-    "status": 302,
-    "text": "302→/dashboard/auth/group/1/change/",
-    "expected_allow": null,
-    "flag": ""
-   },
-   "inactive": {
-    "status": 302,
-    "text": "302→login",
-    "expected_allow": null,
-    "flag": ""
-   },
-   "superuser": {
-    "status": 302,
-    "text": "302→/dashboard/auth/group/1/change/",
+    "text": "302→http://testserver/dashboard/sales/44/",
     "expected_allow": null,
     "flag": ""
    }
@@ -1460,10 +1190,10 @@
  {
   "route": "dashboard/core/auditlog/",
   "name": "admin:core_auditlog_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321,
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108,
   "path": "/dashboard/core/auditlog/",
   "method": "GET",
   "cells": {
@@ -1788,7 +1518,7 @@
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/contrib/auth/admin.py",
   "line": 149,
-  "path": "/dashboard/auth/user/123/password/",
+  "path": "/dashboard/auth/user/125/password/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -1838,10 +1568,10 @@
  {
   "route": "dashboard/auth/user/",
   "name": "admin:auth_user_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321,
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108,
   "path": "/dashboard/auth/user/",
   "method": "GET",
   "cells": {
@@ -1950,7 +1680,7 @@
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
   "line": 2578,
-  "path": "/dashboard/auth/user/123/history/",
+  "path": "/dashboard/auth/user/125/history/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -2004,7 +1734,7 @@
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
   "line": 2503,
-  "path": "/dashboard/auth/user/123/delete/",
+  "path": "/dashboard/auth/user/125/delete/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -2058,7 +1788,7 @@
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
   "line": 2251,
-  "path": "/dashboard/auth/user/123/change/",
+  "path": "/dashboard/auth/user/125/change/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -2112,7 +1842,7 @@
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/views/generic/base.py",
   "line": 97,
-  "path": "/dashboard/auth/user/123/",
+  "path": "/dashboard/auth/user/125/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -2129,19 +1859,19 @@
    },
    "staff": {
     "status": 302,
-    "text": "302→/dashboard/auth/user/123/change/",
+    "text": "302→/dashboard/auth/user/125/change/",
     "expected_allow": null,
     "flag": ""
    },
    "cashier": {
     "status": 302,
-    "text": "302→/dashboard/auth/user/123/change/",
+    "text": "302→/dashboard/auth/user/125/change/",
     "expected_allow": null,
     "flag": ""
    },
    "keeper": {
     "status": 302,
-    "text": "302→/dashboard/auth/user/123/change/",
+    "text": "302→/dashboard/auth/user/125/change/",
     "expected_allow": null,
     "flag": ""
    },
@@ -2153,7 +1883,331 @@
    },
    "superuser": {
     "status": 302,
-    "text": "302→/dashboard/auth/user/123/change/",
+    "text": "302→/dashboard/auth/user/125/change/",
+    "expected_allow": null,
+    "flag": ""
+   }
+  }
+ },
+ {
+  "route": "dashboard/auth/group/",
+  "name": "admin:auth_group_changelist",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108,
+  "path": "/dashboard/auth/group/",
+  "method": "GET",
+  "cells": {
+   "anon": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "regular": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "staff": {
+    "status": 403,
+    "text": "403",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "cashier": {
+    "status": 403,
+    "text": "403",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "keeper": {
+    "status": 403,
+    "text": "403",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "inactive": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "superuser": {
+    "status": 200,
+    "text": "200",
+    "expected_allow": true,
+    "flag": ""
+   }
+  }
+ },
+ {
+  "route": "dashboard/auth/group/add/",
+  "name": "admin:auth_group_add",
+  "view": "django.contrib.admin.options.ModelAdmin.add_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2248,
+  "path": "/dashboard/auth/group/add/",
+  "method": "GET",
+  "cells": {
+   "anon": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "regular": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "staff": {
+    "status": 403,
+    "text": "403",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "cashier": {
+    "status": 403,
+    "text": "403",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "keeper": {
+    "status": 403,
+    "text": "403",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "inactive": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "superuser": {
+    "status": 200,
+    "text": "200",
+    "expected_allow": true,
+    "flag": ""
+   }
+  }
+ },
+ {
+  "route": "dashboard/auth/group/<path:object_id>/history/",
+  "name": "admin:auth_group_history",
+  "view": "django.contrib.admin.options.ModelAdmin.history_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2578,
+  "path": "/dashboard/auth/group/1/history/",
+  "method": "GET",
+  "cells": {
+   "anon": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "regular": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "staff": {
+    "status": 403,
+    "text": "403",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "cashier": {
+    "status": 403,
+    "text": "403",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "keeper": {
+    "status": 403,
+    "text": "403",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "inactive": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "superuser": {
+    "status": 200,
+    "text": "200",
+    "expected_allow": true,
+    "flag": ""
+   }
+  }
+ },
+ {
+  "route": "dashboard/auth/group/<path:object_id>/delete/",
+  "name": "admin:auth_group_delete",
+  "view": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2503,
+  "path": "/dashboard/auth/group/1/delete/",
+  "method": "GET",
+  "cells": {
+   "anon": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "regular": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "staff": {
+    "status": 403,
+    "text": "403",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "cashier": {
+    "status": 403,
+    "text": "403",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "keeper": {
+    "status": 403,
+    "text": "403",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "inactive": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "superuser": {
+    "status": 200,
+    "text": "200",
+    "expected_allow": true,
+    "flag": ""
+   }
+  }
+ },
+ {
+  "route": "dashboard/auth/group/<path:object_id>/change/",
+  "name": "admin:auth_group_change",
+  "view": "django.contrib.admin.options.ModelAdmin.change_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2251,
+  "path": "/dashboard/auth/group/1/change/",
+  "method": "GET",
+  "cells": {
+   "anon": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "regular": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "staff": {
+    "status": 403,
+    "text": "403",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "cashier": {
+    "status": 403,
+    "text": "403",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "keeper": {
+    "status": 403,
+    "text": "403",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "inactive": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": false,
+    "flag": ""
+   },
+   "superuser": {
+    "status": 200,
+    "text": "200",
+    "expected_allow": true,
+    "flag": ""
+   }
+  }
+ },
+ {
+  "route": "dashboard/auth/group/<path:object_id>/",
+  "name": null,
+  "view": "django.views.generic.base.View.as_view.<locals>.view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/views/generic/base.py",
+  "line": 97,
+  "path": "/dashboard/auth/group/1/",
+  "method": "GET",
+  "cells": {
+   "anon": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": null,
+    "flag": ""
+   },
+   "regular": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": null,
+    "flag": ""
+   },
+   "staff": {
+    "status": 302,
+    "text": "302→/dashboard/auth/group/1/change/",
+    "expected_allow": null,
+    "flag": ""
+   },
+   "cashier": {
+    "status": 302,
+    "text": "302→/dashboard/auth/group/1/change/",
+    "expected_allow": null,
+    "flag": ""
+   },
+   "keeper": {
+    "status": 302,
+    "text": "302→/dashboard/auth/group/1/change/",
+    "expected_allow": null,
+    "flag": ""
+   },
+   "inactive": {
+    "status": 302,
+    "text": "302→login",
+    "expected_allow": null,
+    "flag": ""
+   },
+   "superuser": {
+    "status": 302,
+    "text": "302→/dashboard/auth/group/1/change/",
     "expected_allow": null,
     "flag": ""
    }
@@ -2162,10 +2216,10 @@
  {
   "route": "dashboard/catalog/branch/",
   "name": "admin:catalog_branch_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321,
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108,
   "path": "/dashboard/catalog/branch/",
   "method": "GET",
   "cells": {
@@ -2274,7 +2328,7 @@
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
   "line": 2578,
-  "path": "/dashboard/catalog/branch/38/history/",
+  "path": "/dashboard/catalog/branch/39/history/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -2328,7 +2382,7 @@
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
   "line": 2503,
-  "path": "/dashboard/catalog/branch/38/delete/",
+  "path": "/dashboard/catalog/branch/39/delete/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -2382,7 +2436,7 @@
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
   "line": 2251,
-  "path": "/dashboard/catalog/branch/38/change/",
+  "path": "/dashboard/catalog/branch/39/change/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -2436,7 +2490,7 @@
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/views/generic/base.py",
   "line": 97,
-  "path": "/dashboard/catalog/branch/38/",
+  "path": "/dashboard/catalog/branch/39/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -2453,19 +2507,19 @@
    },
    "staff": {
     "status": 302,
-    "text": "302→/dashboard/catalog/branch/38/change/",
+    "text": "302→/dashboard/catalog/branch/39/change/",
     "expected_allow": null,
     "flag": ""
    },
    "cashier": {
     "status": 302,
-    "text": "302→/dashboard/catalog/branch/38/change/",
+    "text": "302→/dashboard/catalog/branch/39/change/",
     "expected_allow": null,
     "flag": ""
    },
    "keeper": {
     "status": 302,
-    "text": "302→/dashboard/catalog/branch/38/change/",
+    "text": "302→/dashboard/catalog/branch/39/change/",
     "expected_allow": null,
     "flag": ""
    },
@@ -2477,7 +2531,7 @@
    },
    "superuser": {
     "status": 302,
-    "text": "302→/dashboard/catalog/branch/38/change/",
+    "text": "302→/dashboard/catalog/branch/39/change/",
     "expected_allow": null,
     "flag": ""
    }
@@ -2486,10 +2540,10 @@
  {
   "route": "dashboard/catalog/product/",
   "name": "admin:catalog_product_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321,
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108,
   "path": "/dashboard/catalog/product/",
   "method": "GET",
   "cells": {
@@ -2598,7 +2652,7 @@
   "kind": "مولّد من الأدمن",
   "file": "core/admin_mixins.py",
   "line": 116,
-  "path": "/dashboard/catalog/product/44/history/",
+  "path": "/dashboard/catalog/product/45/history/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -2652,7 +2706,7 @@
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
   "line": 2503,
-  "path": "/dashboard/catalog/product/44/delete/",
+  "path": "/dashboard/catalog/product/45/delete/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -2705,8 +2759,8 @@
   "view": "catalog.admin.ProductAdmin.change_view",
   "kind": "مولّد من الأدمن",
   "file": "catalog/admin.py",
-  "line": 44,
-  "path": "/dashboard/catalog/product/44/change/",
+  "line": 45,
+  "path": "/dashboard/catalog/product/45/change/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -2760,7 +2814,7 @@
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/views/generic/base.py",
   "line": 97,
-  "path": "/dashboard/catalog/product/44/",
+  "path": "/dashboard/catalog/product/45/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -2777,19 +2831,19 @@
    },
    "staff": {
     "status": 302,
-    "text": "302→/dashboard/catalog/product/44/change/",
+    "text": "302→/dashboard/catalog/product/45/change/",
     "expected_allow": null,
     "flag": ""
    },
    "cashier": {
     "status": 302,
-    "text": "302→/dashboard/catalog/product/44/change/",
+    "text": "302→/dashboard/catalog/product/45/change/",
     "expected_allow": null,
     "flag": ""
    },
    "keeper": {
     "status": 302,
-    "text": "302→/dashboard/catalog/product/44/change/",
+    "text": "302→/dashboard/catalog/product/45/change/",
     "expected_allow": null,
     "flag": ""
    },
@@ -2801,7 +2855,7 @@
    },
    "superuser": {
     "status": 302,
-    "text": "302→/dashboard/catalog/product/44/change/",
+    "text": "302→/dashboard/catalog/product/45/change/",
     "expected_allow": null,
     "flag": ""
    }
@@ -2810,10 +2864,10 @@
  {
   "route": "dashboard/catalog/customer/",
   "name": "admin:catalog_customer_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "مولّد من الأدمن",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321,
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108,
   "path": "/dashboard/catalog/customer/",
   "method": "GET",
   "cells": {
@@ -2922,7 +2976,7 @@
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
   "line": 2578,
-  "path": "/dashboard/catalog/customer/90/history/",
+  "path": "/dashboard/catalog/customer/91/history/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -2976,7 +3030,7 @@
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
   "line": 2503,
-  "path": "/dashboard/catalog/customer/90/delete/",
+  "path": "/dashboard/catalog/customer/91/delete/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -3030,7 +3084,7 @@
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
   "line": 2251,
-  "path": "/dashboard/catalog/customer/90/change/",
+  "path": "/dashboard/catalog/customer/91/change/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -3084,7 +3138,7 @@
   "kind": "مولّد من الأدمن",
   "file": "venv/Lib/site-packages/django/views/generic/base.py",
   "line": 97,
-  "path": "/dashboard/catalog/customer/90/",
+  "path": "/dashboard/catalog/customer/91/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -3101,19 +3155,19 @@
    },
    "staff": {
     "status": 302,
-    "text": "302→/dashboard/catalog/customer/90/change/",
+    "text": "302→/dashboard/catalog/customer/91/change/",
     "expected_allow": null,
     "flag": ""
    },
    "cashier": {
     "status": 302,
-    "text": "302→/dashboard/catalog/customer/90/change/",
+    "text": "302→/dashboard/catalog/customer/91/change/",
     "expected_allow": null,
     "flag": ""
    },
    "keeper": {
     "status": 302,
-    "text": "302→/dashboard/catalog/customer/90/change/",
+    "text": "302→/dashboard/catalog/customer/91/change/",
     "expected_allow": null,
     "flag": ""
    },
@@ -3125,7 +3179,7 @@
    },
    "superuser": {
     "status": 302,
-    "text": "302→/dashboard/catalog/customer/90/change/",
+    "text": "302→/dashboard/catalog/customer/91/change/",
     "expected_allow": null,
     "flag": ""
    }
@@ -3134,10 +3188,10 @@
  {
   "route": "dashboard/inventory/stockmovement/",
   "name": "admin:inventory_stockmovement_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "يدوي",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321,
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108,
   "path": "/dashboard/inventory/stockmovement/",
   "method": "GET",
   "cells": {
@@ -3246,7 +3300,7 @@
   "kind": "يدوي",
   "file": "core/admin_mixins.py",
   "line": 116,
-  "path": "/dashboard/inventory/stockmovement/122/history/",
+  "path": "/dashboard/inventory/stockmovement/124/history/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -3300,7 +3354,7 @@
   "kind": "يدوي",
   "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
   "line": 2503,
-  "path": "/dashboard/inventory/stockmovement/122/delete/",
+  "path": "/dashboard/inventory/stockmovement/124/delete/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -3354,7 +3408,7 @@
   "kind": "يدوي",
   "file": "core/admin_mixins.py",
   "line": 121,
-  "path": "/dashboard/inventory/stockmovement/122/change/",
+  "path": "/dashboard/inventory/stockmovement/124/change/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -3408,7 +3462,7 @@
   "kind": "يدوي",
   "file": "venv/Lib/site-packages/django/views/generic/base.py",
   "line": 97,
-  "path": "/dashboard/inventory/stockmovement/122/",
+  "path": "/dashboard/inventory/stockmovement/124/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -3425,19 +3479,19 @@
    },
    "staff": {
     "status": 302,
-    "text": "302→/dashboard/inventory/stockmovement/122/change/",
+    "text": "302→/dashboard/inventory/stockmovement/124/change/",
     "expected_allow": null,
     "flag": ""
    },
    "cashier": {
     "status": 302,
-    "text": "302→/dashboard/inventory/stockmovement/122/change/",
+    "text": "302→/dashboard/inventory/stockmovement/124/change/",
     "expected_allow": null,
     "flag": ""
    },
    "keeper": {
     "status": 302,
-    "text": "302→/dashboard/inventory/stockmovement/122/change/",
+    "text": "302→/dashboard/inventory/stockmovement/124/change/",
     "expected_allow": null,
     "flag": ""
    },
@@ -3449,7 +3503,7 @@
    },
    "superuser": {
     "status": 302,
-    "text": "302→/dashboard/inventory/stockmovement/122/change/",
+    "text": "302→/dashboard/inventory/stockmovement/124/change/",
     "expected_allow": null,
     "flag": ""
    }
@@ -3512,10 +3566,10 @@
  {
   "route": "dashboard/inventory/receipt/",
   "name": "admin:inventory_receipt_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "يدوي",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321,
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108,
   "path": "/dashboard/inventory/receipt/",
   "method": "GET",
   "cells": {
@@ -3890,10 +3944,10 @@
  {
   "route": "dashboard/inventory/transfer/",
   "name": "admin:inventory_transfer_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "يدوي",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321,
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108,
   "path": "/dashboard/inventory/transfer/",
   "method": "GET",
   "cells": {
@@ -4218,7 +4272,7 @@
   "kind": "يدوي",
   "file": "core/admin_mixins.py",
   "line": 273,
-  "path": "/dashboard/sales/sale/43/cancel/",
+  "path": "/dashboard/sales/sale/44/cancel/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -4268,10 +4322,10 @@
  {
   "route": "dashboard/sales/sale/",
   "name": "admin:sales_sale_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "يدوي",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321,
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108,
   "path": "/dashboard/sales/sale/",
   "method": "GET",
   "cells": {
@@ -4380,7 +4434,7 @@
   "kind": "يدوي",
   "file": "core/admin_mixins.py",
   "line": 116,
-  "path": "/dashboard/sales/sale/43/history/",
+  "path": "/dashboard/sales/sale/44/history/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -4434,7 +4488,7 @@
   "kind": "يدوي",
   "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
   "line": 2503,
-  "path": "/dashboard/sales/sale/43/delete/",
+  "path": "/dashboard/sales/sale/44/delete/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -4488,7 +4542,7 @@
   "kind": "يدوي",
   "file": "core/admin_mixins.py",
   "line": 121,
-  "path": "/dashboard/sales/sale/43/change/",
+  "path": "/dashboard/sales/sale/44/change/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -4542,7 +4596,7 @@
   "kind": "يدوي",
   "file": "venv/Lib/site-packages/django/views/generic/base.py",
   "line": 97,
-  "path": "/dashboard/sales/sale/43/",
+  "path": "/dashboard/sales/sale/44/",
   "method": "GET",
   "cells": {
    "anon": {
@@ -4559,19 +4613,19 @@
    },
    "staff": {
     "status": 302,
-    "text": "302→/dashboard/sales/sale/43/change/",
+    "text": "302→/dashboard/sales/sale/44/change/",
     "expected_allow": null,
     "flag": ""
    },
    "cashier": {
     "status": 302,
-    "text": "302→/dashboard/sales/sale/43/change/",
+    "text": "302→/dashboard/sales/sale/44/change/",
     "expected_allow": null,
     "flag": ""
    },
    "keeper": {
     "status": 302,
-    "text": "302→/dashboard/sales/sale/43/change/",
+    "text": "302→/dashboard/sales/sale/44/change/",
     "expected_allow": null,
     "flag": ""
    },
@@ -4583,7 +4637,7 @@
    },
    "superuser": {
     "status": 302,
-    "text": "302→/dashboard/sales/sale/43/change/",
+    "text": "302→/dashboard/sales/sale/44/change/",
     "expected_allow": null,
     "flag": ""
    }
@@ -4646,10 +4700,10 @@
  {
   "route": "dashboard/sales/payment/",
   "name": "admin:sales_payment_changelist",
-  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "view": "unfold.admin.ModelAdmin.changelist_view",
   "kind": "يدوي",
-  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
-  "line": 2321,
+  "file": "venv/Lib/site-packages/unfold/admin.py",
+  "line": 108,
   "path": "/dashboard/sales/payment/",
   "method": "GET",
   "cells": {
@@ -4968,7 +5022,7 @@
   }
  },
  {
-  "route": "dashboard/^(?P<app_label>auth|core|catalog|inventory|sales)/$",
+  "route": "dashboard/^(?P<app_label>core|auth|catalog|inventory|sales)/$",
   "name": "admin:app_list",
   "view": "django.contrib.admin.sites.AdminSite.app_index",
   "kind": "مولّد من الأدمن",

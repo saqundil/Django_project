@@ -2,7 +2,7 @@
  {
   "flow": "حفظ فاتورة من شاشة البيع (كاشير)",
   "status": 302,
-  "location": "/dashboard/sales/9/",
+  "location": "/dashboard/sales/39/",
   "expected": "صفحة الفاتورة /dashboard/sales/<pk>/",
   "note": ""
  },
@@ -11,19 +11,19 @@
   "status": 200,
   "location": "",
   "expected": "",
-  "note": "الانتقال إلى المحتوى الرئيسي → #content-start؛ عبر المحيط للأخشاب → /dashboard/؛ شاشة البيع → /dashboard/sales/new/؛ غيّر كلمة المرور → /dashboard/password_change/؛ الرئيسية → /dashboard/؛ المبيعات والحسابات → /dashboard/sales/؛ فواتير البيع → /dashboard/sales/sale/؛ البيانات الأساسية → /dashboard/catalog/؛ أضف → /dashboard/catalog/customer/add/؛ المبيعات والحسابات → /dashboard/sales/؛ فواتير البيع → /dashboard/sales/sale/؛ طباعة A4 → /dashboard/sales/9/print/a4/؛ طباعة إيصال → /dashboard/sales/9/print/receipt/؛ فاتورة جديدة (فرع القويسمة) → /dashboard/sales/new/?branch=3؛ التفاصيل والسجل → /dashboard/sales/sale/9/change/"
+  "note": "forest → /dashboard/؛ عبر المحيط للأخشاب → /dashboard/؛ space_dashboard الرئيسية → /dashboard/؛ point_of_sale شاشة البيع → /dashboard/sales/new/؛ receipt_long فواتير البيع → /dashboard/sales/sale/؛ غيّر كلمة المرور → /dashboard/password_change/؛ المبيعات والحسابات → /dashboard/sales/؛ فواتير البيع → /dashboard/sales/sale/؛ طباعة A4 → /dashboard/sales/39/print/a4/؛ طباعة إيصال → /dashboard/sales/39/print/receipt/؛ فاتورة جديدة (فرع القويسمة) → /dashboard/sales/new/?branch=33؛ التفاصيل والسجل → /dashboard/sales/sale/39/change/"
  },
  {
   "flow": "تأكيد إلغاء فاتورة (superuser)",
   "status": 302,
-  "location": "/dashboard/sales/sale/5/change/",
+  "location": "/dashboard/sales/sale/35/change/",
   "expected": "صفحة الفاتورة في الأدمن",
   "note": ""
  },
  {
   "flow": "حفظ دفعة جديدة من الأدمن (زر \"حفظ\")",
   "status": 302,
-  "location": "/dashboard/sales/payment/5/change/",
+  "location": "/dashboard/sales/payment/29/change/",
   "expected": "؟",
   "note": "PaymentAdmin لا يغيّر response_add، فيطبّق Django الافتراضي"
  },
@@ -81,28 +81,28 @@
   "status": 200,
   "location": "",
   "expected": "؟",
-  "note": "العنوان: تم الخروج | عبر المحيط للأخشاب — الروابط: الانتقال إلى المحتوى الرئيسي → #content-start؛ عبر المحيط للأخشاب → /dashboard/؛ الرئيسية → /dashboard/؛ ادخل مجدداً → /dashboard/"
+  "note": "العنوان: تم الخروج | عبر المحيط للأخشاب — الروابط: ادخل مجدداً arrow_forward → /dashboard/"
  },
  {
   "flow": "رقم الفاتورة في القائمة (كاشير)",
   "status": 200,
-  "location": "/dashboard/sales/sale/9/change/",
+  "location": "/dashboard/sales/sale/39/change/",
   "expected": "عرض الفاتورة",
-  "note": "h1: عرض فاتورة بيع — زر حفظ: لا"
+  "note": "h1: المبيعات والحساباتchevron_rightفواتير البيعchevron_rightفاتورة #39 — زر حفظ: لا"
  },
  {
   "flow": "رقم الفاتورة في القائمة (مدير)",
   "status": 200,
-  "location": "/dashboard/sales/sale/9/change/",
+  "location": "/dashboard/sales/sale/39/change/",
   "expected": "عرض الفاتورة",
-  "note": "h1: عرض فاتورة بيع — زر حفظ: لا"
+  "note": "h1: المبيعات والحساباتchevron_rightفواتير البيعchevron_rightفاتورة #39 — زر حفظ: لا"
  },
  {
   "flow": "روابط رأس الأدمن",
   "status": 200,
   "location": "",
   "expected": "",
-  "note": "شاشة البيع → /dashboard/sales/new/؛ الكميات المتوفرة → /dashboard/inventory/stock/؛ غيّر كلمة المرور → /dashboard/password_change/؛ [form POST] تسجيل الخروج → /dashboard/logout/"
+  "note": "؛ [form POST] تسجيل الخروج → /dashboard/logout/"
  },
  {
   "flow": "\"عرض الموقع\" → /",

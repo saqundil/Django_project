@@ -392,6 +392,7 @@ ORPHAN_EXCEPTIONS = [
     (r'^dashboard/[a-z_]+/[a-z_]+/<path:object_id>/$',
      'تحويل توافقي من Django: admin/<model>/<id>/ → صفحة change؛ لا يُربط إليه، والصفحة نفسها مربوطة'),
     (r'^dashboard/jsi18n/$', 'ليست صفحة: ترجمات JavaScript يحمّلها المتصفح'),
+    (r'^dashboard/search/$', 'ليست صفحة: نتائج البحث السريع (Ctrl+K) في unfold، جزء HTML يحمّله المتصفح'),
     (r'^dashboard/autocomplete/$', 'ليست صفحة: JSON لبحث القوائم المنسدلة في الأدمن'),
     (r'^dashboard/r/', 'ليست صفحة: view_on_site؛ لا ModelAdmin يعرض زر "عرض على الموقع" (SaleAdmin.view_on_site = False)'),
     (r'^dashboard/\(\?P<url>', 'ليست صفحة: التقاط الروابط الخاطئة داخل الأدمن (404)'),

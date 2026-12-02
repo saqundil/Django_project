@@ -37,6 +37,10 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    # ثيم اللوحة (django-unfold): قبل django.contrib.admin حتى تتقدّم قوالبه، وهو يستبدل admin.site
+    # بـ UnfoldAdminSite عند التشغيل. الإعدادات في UNFOLD أسفل الملف، والقائمة والصلاحيات في core/dashboard.py.
+    'unfold',
+    'unfold.contrib.filters',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -156,4 +160,53 @@ COMPANY_INFO = {
     'name': 'عبر المحيط للأخشاب',
     'phone': '06-0000000 (رقم مؤقت)',
     'address': 'عمّان - الأردن (عنوان مؤقت)',
+}
+
+
+# ---------------------------------------------------------------- ثيم اللوحة (django-unfold)
+# https://unfoldadmin.com/docs/configuration/settings/
+# الخط IBM Plex Sans Arabic مضمّن في المشروع (core/static/core/fonts/)، بلا CDN.
+# الأيقونات Material Symbols مضمّنة في unfold نفسه.
+from django.templatetags.static import static  # noqa: E402
+
+UNFOLD = {
+    'SITE_TITLE': 'عبر المحيط للأخشاب',
+    'SITE_HEADER': 'عبر المحيط للأخشاب',
+    'SITE_SUBHEADER': 'المخزون وحسابات الزبائن',
+    'SITE_SYMBOL': 'forest',
+    'SITE_URL': None,                 # لا موقع عام
+    'SHOW_VIEW_ON_SITE': False,
+    'SHOW_HISTORY': True,             # يُخفى عن "مشاهد المخزن" عبر hide_history في قوالب object-tools
+    'SHOW_BACK_BUTTON': False,
+    'BORDER_RADIUS': '8px',
+    # THEME غير محدد عمدًا: المستخدم يختار فاتح / داكن / حسب النظام من زر الرأس.
+    'STYLES': [
+        lambda request: static('core/fonts/ibm-plex-sans-arabic/fonts.css'),
+        lambda request: static('core/dashboard.css'),
+    ],
+    'COLORS': {
+        # teal/petrol حول لون الشركة الحالي #0b5c6b (= 700)
+        'primary': {
+            '50': '#effafb',
+            '100': '#d6f0f3',
+            '200': '#b1e2e8',
+            '300': '#7bcdd7',
+            '400': '#3eafbe',
+            '500': '#1a92a3',
+            '600': '#0f7586',
+            '700': '#0b5c6b',
+            '800': '#0e4d59',
+            '900': '#10404b',
+            '950': '#052832',
+        },
+    },
+    'COMMAND': {
+        'search_models': True,        # Ctrl+K يبحث في الصفحات وفي السجلات (حسب صلاحيات كل مستخدم)
+        'show_history': True,
+    },
+    'SIDEBAR': {
+        'show_search': True,
+        'show_all_applications': False,
+        'navigation': 'core.dashboard.sidebar_navigation',
+    },
 }

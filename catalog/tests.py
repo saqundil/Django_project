@@ -119,8 +119,10 @@ class NumberFormatTests(AdminTestBase):
         self.assertContains(response, '3,591.250')
 
         response = self.client.get(reverse('admin:catalog_customer_change', args=[customer.pk]))
-        self.assertContains(response, '<div class="readonly">3,591.250</div>', html=True)  # الرصيد الحالي
-        self.assertContains(response, '<div class="readonly">3,600.000</div>', html=True)  # الافتتاحي
+        content = response.content.decode()
+        # حقل القراءة فقط: <div class="readonly ..."> (أصناف CSS حسب الثيم)
+        self.assertRegex(content, r'<div class="readonly[^"]*">3,591\.250</div>')  # الرصيد الحالي
+        self.assertRegex(content, r'<div class="readonly[^"]*">3,600\.000</div>')  # الافتتاحي
         self.assertNotContains(response, '3591.250')
         self.assertNotContains(response, '3.591,250')   # تنسيق locale العربية الافتراضي في Django
 

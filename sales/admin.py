@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
+from unfold.admin import ModelAdmin, TabularInline
 
 from core.admin_mixins import (AuditAdminMixin, CancellableAdminMixin, LockedAfterSaveInlineMixin,
                                PlainReadonlyRelationsMixin)
@@ -11,7 +12,7 @@ from .services import post_sale
 
 
 class SaleItemInline(PlainReadonlyRelationsMixin, LockedAfterSaveInlineMixin, RelatedIconsMixin,
-                     admin.TabularInline):
+                     TabularInline):
     model = SaleItem
     extra = 3
     min_num = 1
@@ -63,7 +64,7 @@ class SaleAdmin(DocumentAdmin):
 
 @admin.register(Payment)
 class PaymentAdmin(PlainReadonlyRelationsMixin, CancellableAdminMixin, AuditAdminMixin, RelatedIconsMixin,
-                   admin.ModelAdmin):
+                   ModelAdmin):
     # الدفعة المحفوظة للقراءة فقط؛ التصحيح بالإلغاء ثم دفعة جديدة (docs/FIXES.md البند 6)
     read_only_after_save = True
     related_add_fields = ('customer',)
