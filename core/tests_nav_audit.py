@@ -911,7 +911,7 @@ class NavFlowTests(NavData):
         response = cashier.post(reverse('admin:logout'))
         parser = PageParser()
         parser.feed(response.content.decode())
-        self.flow(rows, 'خروج من شاشة البيع (زر "خروج" في sales/base.html)', response, '؟',
+        self.flow(rows, 'خروج من شاشة البيع (قائمة المستخدم في رأس اللوحة)', response, '؟',
                   f'العنوان: {" ".join(parser.title.split())} — الروابط: '
                   + '؛ '.join(f'{l["text"]} → {l["href"]}' for l in parser.links))
 

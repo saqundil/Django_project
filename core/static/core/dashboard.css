@@ -91,6 +91,9 @@ html.dark .dash-icon-btn:hover { background: rgb(15 117 134 / .2); border-color:
 .dash-alert ul { margin: 0 0 8px; padding-inline-start: 18px; list-style: disc; }
 .dash-alert-danger  { background: var(--dash-danger-bg);  color: var(--dash-danger-fg);  border-color: var(--dash-danger-bd); }
 .dash-alert-warning { background: var(--dash-warning-bg); color: var(--dash-warning-fg); border-color: var(--dash-warning-bd); }
+.dash-alert-info { background: var(--color-primary-50); color: var(--color-primary-800); border-color: var(--color-primary-200); }
+html.dark .dash-alert-info { background: rgb(15 117 134 / .15); color: var(--color-primary-200); border-color: rgb(15 117 134 / .4); }
+.dash-alert a { text-decoration: underline; font-weight: 600; }
 
 /* ---------------------------------------------------------------- حالة فارغة */
 

@@ -16,6 +16,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_GET, require_POST
 
 from catalog.models import Branch, Customer, Product, normalize_phone
@@ -233,7 +234,10 @@ def _initial_branch(request):
 
 
 def _render_new(request, state, token, status=200):
+    # each_context: الشاشة داخل هيكل اللوحة (الرأس والقائمة والثيم)؛ عرض فقط، لا أثر على الحفظ
     context = {
+        **admin.site.each_context(request),
+        'title': 'شاشة البيع',
         'branches': Branch.objects.filter(is_active=True),
         'state': state,
         'form_token': token,
@@ -409,7 +413,10 @@ def print_a4(request, pk):
     return render(request, 'sales/print_a4.html', _sale_context(request, pk))
 
 
+@xframe_options_sameorigin
 @pos_permission('sales.view_sale')
 def print_receipt(request, pk):
+    """sameorigin: صفحة الفاتورة تطبع الإيصال داخل iframe مخفي بعد "حفظ وطباعة إيصال" (sales/static/sales/detail.js).
+    من نفس الموقع فقط؛ بقية الصفحات تبقى DENY (XFrameOptionsMiddleware)."""
     return render(request, 'sales/print_receipt.html', _sale_context(request, pk))
 

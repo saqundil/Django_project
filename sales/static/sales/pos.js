@@ -3,6 +3,8 @@
  *  - كل نص قادم من البيانات يُعرض عبر textContent فقط، لا innerHTML.
  *  - Enter لا يحفظ أبدًا: ينقل للحقل التالي. الحفظ عبر F9 أو زر "حفظ الفاتورة" ثم تأكيد صريح.
  *  - الأرقام هنا للعرض فقط؛ الخادم يعيد حساب كل شيء.
+ *  - "حفظ وطباعة إيصال" (Shift+F9) نفس الحفظ تمامًا؛ الفرق علامة في sessionStorage تقرؤها صفحة الفاتورة
+ *    بعد التحويل إليها (sales/static/sales/detail.js) فتطبع الإيصال. لا تغيير في ما يُرسل للخادم.
  */
 (function () {
   'use strict';
@@ -20,7 +22,8 @@
     date: $('sale-date'), body: $('items-body'), rowTemplate: $('row-template'), addRow: $('add-row'),
     subtotal: $('subtotal'), discount: $('discount'), total: $('total'),
     creditBlock: $('credit-block'), paid: $('paid'), remaining: $('remaining'), balanceAfter: $('balance-after'),
-    save: $('save-btn'), nonField: $('non-field-errors'),
+    save: $('save-btn'), savePrint: $('save-print-btn'), nonField: $('non-field-errors'),
+    printNote: $('cf-print-note'), keysDialog: $('keys-dialog'), keysOpen: $('pos-keys-open'), keysClose: $('keys-close'),
     confirm: $('confirm-dialog'), cfConfirm: $('cf-confirm'), cfBack: $('cf-back'),
     ncDialog: $('customer-dialog'), ncName: $('nc-name'), ncPhone: $('nc-phone'),
     ncSave: $('nc-save'), ncCancel: $('nc-cancel'),
@@ -611,9 +614,13 @@
 
   let confirmOpenedAt = 0;
   let submitting = false;
+  let printAfterSave = false;
+  // تقرؤها صفحة الفاتورة مرة واحدة بعد الحفظ (detail.js). صالحة دقيقتين حتى لا تطبع فاتورة لاحقة بالخطأ.
+  const PRINT_FLAG = 'pos:print-receipt-after-save';
 
-  function openConfirm() {
+  function openConfirm(printAfter) {
     if (submitting || el.confirm.open) return;
+    printAfterSave = printAfter === true;
     rows.forEach((r) => r.combo.close());
     customerCombo.close();
     if (!validate()) return;
@@ -642,6 +649,8 @@
       list.appendChild(li);
     }
     list.hidden = !list.children.length;
+    el.printNote.hidden = !printAfterSave;
+    el.cfConfirm.textContent = printAfterSave ? 'تأكيد الحفظ والطباعة (F9)' : 'تأكيد الحفظ (F9)';
     confirmOpenedAt = performance.now();
     el.confirm.showModal();
     el.cfBack.focus();
@@ -666,7 +675,12 @@
     el.cfConfirm.disabled = true;
     el.cfBack.disabled = true;
     el.save.disabled = true;
+    el.savePrint.disabled = true;
     el.cfConfirm.textContent = 'جارٍ الحفظ…';
+    try {
+      if (printAfterSave) sessionStorage.setItem(PRINT_FLAG, String(Date.now()));
+      else sessionStorage.removeItem(PRINT_FLAG);
+    } catch (err) { /* التخزين معطّل: يُحفظ دون طباعة تلقائية */ }
     el.hidden.replaceChildren();
     const credit = state.kind === 'credit';
     addHidden('branch', el.branch.value);
@@ -685,7 +699,8 @@
     el.form.submit();
   }
 
-  el.save.addEventListener('click', openConfirm);
+  el.save.addEventListener('click', () => openConfirm(false));
+  el.savePrint.addEventListener('click', () => openConfirm(true));
   el.cfConfirm.addEventListener('click', submitSale);
   el.cfBack.addEventListener('click', closeConfirm);
   el.confirm.addEventListener('cancel', (e) => { if (submitting) e.preventDefault(); });
@@ -764,20 +779,50 @@
     return rows.find((r) => r.tr.contains(target));
   }
 
+  function anyDialogOpen() {
+    return el.confirm.open || (el.ncDialog && el.ncDialog.open) || el.keysDialog.open;
+  }
+
+  // F2: بحث صنف في السطر الحالي إن كان صنفه فارغًا، وإلا أول سطر فارغ، وإلا سطر جديد
+  function focusProductSearch() {
+    const current = rowOf(document.activeElement);
+    const target = (current && !current.product) ? current : (rows.find((r) => !r.product) || addRow());
+    focusRowField(target, 'product');
+  }
+
+  function openKeys() {
+    if (anyDialogOpen()) return;
+    rows.forEach((r) => r.combo.close());
+    customerCombo.close();
+    el.keysDialog.showModal();
+    el.keysClose.focus();
+  }
+  el.keysOpen.addEventListener('click', openKeys);
+  el.keysClose.addEventListener('click', () => el.keysDialog.close());
+
   document.addEventListener('keydown', (e) => {
-    // F9: نافذة التأكيد، وداخلها التأكيد نفسه (مع تجاهل الضغط المطوّل أو المزدوج السريع)
+    // F9: نافذة التأكيد، وداخلها التأكيد نفسه (مع تجاهل الضغط المطوّل أو المزدوج السريع).
+    // Shift+F9: مثلها مع طباعة الإيصال بعد الحفظ.
     if (e.key === 'F9') {
       e.preventDefault();
       if (e.repeat) return;
-      if (el.ncDialog && el.ncDialog.open) return;
+      if ((el.ncDialog && el.ncDialog.open) || el.keysDialog.open) return;
       if (el.confirm.open) {
+        if (e.shiftKey) printAfterSave = true;
         if (performance.now() - confirmOpenedAt > 400) submitSale();
       } else {
-        openConfirm();
+        openConfirm(e.shiftKey);
       }
       return;
     }
-    if (el.confirm.open || (el.ncDialog && el.ncDialog.open)) return;
+    if (e.key === 'F1') {
+      e.preventDefault();
+      if (el.keysDialog.open) el.keysDialog.close(); else openKeys();
+      return;
+    }
+    if (anyDialogOpen()) return;
+    if (e.key === 'F2') { e.preventDefault(); focusProductSearch(); return; }
+    if (e.key === 'F4') { e.preventDefault(); focusRowField(addRow(), 'product'); return; }
 
     const t = e.target;
 
@@ -829,7 +874,52 @@
 
   // ------------------------------------------------------------ البداية
 
+  // ------------------------------------------------------------ وضع التركيز: القائمة الجانبية
+
+  // على الشاشة العريضة (> 1280) القائمة مخفية افتراضيًا هنا، والاختيار محفوظ لهذه الشاشة وحدها
+  // (localStorage.posSidebarOpen)، فلا يتغيّر مفتاح unfold العام (sidebarOpen) ولا بقية صفحات اللوحة.
+  // الإخفاء بصنف على body (pos.css: .pos-sidebar-hidden) لا بحالة Alpine، لأن unfold يعيد ضبط حالته من مفتاحه
+  // العام. زر "القائمة" وأيقونة الرأس ومفتاح [ كلها تستدعي sidebarToggle، فيُستبدل هنا.
+  // على التابلت (≤ 1280) unfold يخفيها أصلًا، والزر يفتحها مؤقتًا فوق الصفحة كعادته.
+  const POS_SIDEBAR_KEY = 'posSidebarOpen';
+  const WIDE = 1280;
+
+  function posSidebarWanted() {
+    try { return localStorage.getItem(POS_SIDEBAR_KEY) === '1'; } catch (err) { return false; }
+  }
+
+  function applyPosSidebar(show) {
+    document.body.classList.toggle('pos-sidebar-hidden', !show);
+    document.body.classList.toggle('pos-sidebar-shown', show);
+    const button = $('pos-sidebar-toggle');
+    if (button) button.setAttribute('aria-pressed', show ? 'true' : 'false');
+  }
+
+  function setupFocusMode(data) {
+    const unfoldToggle = data.sidebarToggle;
+    data.sidebarToggle = function () {
+      if (window.innerWidth <= WIDE) { unfoldToggle.call(this); return; }
+      const show = !document.body.classList.contains('pos-sidebar-shown');
+      try { localStorage.setItem(POS_SIDEBAR_KEY, show ? '1' : '0'); } catch (err) { /* لا حفظ */ }
+      applyPosSidebar(show);
+    };
+  }
+
+  function withThemeData(fn) {
+    const run = () => {
+      const data = window.Alpine && window.Alpine.$data(document.documentElement);
+      if (data && 'sidebarToggle' in data) fn(data);
+    };
+    if (document.documentElement._x_dataStack) run();
+    else document.addEventListener('alpine:initialized', run, { once: true });
+  }
+
+  applyPosSidebar(posSidebarWanted());   // قبل أول رسم قدر الإمكان
+
   function start() {
+    // نموذج رجع بخطأ (400): لا طباعة معلّقة من محاولة سابقة
+    try { sessionStorage.removeItem(PRINT_FLAG); } catch (err) { /* لا شيء */ }
+    withThemeData(setupFocusMode);
     if (state.branch) el.branch.value = String(state.branch);
     el.branch.classList.toggle('empty', !el.branch.value);
     el.date.value = state.date || '';

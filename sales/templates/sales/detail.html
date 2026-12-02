@@ -1,5 +1,5 @@
 {% extends "admin/base_site.html" %}
-{% load unfold dashboard pos_extras %}
+{% load static unfold dashboard pos_extras %}
 {% comment %}
   صفحة الفاتورة داخل اللوحة (/dashboard/sales/<id>/) بنفس هيكل unfold: القائمة الجانبية، والرأس بمسار العنوان
   (request.dashboard_breadcrumbs من sales/views.py: sale_detail)، وأزرار الصفحة في شريط الرأس (block nav-global).
@@ -20,7 +20,7 @@
     {% endwith %}{% endwith %}
   {% endif %}
   {% if admin_url %}
-    {% if can_change_sale %}
+    {% if can_change_sale and not sale.is_cancelled %}
       {% dashboard_action "تعديل" admin_url icon="edit" html_id="admin-link" %}
     {% else %}
       {% dashboard_action "التفاصيل والسجل" admin_url icon="history" html_id="admin-link" %}
@@ -28,8 +28,15 @@
   {% endif %}
 {% endblock %}
 
+{% block extrahead %}{{ block.super }}<script src="{% static 'sales/detail.js' %}" defer></script>{% endblock %}
+
 {% block content %}
-<div id="content-main" class="sale-page">
+<div id="content-main" class="sale-page" data-receipt-url="{% url 'sales:print_receipt' sale.pk %}">
+  <div class="dash-alert dash-alert-info" id="print-notice" role="status" hidden>
+    <span class="material-symbols-outlined" aria-hidden="true">print</span>
+    <div>جارٍ تجهيز الإيصال للطباعة… إن لم تظهر نافذة الطباعة
+      <a href="{% url 'sales:print_receipt' sale.pk %}" target="_blank" rel="noopener">افتح الإيصال</a>.</div>
+  </div>
   {% if sale.is_cancelled %}
     <div class="dash-alert dash-alert-danger cancel-banner" role="alert">
       <span class="material-symbols-outlined" aria-hidden="true">block</span>

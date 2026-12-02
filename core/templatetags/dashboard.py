@@ -33,11 +33,14 @@ def can_open(link, request):
 
 
 @register.inclusion_tag('admin/includes/dashboard_action.html')
-def dashboard_action(title, link, icon='', variant='default', css_class='', blank=False, html_id=''):
+def dashboard_action(title, link, icon='', variant='default', css_class='', blank=False, html_id='', click='',
+                     hint=''):
     """زر في شريط أزرار الصفحة (أعلى يسار الرأس) بنفس شكل أزرار unfold (unfold/helpers/tab_action.html)،
-    مع صنف CSS خاص به (css_class) للاختبارات والتمييز. variant: default / primary / danger."""
+    مع صنف CSS خاص به (css_class) للاختبارات والتمييز. variant: default / primary / danger.
+    بلا link يصبح <button>، و click تعبير Alpine يُنفَّذ عند النقر (مثل "sidebarToggle()"). hint: تلميح (title)."""
     from unfold.templatetags.unfold import action_item_classes
     return {
         'title': title, 'link': link, 'icon': icon, 'css_class': css_class, 'blank': blank, 'html_id': html_id,
+        'click': click, 'hint': hint,
         'li_classes': action_item_classes({}, {'variant': variant}),
     }

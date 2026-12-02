@@ -194,3 +194,55 @@ class ArabicThemeTextTests(DashboardData):
         for text in ('الرئيسية', 'المبيعات والحسابات', 'فواتير البيع', f'فاتورة رقم {self.sale.pk}'):
             self.assertIn(text, header)
         self.assertLess(header.find('الرئيسية'), header.find('فواتير البيع'))
+
+
+class PosInDashboardTests(DashboardData):
+    """شاشة البيع داخل هيكل اللوحة (sales/templates/sales/new.html)."""
+
+    def test_pos_uses_dashboard_layout_not_old_topbar(self):
+        page = self.client.get(reverse('sales:new'))
+        self.assertTemplateUsed(page, 'admin/base_site.html')
+        self.assertTemplateNotUsed(page, 'sales/base.html')
+        content = page.content.decode()
+        self.assertIn('id="nav-sidebar"', content)
+        self.assertIn('lang="ar" dir="rtl"', content)
+        self.assertNotIn('class="topbar', content)
+        self.assertIn('core/static/core/dashboard.css'.split('static/')[1], content)   # نفس طبقة التصميم
+        self.assertIn('sales/pos.css', content)
+
+    def test_focus_mode_and_shortcuts_are_offered(self):
+        content = self.client.get(reverse('sales:new')).content.decode()
+        self.assertIn('id="pos-sidebar-toggle"', content)
+        self.assertIn('x-on:click="sidebarToggle()"', content)
+        self.assertIn('id="keys-dialog"', content)
+        for key in ('F2', 'F4', 'F9', 'Shift+F9', 'F1'):
+            self.assertIn(key, content)
+        self.assertIn('id="save-print-btn"', content)
+
+    def test_totals_are_in_sticky_side_panel(self):
+        content = self.client.get(reverse('sales:new')).content.decode()
+        side = content[content.find('<aside class="pos-side"'):content.find('</aside>')]
+        for element_id in ('total', 'remaining', 'save-btn', 'save-print-btn'):
+            self.assertIn(f'id="{element_id}"', side)
+
+    def test_receipt_can_be_framed_by_same_origin_only(self):
+        receipt = self.client.get(reverse('sales:print_receipt', args=[self.sale.pk]))
+        self.assertEqual(receipt['X-Frame-Options'], 'SAMEORIGIN')
+        for name in ('sales:detail', 'sales:print_a4'):
+            self.assertEqual(self.client.get(reverse(name, args=[self.sale.pk]))['X-Frame-Options'], 'DENY')
+
+    def test_detail_page_knows_its_receipt_for_print_after_save(self):
+        page = self.client.get(reverse('sales:detail', args=[self.sale.pk]))
+        self.assertContains(page, f'data-receipt-url="{reverse("sales:print_receipt", args=[self.sale.pk])}"')
+        self.assertContains(page, 'sales/detail.js')
+
+
+class CancelledSaleDetailTests(DashboardData):
+
+    def test_cancelled_invoice_has_no_edit_label(self):
+        from core.services import cancel_document
+        cancel_document(self.sale, self.superuser, 'اختبار')
+        page = self.client.get(reverse('sales:detail', args=[self.sale.pk]))
+        self.assertContains(page, 'cancel-banner')
+        self.assertNotContains(page, '>تعديل</a>')
+        self.assertContains(page, '>التفاصيل والسجل</a>')
