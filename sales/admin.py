@@ -1,13 +1,17 @@
 from django.contrib import admin
+from django.urls import reverse
+from django.utils.html import format_html
 
-from core.admin_mixins import AuditAdminMixin, CancellableAdminMixin, LockedWhenCancelledInlineMixin
+from core.admin_mixins import (AuditAdminMixin, CancellableAdminMixin, LockedAfterSaveInlineMixin,
+                               PlainReadonlyRelationsMixin)
 from inventory.admin import DocumentAdmin, RelatedIconsMixin
 
 from .models import Payment, Sale, SaleItem
 from .services import post_sale
 
 
-class SaleItemInline(LockedWhenCancelledInlineMixin, RelatedIconsMixin, admin.TabularInline):
+class SaleItemInline(PlainReadonlyRelationsMixin, LockedAfterSaveInlineMixin, RelatedIconsMixin,
+                     admin.TabularInline):
     model = SaleItem
     extra = 3
     min_num = 1
@@ -28,10 +32,40 @@ class SaleAdmin(DocumentAdmin):
                     'created_by']
     list_filter = ['status', 'kind', 'branch', 'date']
     search_fields = ['customer__name', 'note']
+    # الفاتورة المحفوظة للقراءة فقط؛ التصحيح بالإلغاء ثم فاتورة جديدة من شاشة البيع (docs/FIXES.md البند 6)
+    read_only_after_save = True
+    # أزرار عرض الفاتورة وطباعتها (sales/templates/admin/sales/sale/change_form.html)
+    change_form_template = 'admin/sales/sale/change_form.html'
+    # Sale.get_absolute_url يُظهر زر Django "عرض على الموقع"؛ زر "عرض الفاتورة" في القالب يغني عنه
+    view_on_site = False
+
+    def has_add_permission(self, request):
+        """الطريق الوحيد لإنشاء فاتورة هو شاشة البيع (sales:new): حماية الإرسال المزدوج، والأصناف والفروع
+        الفعّالة فقط، واقتراح السعر. زر "فاتورة جديدة (شاشة البيع)" في القائمة بديل زر الإضافة."""
+        return False
+
+    @admin.display(description='الفاتورة')
+    def document_links(self, obj):
+        return format_html(
+            '<a href="{}">عرض</a> · <a href="{}" target="_blank" rel="noopener">A4</a> · '
+            '<a href="{}" target="_blank" rel="noopener">80mm</a>',
+            reverse('sales:detail', args=[obj.pk]), reverse('sales:print_a4', args=[obj.pk]),
+            reverse('sales:print_receipt', args=[obj.pk]),
+        )
+
+    def get_list_display(self, request):
+        """عمود الروابط لمن يفتح صفحات sales/ فقط (تتطلب view_sale تحديدًا)."""
+        fields = list(super().get_list_display(request))
+        if request.user.has_perm('sales.view_sale'):
+            fields.append('document_links')
+        return fields
 
 
 @admin.register(Payment)
-class PaymentAdmin(CancellableAdminMixin, AuditAdminMixin, RelatedIconsMixin, admin.ModelAdmin):
+class PaymentAdmin(PlainReadonlyRelationsMixin, CancellableAdminMixin, AuditAdminMixin, RelatedIconsMixin,
+                   admin.ModelAdmin):
+    # الدفعة المحفوظة للقراءة فقط؛ التصحيح بالإلغاء ثم دفعة جديدة (docs/FIXES.md البند 6)
+    read_only_after_save = True
     related_add_fields = ('customer',)
     list_display_links = ['number']
     fields = ['customer', 'branch', 'date', 'amount', 'method', 'note']

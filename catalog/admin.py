@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.contrib.admin.utils import unquote
+from django.core.exceptions import PermissionDenied
 from django.utils.formats import localize
 from django.utils.html import format_html, format_html_join
 
@@ -58,6 +59,44 @@ class CustomerAdmin(ArabicSearchMixin, AuditAdminMixin, admin.ModelAdmin):
     search_fields = ['search_name', 'phone']   # البحث الفعلي في ArabicSearchMixin
     search_raw_fields = ('phone',)
     readonly_fields = ['current_balance', 'statement']
+
+    # ---- الحذف: الزبون الذي له أثر مالي يُعطَّل (فعّال = لا) ولا يُحذف (docs/FIXES.md البند 11).
+    # الفواتير والدفعات تحميه أصلًا (on_delete=PROTECT في sales/models.py)، والرصيد الافتتاحي لا يحميه شيء آخر.
+
+    @staticmethod
+    def delete_blockers(customer):
+        """أسباب منع حذف الزبون؛ قائمة فارغة = يُحذف."""
+        reasons = []
+        if customer.opening_balance:
+            reasons.append('رصيده الافتتاحي غير صفري')
+        if customer.sales.exists():
+            reasons.append('له فواتير')
+        if customer.payments.exists():
+            reasons.append('له دفعات')
+        return reasons
+
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and self.delete_blockers(obj):
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def get_deleted_objects(self, objs, request):
+        """الحذف الجماعي (delete_selected) لا يمر بـ has_delete_permission لكل زبون: الزبائن الممنوعون يُضافون
+        إلى "المحميّة"، فتشرح صفحة التأكيد السبب ويرفض Django التنفيذ."""
+        deleted, counts, perms_needed, protected = super().get_deleted_objects(objs, request)
+        blocked = [f'{c} — لا يُحذف: {"، ".join(r)}. عطّله بدل حذفه.'
+                   for c in objs if (r := self.delete_blockers(c))]
+        if blocked:
+            # Django يضع "زبون" في perms_needed لأن has_delete_permission(obj) أعلاه False، فتقول الصفحة
+            # "ليس لحسابك صلاحية". السبب الحقيقي في blocked؛ ومن لا يملك صلاحية الحذف أصلًا لا يصل لهذا الإجراء.
+            perms_needed = set(perms_needed) - {self.opts.verbose_name}
+        return deleted, counts, perms_needed, list(protected) + blocked
+
+    def delete_queryset(self, request, queryset):
+        """حزام أمان أخير لأي طريق حذف جماعي آخر."""
+        if any(self.delete_blockers(c) for c in queryset):
+            raise PermissionDenied
+        super().delete_queryset(request, queryset)
 
     def get_readonly_fields(self, request, obj=None):
         fields = list(super().get_readonly_fields(request, obj))

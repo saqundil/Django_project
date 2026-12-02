@@ -64,7 +64,8 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        # قوالب على مستوى المشروع تتقدّم على قوالب التطبيقات، ومنها admin/base_site.html (رأس الأدمن)
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -80,7 +81,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # بعد الدخول بلا next صالح (مثلًا next لموقع خارجي) يذهب المستخدم للوحة الإدارة،
 # بدل الافتراضي /accounts/profile/ غير الموجود في المشروع.
-LOGIN_REDIRECT_URL = '/admin/'
+LOGIN_REDIRECT_URL = 'admin:index'
 
 
 # Database

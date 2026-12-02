@@ -466,4 +466,4 @@ class HistoryAndLoginRedirectTests(WarehouseViewerTestBase):
     def test_login_with_unsafe_next_goes_to_admin(self):
         response = self.client.post(reverse('admin:login'), {
             'username': 'manager', 'password': PASSWORD, 'next': 'https://evil.example.com/'})
-        self.assertRedirects(response, '/admin/')
+        self.assertRedirects(response, reverse('admin:index'))

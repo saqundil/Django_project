@@ -1,0 +1,114 @@
+[
+ {
+  "flow": "حفظ فاتورة من شاشة البيع (كاشير)",
+  "status": 302,
+  "location": "/dashboard/sales/9/",
+  "expected": "صفحة الفاتورة /dashboard/sales/<pk>/",
+  "note": ""
+ },
+ {
+  "flow": "↳ روابط صفحة الفاتورة بعد الحفظ",
+  "status": 200,
+  "location": "",
+  "expected": "",
+  "note": "الانتقال إلى المحتوى الرئيسي → #content-start؛ عبر المحيط للأخشاب → /dashboard/؛ شاشة البيع → /dashboard/sales/new/؛ غيّر كلمة المرور → /dashboard/password_change/؛ الرئيسية → /dashboard/؛ المبيعات والحسابات → /dashboard/sales/؛ فواتير البيع → /dashboard/sales/sale/؛ البيانات الأساسية → /dashboard/catalog/؛ أضف → /dashboard/catalog/customer/add/؛ المبيعات والحسابات → /dashboard/sales/؛ فواتير البيع → /dashboard/sales/sale/؛ طباعة A4 → /dashboard/sales/9/print/a4/؛ طباعة إيصال → /dashboard/sales/9/print/receipt/؛ فاتورة جديدة (فرع القويسمة) → /dashboard/sales/new/?branch=3؛ التفاصيل والسجل → /dashboard/sales/sale/9/change/"
+ },
+ {
+  "flow": "تأكيد إلغاء فاتورة (superuser)",
+  "status": 302,
+  "location": "/dashboard/sales/sale/5/change/",
+  "expected": "صفحة الفاتورة في الأدمن",
+  "note": ""
+ },
+ {
+  "flow": "حفظ دفعة جديدة من الأدمن (زر \"حفظ\")",
+  "status": 302,
+  "location": "/dashboard/sales/payment/5/change/",
+  "expected": "؟",
+  "note": "PaymentAdmin لا يغيّر response_add، فيطبّق Django الافتراضي"
+ },
+ {
+  "flow": "حفظ تعديل دفعة (زر \"حفظ\")",
+  "status": 403,
+  "location": "",
+  "expected": "؟",
+  "note": ""
+ },
+ {
+  "flow": "حفظ فاتورة جديدة من الأدمن (زر \"حفظ\")",
+  "status": 403,
+  "location": "",
+  "expected": "DocumentAdmin.response_add: صفحة الفاتورة",
+  "note": ""
+ },
+ {
+  "flow": "زائر يفتح شاشة البيع",
+  "status": 302,
+  "location": "/dashboard/login/?next=/dashboard/sales/new/",
+  "expected": "صفحة الدخول مع ?next=",
+  "note": ""
+ },
+ {
+  "flow": "دخول كاشير مع next=/dashboard/sales/new/",
+  "status": 302,
+  "location": "/dashboard/sales/new/",
+  "expected": "/dashboard/sales/new/",
+  "note": ""
+ },
+ {
+  "flow": "دخول كاشير بلا next",
+  "status": 302,
+  "location": "/dashboard/sales/new/",
+  "expected": "؟ (الكاشير عمله في شاشة البيع)",
+  "note": ""
+ },
+ {
+  "flow": "دخول أمين مخزن بلا next",
+  "status": 302,
+  "location": "/dashboard/",
+  "expected": "؟",
+  "note": ""
+ },
+ {
+  "flow": "دخول مع next خارجي",
+  "status": 302,
+  "location": "/dashboard/sales/new/",
+  "expected": "يُتجاهل next",
+  "note": ""
+ },
+ {
+  "flow": "خروج من شاشة البيع (زر \"خروج\" في sales/base.html)",
+  "status": 200,
+  "location": "",
+  "expected": "؟",
+  "note": "العنوان: تم الخروج | عبر المحيط للأخشاب — الروابط: الانتقال إلى المحتوى الرئيسي → #content-start؛ عبر المحيط للأخشاب → /dashboard/؛ الرئيسية → /dashboard/؛ ادخل مجدداً → /dashboard/"
+ },
+ {
+  "flow": "رقم الفاتورة في القائمة (كاشير)",
+  "status": 200,
+  "location": "/dashboard/sales/sale/9/change/",
+  "expected": "عرض الفاتورة",
+  "note": "h1: عرض فاتورة بيع — زر حفظ: لا"
+ },
+ {
+  "flow": "رقم الفاتورة في القائمة (مدير)",
+  "status": 200,
+  "location": "/dashboard/sales/sale/9/change/",
+  "expected": "عرض الفاتورة",
+  "note": "h1: عرض فاتورة بيع — زر حفظ: لا"
+ },
+ {
+  "flow": "روابط رأس الأدمن",
+  "status": 200,
+  "location": "",
+  "expected": "",
+  "note": "شاشة البيع → /dashboard/sales/new/؛ الكميات المتوفرة → /dashboard/inventory/stock/؛ غيّر كلمة المرور → /dashboard/password_change/؛ [form POST] تسجيل الخروج → /dashboard/logout/"
+ },
+ {
+  "flow": "\"عرض الموقع\" → /",
+  "status": 302,
+  "location": "/dashboard/",
+  "expected": "صفحة موجودة",
+  "note": ""
+ }
+]

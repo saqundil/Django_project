@@ -6,6 +6,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
+from django.urls import reverse
 from django.utils import timezone
 
 from catalog.models import Branch, Customer, Product
@@ -48,6 +49,10 @@ class Sale(Cancellable):
 
     def __str__(self):
         return f'فاتورة #{self.pk}'
+
+    def get_absolute_url(self):
+        """صفحة الفاتورة في شاشة البيع (مع الطباعة)، لا صفحتها في لوحة الإدارة."""
+        return reverse('sales:detail', args=[self.pk])
 
     def clean(self):
         if self.kind == self.Kind.CREDIT and not self.customer_id:

@@ -297,61 +297,62 @@ class AuditAdminTests(Base):
     def setUp(self):
         self.client.force_login(self.admin_user)
 
-    def sale_data(self, sale=None, items=(), **overrides):
+    def receipt_data(self, receipt=None, items=(), **overrides):
         data = {
-            'branch': self.shop.pk, 'kind': Sale.Kind.CASH, 'customer': '', 'date': self.today.isoformat(),
-            'discount': '0', 'paid_at_sale': '0', 'note': '',
+            'branch': self.shop.pk, 'date': self.today.isoformat(), 'source_note': '',
             'items-TOTAL_FORMS': str(len(items)), 'items-INITIAL_FORMS': str(len([i for i in items if i[0]])),
             'items-MIN_NUM_FORMS': '1', 'items-MAX_NUM_FORMS': '1000',
         }
-        for n, (item_id, product, qty, price) in enumerate(items):
-            data.update({f'items-{n}-product': product.pk, f'items-{n}-qty': qty, f'items-{n}-unit_price': price})
+        for n, (item_id, product, qty) in enumerate(items):
+            data.update({f'items-{n}-product': product.pk, f'items-{n}-qty': qty})
             if item_id:
-                data.update({f'items-{n}-id': item_id, f'items-{n}-sale': sale.pk})
+                data.update({f'items-{n}-id': item_id, f'items-{n}-receipt': receipt.pk})
         data.update(overrides)
         return data
 
-    def test_admin_create_and_edit_sale_logs_once_with_old_and_new_qty(self):
-        add_opening_stock(self.shop, self.pine, Decimal('100'), self.today)
-        response = self.client.post(reverse('admin:sales_sale_add'),
-                                    self.sale_data(items=[(None, self.pine, '2', '10')]))
+    def test_admin_create_and_edit_document_logs_once_with_old_and_new_qty(self):
+        """كان على الفاتورة؛ الفاتورة لا تُنشأ ولا تُعدَّل من الأدمن بعد docs/FIXES.md (البندان 5 و6)،
+        فالسلوك نفسه (AuditAdminMixin مع البنود) يُختبر على سند التنزيل."""
+        response = self.client.post(reverse('admin:inventory_receipt_add'),
+                                    self.receipt_data(items=[(None, self.pine, '2')]))
         self.assertEqual(response.status_code, 302)
-        sale = Sale.objects.get()
-        create = self.logs_of(sale).get()
+        receipt = Receipt.objects.get()
+        create = self.logs_of(receipt).get()
         self.assertEqual(create.action, AuditLog.Action.CREATE)
         self.assertEqual(create.user, self.admin_user)
         self.assertEqual(create.changes['items']['new'][0]['qty'], '2.000')
 
-        item = sale.items.get()
-        change_url = reverse('admin:sales_sale_change', args=[sale.pk])
-        response = self.client.post(change_url, self.sale_data(sale, [(item.pk, self.pine, '5', '10')]))
+        item = receipt.items.get()
+        change_url = reverse('admin:inventory_receipt_change', args=[receipt.pk])
+        response = self.client.post(change_url, self.receipt_data(receipt, [(item.pk, self.pine, '5')]))
         self.assertEqual(response.status_code, 302)
 
-        updates = self.logs_of(sale, AuditLog.Action.UPDATE)
+        updates = self.logs_of(receipt, AuditLog.Action.UPDATE)
         self.assertEqual(updates.count(), 1)
         changes = updates.get().changes
         self.assertEqual(changes['items']['old'][0]['qty'], '2.000')
         self.assertEqual(changes['items']['new'][0]['qty'], '5.000')
-        self.assertEqual(changes['fields']['total'], {'label': 'الإجمالي', 'old': '20.000', 'new': '50.000'})
-        self.assertIsInstance(changes['items']['new'][0]['price'], str)   # نص لا float
+        self.assertIsInstance(changes['items']['new'][0]['qty'], str)   # نص لا float
 
         # حفظ بلا أي تغيير: لا سجل جديد
-        self.client.post(change_url, self.sale_data(sale, [(item.pk, self.pine, '5', '10')]))
-        self.assertEqual(self.logs_of(sale, AuditLog.Action.UPDATE).count(), 1)
+        self.client.post(change_url, self.receipt_data(receipt, [(item.pk, self.pine, '5')]))
+        self.assertEqual(self.logs_of(receipt, AuditLog.Action.UPDATE).count(), 1)
 
         page = self.client.get(change_url)
         self.assertContains(page, 'سجل التعديلات')
         self.assertContains(page, '2.000')
 
-    def test_payment_amount_change_logged_with_both_values(self):
+    def test_saved_payment_cannot_be_edited_and_nothing_is_logged(self):
+        """كان: تعديل مبلغ الدفعة يُسجَّل بالقيمتين. الدفعة المحفوظة للقراءة فقط منذ docs/FIXES.md (البند 6)،
+        فالمطلوب الآن أن يُرفض التعديل ولا يُسجَّل شيء. تسجيل تعديل الحقول بالقيمتين يغطيه اختبارا الزبون والصنف أدناه."""
         payment = Payment.objects.create(customer=self.customer, branch=self.shop, amount=Decimal('20'))
         data = {'customer': self.customer.pk, 'branch': self.shop.pk, 'date': self.today.isoformat(),
                 'amount': '35.5', 'method': Payment.Method.CASH, 'note': ''}
         response = self.client.post(reverse('admin:sales_payment_change', args=[payment.pk]), data)
-        self.assertEqual(response.status_code, 302)
-        log = self.logs_of(payment, AuditLog.Action.UPDATE).get()
-        self.assertEqual(log.changes['fields']['amount'], {'label': 'المبلغ', 'old': '20.000', 'new': '35.500'})
-        self.assertNotIn('items', log.changes)
+        self.assertEqual(response.status_code, 403)
+        payment.refresh_from_db()
+        self.assertEqual(payment.amount, Decimal('20'))
+        self.assertFalse(self.logs_of(payment, AuditLog.Action.UPDATE).exists())
 
     def test_product_price_change_from_list_is_logged(self):
         url = reverse('admin:catalog_product_changelist')

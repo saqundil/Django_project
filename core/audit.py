@@ -62,6 +62,15 @@ def describe(obj, items_attr=None):
     return {'fields': labels, 'items': _items(obj, items_attr) if items_attr else []}
 
 
+def deletion(obj, items_attr=None):
+    """نسخة كاملة من الكائن قبل حذفه لسجل الحذف: كل الحقول (حتى من أدخله ومتى) بعناوينها، والبنود.
+    المعرّف والنوع والنص (__str__) والمستخدم في أعمدة AuditLog نفسها."""
+    obj = type(obj)._default_manager.get(pk=obj.pk)
+    fields = {f.name: {'label': str(f.verbose_name), 'value': _value(obj, f)}
+              for f in type(obj)._meta.concrete_fields if not f.primary_key}
+    return {'deleted': {'fields': fields, 'items': _items(obj, items_attr) if items_attr else None}}
+
+
 def diff(obj, before, after):
     """الفرق بين لقطتين. before=None يعني إنشاءً: تُسجَّل القيم غير الفارغة."""
     labels = {f.name: str(f.verbose_name) for f in _fields(type(obj))}
@@ -110,6 +119,13 @@ def summarize(log):
     changes = log.changes or {}
     if log.action == AuditLog.Action.CANCEL:
         return f"السبب: {changes.get('reason', '')}"
+    if log.action == AuditLog.Action.DELETE:
+        deleted = changes.get('deleted') or {}
+        parts = [f"{f['label']}: {f['value']}" for f in (deleted.get('fields') or {}).values()
+                 if f['value'] not in (None, '')]
+        if deleted.get('items'):
+            parts.append(f"البنود: {_items_text(deleted['items'])}")
+        return 'حُذف — ' + ('؛ '.join(parts) or '—')
     parts = []
     for change in changes.get('fields', {}).values():
         if log.action == AuditLog.Action.CREATE:

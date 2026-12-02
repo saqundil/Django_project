@@ -1,14 +1,11 @@
 from django.contrib import admin, messages
-from django.contrib.admin.options import IS_POPUP_VAR
 from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
-from django.http import HttpResponseRedirect
 from django.urls import NoReverseMatch, reverse
 from django.utils.formats import localize
 from django.utils.html import format_html
 
 from core.admin_mixins import (AuditAdminMixin, BranchScopedAdminMixin, CancellableAdminMixin,
-                               LockedWhenCancelledInlineMixin)
-from core.permissions import is_warehouse_viewer
+                               LockedWhenCancelledInlineMixin, PlainReadonlyRelationsMixin)
 
 from .models import Receipt, ReceiptItem, StockMovement, Transfer, TransferItem
 from .services import post_receipt, post_transfer
@@ -32,7 +29,7 @@ class RelatedIconsMixin:
 
 
 @admin.register(StockMovement)
-class StockMovementAdmin(BranchScopedAdminMixin, admin.ModelAdmin):
+class StockMovementAdmin(PlainReadonlyRelationsMixin, BranchScopedAdminMixin, admin.ModelAdmin):
     list_display = ['date', 'branch', 'product', 'kind', 'qty_display', 'document', 'note']
     list_filter = ['branch', 'kind', 'date']
     search_fields = ['product__name', 'note']
@@ -61,18 +58,19 @@ class StockMovementAdmin(BranchScopedAdminMixin, admin.ModelAdmin):
             return str(obj.source)
         return format_html('<a href="{}">{}</a>', url, obj.source)
 
-    @admin.display(description='المستند')
-    def document_for_viewer(self, obj):
-        """عمود المستند لـ "مشاهد المخزن": رابط لمستندات المخزن فقط، والفاتورة نص بلا رابط لأنها خارج صلاحيته."""
-        if obj.content_type_id is not None and obj.content_type.app_label != self.opts.app_label:
-            return '' if obj.source is None else str(obj.source)
-        return self.document(obj)
-
     def get_list_display(self, request):
-        fields = list(super().get_list_display(request))
-        if is_warehouse_viewer(request.user):
-            fields = ['document_for_viewer' if f == 'document' else f for f in fields]
-        return fields
+        """عمود "المستند" رابط فقط لمن يستطيع فتح المستند، وإلا نص (مثل أمين المخزن أمام فاتورة بيع).
+        يُبنى لكل طلب كدالة (callable) فلا يُخزَّن الطلب على الـ ModelAdmin المشترك بين الطلبات.
+        يشمل مشاهد المخزن: مستندات المخزن يفتحها، والفاتورة لا."""
+        def document(obj):
+            if obj.content_type_id is None or obj.source is None:
+                return ''
+            source_admin = self.admin_site._registry.get(obj.content_type.model_class())
+            if source_admin is None or not source_admin.has_view_or_change_permission(request, obj.source):
+                return str(obj.source)
+            return self.document(obj)
+        document.short_description = 'المستند'
+        return [document if f == 'document' else f for f in super().get_list_display(request)]
 
     def has_add_permission(self, request):
         return False
@@ -84,8 +82,8 @@ class StockMovementAdmin(BranchScopedAdminMixin, admin.ModelAdmin):
         return False
 
 
-class DocumentAdmin(BranchScopedAdminMixin, CancellableAdminMixin, AuditAdminMixin, RelatedIconsMixin,
-                    admin.ModelAdmin):
+class DocumentAdmin(PlainReadonlyRelationsMixin, BranchScopedAdminMixin, CancellableAdminMixin, AuditAdminMixin,
+                    RelatedIconsMixin, admin.ModelAdmin):
     """سلوك مشترك للمستندات: تسجيل من أدخلها، وتسجيل حركاتها بعد حفظ البنود،
     وسجل التعديلات، والإلغاء."""
     post_function = None
@@ -102,23 +100,12 @@ class DocumentAdmin(BranchScopedAdminMixin, CancellableAdminMixin, AuditAdminMix
         for warning in warnings:
             self.message_user(request, warning, messages.WARNING)
 
-    def response_add(self, request, obj, post_url_continue=None):
-        """بعد "حفظ" مستند جديد يبقى الموظف في صفحته ليرى الإجمالي والتحذيرات.
-        "حفظ وإضافة آخر" و "حفظ ومتابعة التعديل" والنوافذ المنبثقة بلا تغيير."""
-        response = super().response_add(request, obj, post_url_continue)
-        if any(key in request.POST for key in ('_addanother', '_continue', '_saveasnew', IS_POPUP_VAR)):
-            return response
-        opts = obj._meta
-        return HttpResponseRedirect(reverse(
-            f'admin:{opts.app_label}_{opts.model_name}_change', args=[obj.pk],
-            current_app=self.admin_site.name,
-        ))
-
     def has_delete_permission(self, request, obj=None):
         return False  # الإلغاء سيأتي في خطوة لاحقة، والحذف يترك حركات يتيمة
 
 
-class ReceiptItemInline(LockedWhenCancelledInlineMixin, RelatedIconsMixin, admin.TabularInline):
+class ReceiptItemInline(PlainReadonlyRelationsMixin, LockedWhenCancelledInlineMixin, RelatedIconsMixin,
+                        admin.TabularInline):
     model = ReceiptItem
     extra = 3
     min_num = 1
@@ -133,7 +120,8 @@ class ReceiptAdmin(DocumentAdmin):
     list_filter = ['status', 'branch', 'date']
 
 
-class TransferItemInline(LockedWhenCancelledInlineMixin, RelatedIconsMixin, admin.TabularInline):
+class TransferItemInline(PlainReadonlyRelationsMixin, LockedWhenCancelledInlineMixin, RelatedIconsMixin,
+                         admin.TabularInline):
     model = TransferItem
     extra = 3
     min_num = 1

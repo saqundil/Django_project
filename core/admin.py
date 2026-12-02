@@ -7,11 +7,12 @@ from django.utils.html import format_html
 from . import audit
 from catalog.models import Branch
 
+from .admin_mixins import PlainReadonlyRelationsMixin
 from .models import AuditLog
 
 
 @admin.register(AuditLog)
-class AuditLogAdmin(admin.ModelAdmin):
+class AuditLogAdmin(PlainReadonlyRelationsMixin, admin.ModelAdmin):
     """سجل التعديلات للقراءة فقط."""
     list_display = ['created_at', 'user', 'action', 'document', 'summary']
     list_filter = ['action', ('user', admin.RelatedOnlyFieldListFilter),

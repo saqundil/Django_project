@@ -1,3 +1,4 @@
+import uuid
 from datetime import timedelta
 from decimal import Decimal
 
@@ -10,7 +11,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from catalog.models import Branch, Customer, Product
-from inventory.models import StockMovement
+from inventory.models import Receipt, StockMovement
 from inventory.services import add_opening_stock, stock_balance
 
 from .models import Payment, Sale, SaleItem
@@ -166,9 +167,11 @@ class SaleValidationTests(SalesTestBase):
         self.assertIn('paid_at_sale', ctx.exception.message_dict)
 
 
-# ---------------------------------------------------------------- admin
+# ---------------------------------------------------------------- إنشاء الفاتورة
 
 class SaleAdminTests(SalesTestBase):
+    """إنشاء الفاتورة. كانت هذه الاختبارات تُرسل نموذج الأدمن (admin:sales_sale_add)؛ منذ إغلاقه
+    (docs/FIXES.md البند 5) الطريق الوحيد هو شاشة البيع، فتُرسل إليها نفس البيانات بنفس التوقعات."""
 
     @classmethod
     def setUpTestData(cls):
@@ -179,34 +182,25 @@ class SaleAdminTests(SalesTestBase):
 
     def setUp(self):
         self.client.force_login(self.admin_user)
-        self.add_url = reverse('admin:sales_sale_add')
 
-    def sale_data(self, items, kind=Sale.Kind.CASH, customer='', discount='0', paid_at_sale='0'):
+    def post_sale(self, items, kind=Sale.Kind.CASH, customer='', discount='0', paid_at_sale='0', **kwargs):
         data = {
-            'branch': self.shop.pk,
-            'kind': kind,
-            'customer': customer,
-            'date': self.today.isoformat(),
-            'discount': discount,
-            'paid_at_sale': paid_at_sale,
-            'note': '',
-            'items-TOTAL_FORMS': str(len(items)),
-            'items-INITIAL_FORMS': '0',
-            'items-MIN_NUM_FORMS': '1',
-            'items-MAX_NUM_FORMS': '1000',
+            'form_token': str(uuid.uuid4()),
+            'branch': self.shop.pk, 'kind': kind, 'customer': customer, 'date': self.today.isoformat(),
+            'discount': discount, 'paid_at_sale': paid_at_sale,
+            'item_product': [p.pk for p, _, _ in items], 'item_qty': [q for _, q, _ in items],
+            'item_price': [pr for _, _, pr in items], 'item_price_edited': ['0'] * len(items),
         }
-        for i, (product, qty, price) in enumerate(items):
-            data[f'items-{i}-product'] = product.pk
-            data[f'items-{i}-qty'] = qty
-            data[f'items-{i}-unit_price'] = price
-        return data
+        return self.client.post(reverse('sales:new'), data, **kwargs)
+
+    def test_admin_add_form_is_closed(self):
+        self.assertEqual(self.client.get(reverse('admin:sales_sale_add')).status_code, 403)
 
     # 9
     def test_admin_add_cash_sale_saves_movements_creator_and_total(self):
         self.stock(self.pine, '20')
         self.stock(self.mdf, '20')
-        data = self.sale_data([(self.pine, '2', '12.5'), (self.mdf, '3', '8')], discount='1')
-        response = self.client.post(self.add_url, data)
+        response = self.post_sale([(self.pine, '2', '12.5'), (self.mdf, '3', '8')], discount='1')
         self.assertEqual(response.status_code, 302)
 
         sale = Sale.objects.get()
@@ -221,8 +215,7 @@ class SaleAdminTests(SalesTestBase):
     # 10
     def test_admin_overselling_saves_and_shows_warning_message(self):
         self.stock(self.pine, '1')
-        data = self.sale_data([(self.pine, '4', '12')])
-        response = self.client.post(self.add_url, data, follow=True)
+        response = self.post_sale([(self.pine, '4', '12')], follow=True)
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Sale.objects.count(), 1)
@@ -236,11 +229,10 @@ class SaleAdminTests(SalesTestBase):
     # 11
     def test_admin_credit_sale_without_customer_is_rejected(self):
         self.stock(self.pine, '10')
-        data = self.sale_data([(self.pine, '1', '12')], kind=Sale.Kind.CREDIT, customer='')
-        response = self.client.post(self.add_url, data)
+        response = self.post_sale([(self.pine, '1', '12')], kind=Sale.Kind.CREDIT, customer='')
 
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'بيع الحساب يحتاج زبونًا.')
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('بيع الحساب يحتاج زبونًا.', response.context['state']['errors']['customer'])
         self.assertEqual(Sale.objects.count(), 0)
         self.assertEqual(SaleItem.objects.count(), 0)
         self.assertFalse(StockMovement.objects.filter(kind=StockMovement.Kind.SALE).exists())
@@ -473,13 +465,13 @@ class AdminHardeningTests(SalesTestBase):
         for css in ('change-related', 'delete-related', 'view-related'):
             self.assertNotContains(response, css)
 
-    # B2
-    def test_sale_form_icons(self):
-        response = self.client.get(reverse('admin:sales_sale_add'))
-        self.assert_no_edit_delete_icons(response)
-        self.assertNotContains(response, 'id="add_id_branch"')
-        self.assertNotContains(response, 'id="add_id_items-')   # الصنف داخل البنود
-        self.assertContains(response, 'id="add_id_customer"')
+    # B2 — نموذج إضافة الفاتورة في الأدمن مغلق (docs/FIXES.md البند 5)، فلا أيقونات تُفحص فيه؛
+    # يبقى في القائمة زر شاشة البيع وحده.
+    def test_sale_add_form_is_closed_and_list_offers_pos_only(self):
+        self.assertEqual(self.client.get(reverse('admin:sales_sale_add')).status_code, 403)
+        changelist = self.client.get(reverse('admin:sales_sale_changelist'))
+        self.assertContains(changelist, f'href="{reverse("sales:new")}"')
+        self.assertNotContains(changelist, f'href="{reverse("admin:sales_sale_add")}"')
 
     def test_payment_form_icons(self):
         response = self.client.get(reverse('admin:sales_payment_add'))
@@ -493,33 +485,28 @@ class AdminHardeningTests(SalesTestBase):
             self.assert_no_edit_delete_icons(response)
             self.assertNotContains(response, 'add-related')
 
-    def sale_post_data(self, qty='2', price='12'):
+    def receipt_post_data(self, qty='2'):
         return {
-            'branch': self.shop.pk, 'kind': Sale.Kind.CASH, 'customer': '',
-            'date': self.today.isoformat(), 'discount': '0', 'paid_at_sale': '0', 'note': '',
+            'branch': self.shop.pk, 'date': self.today.isoformat(), 'source_note': '',
             'items-TOTAL_FORMS': '1', 'items-INITIAL_FORMS': '0',
             'items-MIN_NUM_FORMS': '1', 'items-MAX_NUM_FORMS': '1000',
-            'items-0-product': self.pine.pk, 'items-0-qty': qty, 'items-0-unit_price': price,
+            'items-0-product': self.pine.pk, 'items-0-qty': qty,
         }
 
-    # B3
-    def test_add_sale_redirects_to_its_change_page(self):
-        self.stock(self.pine, '1')
-        response = self.client.post(reverse('admin:sales_sale_add'), self.sale_post_data(qty='3'),
+    # B3 — DocumentAdmin.response_add. كان يُختبر بإضافة فاتورة من الأدمن؛ منذ إغلاقها (docs/FIXES.md
+    # البند 5) يُختبر بسند التنزيل، وهو يرث نفس السلوك.
+    def test_add_document_redirects_to_its_change_page(self):
+        response = self.client.post(reverse('admin:inventory_receipt_add'), self.receipt_post_data(qty='3'),
                                     follow=True)
-        sale = Sale.objects.get()
-        change_url = reverse('admin:sales_sale_change', args=[sale.pk])
-        self.assertRedirects(response, change_url)
-        # الموظف يرى الإجمالي والتحذير في صفحة الفاتورة نفسها
-        self.assertContains(response, '36.000')
-        warnings = [m for m in response.context['messages'] if m.level == messages.WARNING]
-        self.assertEqual(len(warnings), 1)
+        receipt = Receipt.objects.get()
+        self.assertRedirects(response, reverse('admin:inventory_receipt_change', args=[receipt.pk]))
+        self.assertContains(response, self.pine.name)   # الموظف يرى المستند الذي حفظه
+        self.assertEqual(stock_balance(self.shop, self.pine), Decimal('3'))
 
     def test_save_and_add_another_still_goes_to_add_page(self):
-        self.stock(self.pine, '10')
-        data = {**self.sale_post_data(), '_addanother': '1'}
-        response = self.client.post(reverse('admin:sales_sale_add'), data)
-        self.assertRedirects(response, reverse('admin:sales_sale_add'))
+        data = {**self.receipt_post_data(), '_addanother': '1'}
+        response = self.client.post(reverse('admin:inventory_receipt_add'), data)
+        self.assertRedirects(response, reverse('admin:inventory_receipt_add'))
 
     # B1
     def test_sales_list_number_and_date_format(self):

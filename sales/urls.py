@@ -1,16 +1,24 @@
+from django.contrib import admin
 from django.urls import path
 
 from . import views
 
 app_name = 'sales'
 
+
+def dashboard(view):
+    """كل صفحات sales/ جزء من لوحة الإدارة (/dashboard/sales/...): admin_view يشترط موظفًا نشطًا ويحوّل غيره
+    لصفحة دخول اللوحة، ويضيف never_cache و csrf_protect. ثم صلاحية كل view في views.py (pos_permission)."""
+    return admin.site.admin_view(view)
+
+
 urlpatterns = [
-    path('new/', views.new_sale, name='new'),
-    path('<int:pk>/', views.sale_detail, name='detail'),
-    path('<int:pk>/print/a4/', views.print_a4, name='print_a4'),
-    path('<int:pk>/print/receipt/', views.print_receipt, name='print_receipt'),
-    path('api/products/', views.api_products, name='api_products'),
-    path('api/customers/', views.api_customers, name='api_customers'),
-    path('api/customers/add/', views.api_add_customer, name='api_add_customer'),
-    path('api/prices/', views.api_prices, name='api_prices'),
+    path('new/', dashboard(views.new_sale), name='new'),
+    path('<int:pk>/', dashboard(views.sale_detail), name='detail'),
+    path('<int:pk>/print/a4/', dashboard(views.print_a4), name='print_a4'),
+    path('<int:pk>/print/receipt/', dashboard(views.print_receipt), name='print_receipt'),
+    path('api/products/', dashboard(views.api_products), name='api_products'),
+    path('api/customers/', dashboard(views.api_customers), name='api_customers'),
+    path('api/customers/add/', dashboard(views.api_add_customer), name='api_add_customer'),
+    path('api/prices/', dashboard(views.api_prices), name='api_prices'),
 ]

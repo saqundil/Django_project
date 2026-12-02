@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+{% comment %}
+  نسخة من admin/base_site.html في Django، مع روابط في رأس الأدمن بدل "عرض الموقع" (site_url = None في config/urls.py).
+  هنا (templates/ على مستوى المشروع) لا داخل تطبيق: django.contrib.admin يسبق تطبيقاتنا في INSTALLED_APPS،
+  فنسخة داخل تطبيق لن تُقرأ أبدًا.
+{% endcomment %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_('Django administration') }}</a></div>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block userlinks %}
+  {% if perms.sales.add_sale %}<a href="{% url 'sales:new' %}" class="header-pos-link">شاشة البيع</a> /{% endif %}
+  {% if perms.inventory.view_stockmovement %}<a href="{% url 'inventory:stock' %}" class="header-stock-link">الكميات المتوفرة</a> /{% endif %}
+  {{ block.super }}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

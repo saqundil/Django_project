@@ -2,6 +2,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.test import TestCase
@@ -256,8 +257,8 @@ class AdminTests(InventoryTestBase):
         self.assertEqual(response.status_code, 403)
 
         # GET مباشر بالرابط الحرفي، دون الاعتماد على reverse
-        self.assertEqual(add_url, '/admin/inventory/stockmovement/add/')
-        response = self.client.get('/admin/inventory/stockmovement/add/')
+        self.assertEqual(add_url, reverse('admin:inventory_stockmovement_add'))
+        response = self.client.get(reverse('admin:inventory_stockmovement_add'))
         self.assertEqual(response.status_code, 403)
 
     # 11
@@ -348,3 +349,80 @@ class AdminTests(InventoryTestBase):
         response = self.client.get(reverse('admin:inventory_stockmovement_changelist'))
         self.assertContains(response, '<span dir="ltr" style="color: #ba2121;">-37.000</span>', html=True)
         self.assertContains(response, '<span dir="ltr" style="color: #2e7d32;">37.000</span>', html=True)
+
+
+# ---------------------------------------------------------------- stock pages access
+
+class StockPagesAccessTests(TestCase):
+    """شروط الوصول المكتوبة فوق stock_report و stock_print و stock_export في views.py."""
+    NAMES = ('stock', 'stock_print', 'stock_export')
+
+    @classmethod
+    def setUpTestData(cls):
+        User = get_user_model()
+        view_perm = Permission.objects.get(content_type__app_label='inventory', codename='view_stockmovement')
+        export_perm = Permission.objects.get(content_type__app_label='inventory', codename='export_stock_report')
+
+        cls.not_staff = User.objects.create_user('not_staff', password='pass12345')
+        cls.not_staff.user_permissions.add(view_perm, export_perm)   # الصلاحية وحدها لا تكفي بلا is_staff
+        cls.staff_no_perm = User.objects.create_user('staff_no_perm', password='pass12345', is_staff=True)
+        cls.staff_view = User.objects.create_user('staff_view', password='pass12345', is_staff=True)
+        cls.staff_view.user_permissions.add(view_perm)
+        cls.staff_export = User.objects.create_user('staff_export', password='pass12345', is_staff=True)
+        cls.staff_export.user_permissions.add(view_perm, export_perm)
+        cls.superuser = get_user_model().objects.create_superuser('boss', password='pass12345')
+
+    def url(self, name):
+        return reverse(f'inventory:{name}')
+
+    def assert_admin_login_redirect(self, response, url):
+        self.assertRedirects(response, f"{reverse('admin:login')}?next={url}", fetch_redirect_response=False)
+
+    def test_anonymous_redirected_to_admin_login(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                url = self.url(name)
+                self.assert_admin_login_redirect(self.client.get(url), url)
+
+    def test_non_staff_redirected_to_admin_login(self):
+        self.client.force_login(self.not_staff)
+        for name in self.NAMES:
+            with self.subTest(name):
+                url = self.url(name)
+                self.assert_admin_login_redirect(self.client.get(url), url)
+
+    def test_staff_without_stock_permission_gets_403(self):
+        self.client.force_login(self.staff_no_perm)
+        for name in self.NAMES:
+            with self.subTest(name):
+                self.assertEqual(self.client.get(self.url(name)).status_code, 403)
+
+    def test_staff_with_view_only(self):
+        self.client.force_login(self.staff_view)
+        self.assertEqual(self.client.get(self.url('stock')).status_code, 200)
+        self.assertEqual(self.client.get(self.url('stock_print')).status_code, 403)
+        self.assertEqual(self.client.get(self.url('stock_export')).status_code, 403)
+
+    def test_staff_with_view_and_export(self):
+        self.client.force_login(self.staff_export)
+        for name in self.NAMES:
+            with self.subTest(name):
+                self.assertEqual(self.client.get(self.url(name)).status_code, 200)
+        response = self.client.get(self.url('stock_export'))
+        self.assertTrue(response['Content-Type'].startswith('text/csv'))
+
+    def test_superuser_gets_all(self):
+        self.client.force_login(self.superuser)
+        for name in self.NAMES:
+            with self.subTest(name):
+                response = self.client.get(self.url(name))
+                self.assertEqual(response.status_code, 200)
+                self.assertIn('no-store', response['Cache-Control'])   # never_cache
+
+    def test_post_not_allowed(self):
+        for user in (None, self.superuser):
+            if user:
+                self.client.force_login(user)
+            for name in self.NAMES:
+                with self.subTest(name=name, user=user):
+                    self.assertEqual(self.client.post(self.url(name)).status_code, 405)

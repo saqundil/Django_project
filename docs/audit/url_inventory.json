@@ -1,0 +1,762 @@
+[
+ {
+  "route": "",
+  "name": "home",
+  "view": "core.views.home",
+  "kind": "يدوي",
+  "file": "core/views.py",
+  "line": 31
+ },
+ {
+  "route": "dashboard/login/",
+  "name": null,
+  "view": "inventory.views.admin_login",
+  "kind": "يدوي",
+  "file": "inventory/views.py",
+  "line": 135
+ },
+ {
+  "route": "dashboard/sales/new/",
+  "name": "sales:new",
+  "view": "sales.views.new_sale",
+  "kind": "يدوي",
+  "file": "sales/views.py",
+  "line": 255
+ },
+ {
+  "route": "dashboard/sales/<int:pk>/",
+  "name": "sales:detail",
+  "view": "sales.views.sale_detail",
+  "kind": "يدوي",
+  "file": "sales/views.py",
+  "line": 377
+ },
+ {
+  "route": "dashboard/sales/<int:pk>/print/a4/",
+  "name": "sales:print_a4",
+  "view": "sales.views.print_a4",
+  "kind": "يدوي",
+  "file": "sales/views.py",
+  "line": 401
+ },
+ {
+  "route": "dashboard/sales/<int:pk>/print/receipt/",
+  "name": "sales:print_receipt",
+  "view": "sales.views.print_receipt",
+  "kind": "يدوي",
+  "file": "sales/views.py",
+  "line": 406
+ },
+ {
+  "route": "dashboard/sales/api/products/",
+  "name": "sales:api_products",
+  "view": "sales.views.api_products",
+  "kind": "يدوي",
+  "file": "sales/views.py",
+  "line": 98
+ },
+ {
+  "route": "dashboard/sales/api/customers/",
+  "name": "sales:api_customers",
+  "view": "sales.views.api_customers",
+  "kind": "يدوي",
+  "file": "sales/views.py",
+  "line": 116
+ },
+ {
+  "route": "dashboard/sales/api/customers/add/",
+  "name": "sales:api_add_customer",
+  "view": "sales.views.api_add_customer",
+  "kind": "يدوي",
+  "file": "sales/views.py",
+  "line": 146
+ },
+ {
+  "route": "dashboard/sales/api/prices/",
+  "name": "sales:api_prices",
+  "view": "sales.views.api_prices",
+  "kind": "يدوي",
+  "file": "sales/views.py",
+  "line": 131
+ },
+ {
+  "route": "dashboard/inventory/stock/",
+  "name": "inventory:stock",
+  "view": "inventory.views.stock_report",
+  "kind": "يدوي",
+  "file": "inventory/views.py",
+  "line": 98
+ },
+ {
+  "route": "dashboard/inventory/stock/print/",
+  "name": "inventory:stock_print",
+  "view": "inventory.views.stock_print",
+  "kind": "يدوي",
+  "file": "inventory/views.py",
+  "line": 106
+ },
+ {
+  "route": "dashboard/inventory/stock/export/",
+  "name": "inventory:stock_export",
+  "view": "inventory.views.stock_export",
+  "kind": "يدوي",
+  "file": "inventory/views.py",
+  "line": 115
+ },
+ {
+  "route": "dashboard/",
+  "name": "admin:index",
+  "view": "django.contrib.admin.sites.AdminSite.index",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/sites.py",
+  "line": 557
+ },
+ {
+  "route": "dashboard/login/",
+  "name": "admin:login",
+  "view": "django.contrib.admin.sites.AdminSite.login",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/sites.py",
+  "line": 414
+ },
+ {
+  "route": "dashboard/logout/",
+  "name": "admin:logout",
+  "view": "django.contrib.admin.sites.AdminSite.logout",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/sites.py",
+  "line": 392
+ },
+ {
+  "route": "dashboard/password_change/",
+  "name": "admin:password_change",
+  "view": "django.contrib.admin.sites.AdminSite.password_change",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/sites.py",
+  "line": 351
+ },
+ {
+  "route": "dashboard/password_change/done/",
+  "name": "admin:password_change_done",
+  "view": "django.contrib.admin.sites.AdminSite.password_change_done",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/sites.py",
+  "line": 369
+ },
+ {
+  "route": "dashboard/autocomplete/",
+  "name": "admin:autocomplete",
+  "view": "django.contrib.admin.sites.AdminSite.autocomplete_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/sites.py",
+  "line": 451
+ },
+ {
+  "route": "dashboard/jsi18n/",
+  "name": "admin:jsi18n",
+  "view": "django.contrib.admin.sites.AdminSite.i18n_javascript",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/sites.py",
+  "line": 383
+ },
+ {
+  "route": "dashboard/r/<path:content_type_id>/<path:object_id>/",
+  "name": "admin:view_on_site",
+  "view": "django.contrib.contenttypes.views.shortcut",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/contenttypes/views.py",
+  "line": 9
+ },
+ {
+  "route": "dashboard/auth/group/",
+  "name": "admin:auth_group_changelist",
+  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2321
+ },
+ {
+  "route": "dashboard/auth/group/add/",
+  "name": "admin:auth_group_add",
+  "view": "django.contrib.admin.options.ModelAdmin.add_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2248
+ },
+ {
+  "route": "dashboard/auth/group/<path:object_id>/history/",
+  "name": "admin:auth_group_history",
+  "view": "django.contrib.admin.options.ModelAdmin.history_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2578
+ },
+ {
+  "route": "dashboard/auth/group/<path:object_id>/delete/",
+  "name": "admin:auth_group_delete",
+  "view": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2503
+ },
+ {
+  "route": "dashboard/auth/group/<path:object_id>/change/",
+  "name": "admin:auth_group_change",
+  "view": "django.contrib.admin.options.ModelAdmin.change_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2251
+ },
+ {
+  "route": "dashboard/auth/group/<path:object_id>/",
+  "name": null,
+  "view": "django.views.generic.base.View.as_view.<locals>.view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/views/generic/base.py",
+  "line": 97
+ },
+ {
+  "route": "dashboard/core/auditlog/",
+  "name": "admin:core_auditlog_changelist",
+  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2321
+ },
+ {
+  "route": "dashboard/core/auditlog/add/",
+  "name": "admin:core_auditlog_add",
+  "view": "django.contrib.admin.options.ModelAdmin.add_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2248
+ },
+ {
+  "route": "dashboard/core/auditlog/<path:object_id>/history/",
+  "name": "admin:core_auditlog_history",
+  "view": "django.contrib.admin.options.ModelAdmin.history_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2578
+ },
+ {
+  "route": "dashboard/core/auditlog/<path:object_id>/delete/",
+  "name": "admin:core_auditlog_delete",
+  "view": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2503
+ },
+ {
+  "route": "dashboard/core/auditlog/<path:object_id>/change/",
+  "name": "admin:core_auditlog_change",
+  "view": "django.contrib.admin.options.ModelAdmin.change_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2251
+ },
+ {
+  "route": "dashboard/core/auditlog/<path:object_id>/",
+  "name": null,
+  "view": "django.views.generic.base.View.as_view.<locals>.view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/views/generic/base.py",
+  "line": 97
+ },
+ {
+  "route": "dashboard/auth/user/<id>/password/",
+  "name": "admin:auth_user_password_change",
+  "view": "django.contrib.auth.admin.UserAdmin.user_change_password",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/auth/admin.py",
+  "line": 149
+ },
+ {
+  "route": "dashboard/auth/user/",
+  "name": "admin:auth_user_changelist",
+  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2321
+ },
+ {
+  "route": "dashboard/auth/user/add/",
+  "name": "admin:auth_user_add",
+  "view": "django.contrib.auth.admin.UserAdmin.add_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/auth/admin.py",
+  "line": 113
+ },
+ {
+  "route": "dashboard/auth/user/<path:object_id>/history/",
+  "name": "admin:auth_user_history",
+  "view": "django.contrib.admin.options.ModelAdmin.history_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2578
+ },
+ {
+  "route": "dashboard/auth/user/<path:object_id>/delete/",
+  "name": "admin:auth_user_delete",
+  "view": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2503
+ },
+ {
+  "route": "dashboard/auth/user/<path:object_id>/change/",
+  "name": "admin:auth_user_change",
+  "view": "django.contrib.admin.options.ModelAdmin.change_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2251
+ },
+ {
+  "route": "dashboard/auth/user/<path:object_id>/",
+  "name": null,
+  "view": "django.views.generic.base.View.as_view.<locals>.view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/views/generic/base.py",
+  "line": 97
+ },
+ {
+  "route": "dashboard/catalog/branch/",
+  "name": "admin:catalog_branch_changelist",
+  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2321
+ },
+ {
+  "route": "dashboard/catalog/branch/add/",
+  "name": "admin:catalog_branch_add",
+  "view": "django.contrib.admin.options.ModelAdmin.add_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2248
+ },
+ {
+  "route": "dashboard/catalog/branch/<path:object_id>/history/",
+  "name": "admin:catalog_branch_history",
+  "view": "django.contrib.admin.options.ModelAdmin.history_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2578
+ },
+ {
+  "route": "dashboard/catalog/branch/<path:object_id>/delete/",
+  "name": "admin:catalog_branch_delete",
+  "view": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2503
+ },
+ {
+  "route": "dashboard/catalog/branch/<path:object_id>/change/",
+  "name": "admin:catalog_branch_change",
+  "view": "django.contrib.admin.options.ModelAdmin.change_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2251
+ },
+ {
+  "route": "dashboard/catalog/branch/<path:object_id>/",
+  "name": null,
+  "view": "django.views.generic.base.View.as_view.<locals>.view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/views/generic/base.py",
+  "line": 97
+ },
+ {
+  "route": "dashboard/catalog/product/",
+  "name": "admin:catalog_product_changelist",
+  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2321
+ },
+ {
+  "route": "dashboard/catalog/product/add/",
+  "name": "admin:catalog_product_add",
+  "view": "django.contrib.admin.options.ModelAdmin.add_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2248
+ },
+ {
+  "route": "dashboard/catalog/product/<path:object_id>/history/",
+  "name": "admin:catalog_product_history",
+  "view": "core.admin_mixins.NoHistoryForWarehouseViewerMixin.history_view",
+  "kind": "مولّد من الأدمن",
+  "file": "core/admin_mixins.py",
+  "line": 116
+ },
+ {
+  "route": "dashboard/catalog/product/<path:object_id>/delete/",
+  "name": "admin:catalog_product_delete",
+  "view": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2503
+ },
+ {
+  "route": "dashboard/catalog/product/<path:object_id>/change/",
+  "name": "admin:catalog_product_change",
+  "view": "catalog.admin.ProductAdmin.change_view",
+  "kind": "مولّد من الأدمن",
+  "file": "catalog/admin.py",
+  "line": 44
+ },
+ {
+  "route": "dashboard/catalog/product/<path:object_id>/",
+  "name": null,
+  "view": "django.views.generic.base.View.as_view.<locals>.view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/views/generic/base.py",
+  "line": 97
+ },
+ {
+  "route": "dashboard/catalog/customer/",
+  "name": "admin:catalog_customer_changelist",
+  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2321
+ },
+ {
+  "route": "dashboard/catalog/customer/add/",
+  "name": "admin:catalog_customer_add",
+  "view": "django.contrib.admin.options.ModelAdmin.add_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2248
+ },
+ {
+  "route": "dashboard/catalog/customer/<path:object_id>/history/",
+  "name": "admin:catalog_customer_history",
+  "view": "django.contrib.admin.options.ModelAdmin.history_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2578
+ },
+ {
+  "route": "dashboard/catalog/customer/<path:object_id>/delete/",
+  "name": "admin:catalog_customer_delete",
+  "view": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2503
+ },
+ {
+  "route": "dashboard/catalog/customer/<path:object_id>/change/",
+  "name": "admin:catalog_customer_change",
+  "view": "django.contrib.admin.options.ModelAdmin.change_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2251
+ },
+ {
+  "route": "dashboard/catalog/customer/<path:object_id>/",
+  "name": null,
+  "view": "django.views.generic.base.View.as_view.<locals>.view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/views/generic/base.py",
+  "line": 97
+ },
+ {
+  "route": "dashboard/inventory/stockmovement/",
+  "name": "admin:inventory_stockmovement_changelist",
+  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2321
+ },
+ {
+  "route": "dashboard/inventory/stockmovement/add/",
+  "name": "admin:inventory_stockmovement_add",
+  "view": "django.contrib.admin.options.ModelAdmin.add_view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2248
+ },
+ {
+  "route": "dashboard/inventory/stockmovement/<path:object_id>/history/",
+  "name": "admin:inventory_stockmovement_history",
+  "view": "core.admin_mixins.NoHistoryForWarehouseViewerMixin.history_view",
+  "kind": "يدوي",
+  "file": "core/admin_mixins.py",
+  "line": 116
+ },
+ {
+  "route": "dashboard/inventory/stockmovement/<path:object_id>/delete/",
+  "name": "admin:inventory_stockmovement_delete",
+  "view": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2503
+ },
+ {
+  "route": "dashboard/inventory/stockmovement/<path:object_id>/change/",
+  "name": "admin:inventory_stockmovement_change",
+  "view": "core.admin_mixins.NoHistoryForWarehouseViewerMixin.change_view",
+  "kind": "يدوي",
+  "file": "core/admin_mixins.py",
+  "line": 121
+ },
+ {
+  "route": "dashboard/inventory/stockmovement/<path:object_id>/",
+  "name": null,
+  "view": "django.views.generic.base.View.as_view.<locals>.view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/views/generic/base.py",
+  "line": 97
+ },
+ {
+  "route": "dashboard/inventory/receipt/<path:object_id>/cancel/",
+  "name": "admin:inventory_receipt_cancel",
+  "view": "core.admin_mixins.CancellableAdminMixin.cancel_view",
+  "kind": "يدوي",
+  "file": "core/admin_mixins.py",
+  "line": 273
+ },
+ {
+  "route": "dashboard/inventory/receipt/",
+  "name": "admin:inventory_receipt_changelist",
+  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2321
+ },
+ {
+  "route": "dashboard/inventory/receipt/add/",
+  "name": "admin:inventory_receipt_add",
+  "view": "django.contrib.admin.options.ModelAdmin.add_view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2248
+ },
+ {
+  "route": "dashboard/inventory/receipt/<path:object_id>/history/",
+  "name": "admin:inventory_receipt_history",
+  "view": "core.admin_mixins.NoHistoryForWarehouseViewerMixin.history_view",
+  "kind": "يدوي",
+  "file": "core/admin_mixins.py",
+  "line": 116
+ },
+ {
+  "route": "dashboard/inventory/receipt/<path:object_id>/delete/",
+  "name": "admin:inventory_receipt_delete",
+  "view": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2503
+ },
+ {
+  "route": "dashboard/inventory/receipt/<path:object_id>/change/",
+  "name": "admin:inventory_receipt_change",
+  "view": "core.admin_mixins.NoHistoryForWarehouseViewerMixin.change_view",
+  "kind": "يدوي",
+  "file": "core/admin_mixins.py",
+  "line": 121
+ },
+ {
+  "route": "dashboard/inventory/receipt/<path:object_id>/",
+  "name": null,
+  "view": "django.views.generic.base.View.as_view.<locals>.view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/views/generic/base.py",
+  "line": 97
+ },
+ {
+  "route": "dashboard/inventory/transfer/<path:object_id>/cancel/",
+  "name": "admin:inventory_transfer_cancel",
+  "view": "core.admin_mixins.CancellableAdminMixin.cancel_view",
+  "kind": "يدوي",
+  "file": "core/admin_mixins.py",
+  "line": 273
+ },
+ {
+  "route": "dashboard/inventory/transfer/",
+  "name": "admin:inventory_transfer_changelist",
+  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2321
+ },
+ {
+  "route": "dashboard/inventory/transfer/add/",
+  "name": "admin:inventory_transfer_add",
+  "view": "django.contrib.admin.options.ModelAdmin.add_view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2248
+ },
+ {
+  "route": "dashboard/inventory/transfer/<path:object_id>/history/",
+  "name": "admin:inventory_transfer_history",
+  "view": "core.admin_mixins.NoHistoryForWarehouseViewerMixin.history_view",
+  "kind": "يدوي",
+  "file": "core/admin_mixins.py",
+  "line": 116
+ },
+ {
+  "route": "dashboard/inventory/transfer/<path:object_id>/delete/",
+  "name": "admin:inventory_transfer_delete",
+  "view": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2503
+ },
+ {
+  "route": "dashboard/inventory/transfer/<path:object_id>/change/",
+  "name": "admin:inventory_transfer_change",
+  "view": "core.admin_mixins.NoHistoryForWarehouseViewerMixin.change_view",
+  "kind": "يدوي",
+  "file": "core/admin_mixins.py",
+  "line": 121
+ },
+ {
+  "route": "dashboard/inventory/transfer/<path:object_id>/",
+  "name": null,
+  "view": "django.views.generic.base.View.as_view.<locals>.view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/views/generic/base.py",
+  "line": 97
+ },
+ {
+  "route": "dashboard/sales/sale/<path:object_id>/cancel/",
+  "name": "admin:sales_sale_cancel",
+  "view": "core.admin_mixins.CancellableAdminMixin.cancel_view",
+  "kind": "يدوي",
+  "file": "core/admin_mixins.py",
+  "line": 273
+ },
+ {
+  "route": "dashboard/sales/sale/",
+  "name": "admin:sales_sale_changelist",
+  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2321
+ },
+ {
+  "route": "dashboard/sales/sale/add/",
+  "name": "admin:sales_sale_add",
+  "view": "django.contrib.admin.options.ModelAdmin.add_view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2248
+ },
+ {
+  "route": "dashboard/sales/sale/<path:object_id>/history/",
+  "name": "admin:sales_sale_history",
+  "view": "core.admin_mixins.NoHistoryForWarehouseViewerMixin.history_view",
+  "kind": "يدوي",
+  "file": "core/admin_mixins.py",
+  "line": 116
+ },
+ {
+  "route": "dashboard/sales/sale/<path:object_id>/delete/",
+  "name": "admin:sales_sale_delete",
+  "view": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2503
+ },
+ {
+  "route": "dashboard/sales/sale/<path:object_id>/change/",
+  "name": "admin:sales_sale_change",
+  "view": "core.admin_mixins.NoHistoryForWarehouseViewerMixin.change_view",
+  "kind": "يدوي",
+  "file": "core/admin_mixins.py",
+  "line": 121
+ },
+ {
+  "route": "dashboard/sales/sale/<path:object_id>/",
+  "name": null,
+  "view": "django.views.generic.base.View.as_view.<locals>.view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/views/generic/base.py",
+  "line": 97
+ },
+ {
+  "route": "dashboard/sales/payment/<path:object_id>/cancel/",
+  "name": "admin:sales_payment_cancel",
+  "view": "core.admin_mixins.CancellableAdminMixin.cancel_view",
+  "kind": "يدوي",
+  "file": "core/admin_mixins.py",
+  "line": 273
+ },
+ {
+  "route": "dashboard/sales/payment/",
+  "name": "admin:sales_payment_changelist",
+  "view": "django.contrib.admin.options.ModelAdmin.changelist_view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2321
+ },
+ {
+  "route": "dashboard/sales/payment/add/",
+  "name": "admin:sales_payment_add",
+  "view": "django.contrib.admin.options.ModelAdmin.add_view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2248
+ },
+ {
+  "route": "dashboard/sales/payment/<path:object_id>/history/",
+  "name": "admin:sales_payment_history",
+  "view": "django.contrib.admin.options.ModelAdmin.history_view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2578
+ },
+ {
+  "route": "dashboard/sales/payment/<path:object_id>/delete/",
+  "name": "admin:sales_payment_delete",
+  "view": "django.contrib.admin.options.ModelAdmin.delete_view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/contrib/admin/options.py",
+  "line": 2503
+ },
+ {
+  "route": "dashboard/sales/payment/<path:object_id>/change/",
+  "name": "admin:sales_payment_change",
+  "view": "core.admin_mixins.CancellableAdminMixin.change_view",
+  "kind": "يدوي",
+  "file": "core/admin_mixins.py",
+  "line": 259
+ },
+ {
+  "route": "dashboard/sales/payment/<path:object_id>/",
+  "name": null,
+  "view": "django.views.generic.base.View.as_view.<locals>.view",
+  "kind": "يدوي",
+  "file": "venv/Lib/site-packages/django/views/generic/base.py",
+  "line": 97
+ },
+ {
+  "route": "dashboard/^(?P<app_label>auth|core|catalog|inventory|sales)/$",
+  "name": "admin:app_list",
+  "view": "django.contrib.admin.sites.AdminSite.app_index",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/sites.py",
+  "line": 578
+ },
+ {
+  "route": "dashboard/(?P<url>.*)$",
+  "name": null,
+  "view": "django.contrib.admin.sites.AdminSite.catch_all_view",
+  "kind": "مولّد من الأدمن",
+  "file": "venv/Lib/site-packages/django/contrib/admin/sites.py",
+  "line": 454
+ },
+ {
+  "route": "^(?P<old_prefix>admin|sales|inventory)/(?P<rest>.*)$",
+  "name": null,
+  "view": "core.views.legacy_redirect",
+  "kind": "يدوي",
+  "file": "core/views.py",
+  "line": 45
+ }
+]

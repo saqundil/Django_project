@@ -1,12 +1,15 @@
-"""صفحة "الكميات المتوفرة" وطباعتها وتصديرها، وتحويل "مشاهد المخزن" بعد الدخول إليها.
+"""صفحة "الكميات المتوفرة" وطباعتها وتصديرها، وتحويل كل دور بعد الدخول إلى مكان عمله.
 
-الصفحات تُغلَّف في urls.py بـ admin.site.admin_view: غير المسجّل أو غير الموظف يُحوَّل لصفحة الدخول.
-ثم permission_required: المسجّل بلا صلاحية يأخذ 403. وقيد الفرع من core.permissions.
+شروط الوصول كلها فوق كل view، من الخارج للداخل:
+require_GET: غير GET يأخذ 405. never_cache: لا يُخزَّن الرد في المتصفح.
+staff_member_required: غير المسجّل أو غير الموظف أو غير النشط يُحوَّل لصفحة دخول لوحة الإدارة.
+permission_required: الموظف بلا صلاحية يأخذ 403. وقيد الفرع من core.permissions.
 """
 import csv
 from decimal import Decimal
 
 from django.contrib import admin
+from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import permission_required
 from django.db.models import Sum
 from django.http import HttpResponse
@@ -14,10 +17,12 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from catalog.models import Branch, Product
-from core.permissions import EXPORT_STOCK_PERM, allowed_branch_ids, is_warehouse_viewer
+from core.permissions import EXPORT_STOCK_PERM, allowed_branch_ids
+from core.views import home_url_for
 from core.text import search_words_q
 
 from .models import StockMovement
@@ -91,12 +96,16 @@ def _context(request, **extra):
 
 
 @require_GET
+@never_cache
+@staff_member_required
 @permission_required(VIEW_STOCK_PERM, raise_exception=True)
 def stock_report(request):
     return render(request, 'inventory/stock.html', _context(request, title='الكميات المتوفرة'))
 
 
 @require_GET
+@never_cache
+@staff_member_required
 @permission_required([VIEW_STOCK_PERM, EXPORT_STOCK_PERM], raise_exception=True)
 def stock_print(request):
     return render(request, 'inventory/stock_print.html',
@@ -104,6 +113,8 @@ def stock_print(request):
 
 
 @require_GET
+@never_cache
+@staff_member_required
 @permission_required([VIEW_STOCK_PERM, EXPORT_STOCK_PERM], raise_exception=True)
 def stock_export(request):
     """CSV بترميز utf-8-sig حتى يفتحه Excel بالعربية مباشرة."""
@@ -122,17 +133,22 @@ def stock_export(request):
 
 
 def admin_login(request, extra_context=None):
-    """صفحة دخول لوحة الإدارة نفسها، مع فرق واحد: "مشاهد المخزن" يذهب بعد الدخول إلى صفحة الكميات
-    بدل الصفحة الرئيسية. إن طلب صفحة محددة (?next=) داخل الموقع يُحترم طلبه. بقية الأدوار بلا تغيير.
+    """صفحة دخول لوحة الإدارة نفسها، مع فرق واحد: بعد الدخول بلا طلب صفحة محددة يذهب كل دور إلى مكان عمله
+    (core.views.home_url_for): الكاشير إلى شاشة البيع، ومشاهد المخزن إلى صفحة الكميات، والباقون إلى اللوحة.
 
-    هذه الدالة لا تحوّل إلى next بنفسها أبدًا: إما صفحة الكميات، وإما ردّ LoginView كما هو (وهو يفحص next
-    بـ url_has_allowed_host_and_scheme). ونفحصه هنا أيضًا حتى يذهب المشاهد مع next خارجي إلى صفحة الكميات،
-    لا إلى LOGIN_REDIRECT_URL (لوحة الإدارة) كبقية الأدوار."""
+    "بلا طلب صفحة محددة" = next فارغ، أو رئيسية اللوحة /dashboard/ (صفحة دخول الأدمن تضعه في النموذج دائمًا:
+    django/contrib/admin/sites.py: redirect_url)، أو "/"، أو رابط غير آمن (موقع خارجي). أما next داخلي
+    حقيقي طلبه المستخدم (مثل /dashboard/sales/new/) فيُحترم: يُترك ردّ LoginView كما هو.
+
+    هذه الدالة لا تحوّل إلى next بنفسها أبدًا: إما home_url_for، وإما ردّ LoginView كما هو (وهو يفحص next
+    بـ url_has_allowed_host_and_scheme)."""
     response = admin.site.login(request, extra_context)
-    if request.method == 'POST' and response.status_code == 302 and is_warehouse_viewer(request.user):
+    if request.method == 'POST' and response.status_code == 302 and request.user.is_authenticated:
         next_url = request.POST.get('next') or request.GET.get('next')
         is_safe = url_has_allowed_host_and_scheme(
             next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure())
-        if not next_url or not is_safe or next_url == reverse('admin:index'):
-            return redirect('inventory:stock')
+        if not next_url or not is_safe or next_url in (reverse('admin:index'), '/'):
+            home = home_url_for(request.user)
+            if home:
+                return redirect(home)
     return response

@@ -1,9 +1,12 @@
 """سلوك مشترك للوحة الإدارة: سجل التعديلات، وإلغاء المستندات."""
 from django import forms
 from django.contrib import admin, messages
+from django.contrib.admin.options import IS_POPUP_VAR
 from django.contrib.admin.utils import unquote
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.http import HttpResponseRedirect
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
@@ -42,6 +45,22 @@ class AuditAdminMixin:
         if change and not changes:
             return
         audit.record(request.user, AuditLog.Action.UPDATE if change else AuditLog.Action.CREATE, obj, changes)
+
+    def delete_model(self, request, obj):
+        """سجل "حذف" بنسخة كاملة قبل الحذف، في نفس transaction الحذف: إن فشل أحدهما لا يبقى الآخر."""
+        with transaction.atomic():
+            self._record_delete(request, obj)
+            super().delete_model(request, obj)
+
+    def delete_queryset(self, request, queryset):
+        """الحذف الجماعي (إجراء "حذف المحدد"): سجل لكل كائن قبل الحذف، والكل في transaction واحدة."""
+        with transaction.atomic():
+            for obj in queryset:
+                self._record_delete(request, obj)
+            super().delete_queryset(request, queryset)
+
+    def _record_delete(self, request, obj):
+        audit.record(request.user, AuditLog.Action.DELETE, obj, audit.deletion(obj, self.audit_items_attr))
 
     def after_related_saved(self, request, form, change):
         """نقطة تُستدعى بعد حفظ البنود وقبل لقطة "بعد"، مثل تسجيل حركات المخزون."""
@@ -122,6 +141,61 @@ class BranchScopedAdminMixin(NoHistoryForWarehouseViewerMixin):
         return [(f, admin.RelatedOnlyFieldListFilter) if f in self.branch_fields else f for f in filters]
 
 
+class PlainReadonlyRelationsMixin:
+    """حقل الربط (FK) في صفحة للقراءة فقط: رابط لمن يستطيع فتح الكائن المرتبط، ونص عادي لغيره.
+
+    Django يحوّل كل FK للقراءة إلى رابط لصفحة الكائن المرتبط دون فحص صلاحية المشاهد عليه
+    (django/contrib/admin/helpers.py: AdminReadonlyField.get_admin_url)، فيصل الكاشير مثلًا إلى 403
+    حين ينقر اسم الفرع في فاتورة. لا يمكن تعديل ذلك الكائن (يُنشأ من جديد في كل مرور على الحقول)،
+    فالحل هنا: في وضع القراءة فقط يُستبدل اسم الحقل في get_fields بدالة عرض نصية "<name>_as_text"
+    تُنشأ مرة واحدة لكل ModelAdmin في __init__. لا يُخزَّن الطلب على الـ ModelAdmin (مشترك بين الطلبات).
+    يعمل للـ ModelAdmin وللبنود (InlineModelAdmin)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._relation_text = {}
+        for field in self.model._meta.get_fields():
+            if getattr(field, 'concrete', False) and (field.many_to_one or field.one_to_one):
+                name = f'{field.name}_as_text'
+                setattr(self, name, self._text_display(field))
+                self._relation_text[field.name] = name
+
+    @staticmethod
+    def _text_display(field):
+        def display(obj):
+            value = getattr(obj, field.name, None)
+            return '-' if value is None else str(value)
+        display.short_description = field.verbose_name
+        return display
+
+    def _all_read_only(self, request, obj):
+        if isinstance(self, admin.options.InlineModelAdmin):
+            return not self.has_change_permission(request, obj) and not self.has_add_permission(request, obj)
+        return obj is not None and not self.has_change_permission(request, obj)
+
+    def _hidden_relations(self, request, obj):
+        """الحقول التي تُعرض نصًا لهذا الطلب: صفحة للقراءة فقط، والمشاهد لا يفتح الكائن المرتبط."""
+        if not request or not self._all_read_only(request, obj):
+            return {}
+        hidden = {}
+        for name, text_name in self._relation_text.items():
+            target = self.admin_site._registry.get(self.model._meta.get_field(name).related_model)
+            if target is not None and not target.has_view_or_change_permission(request):
+                hidden[name] = text_name
+        return hidden
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(super().get_readonly_fields(request, obj))
+        return fields + [t for t in self._hidden_relations(request, obj).values() if t not in fields]
+
+    def get_fields(self, request, obj=None):
+        hidden = self._hidden_relations(request, obj)
+        text_names = set(self._relation_text.values())
+        # get_fields الافتراضي يضيف get_readonly_fields إلى آخر القائمة: تُحذف من هناك وتوضع مكان حقولها
+        fields = [f for f in super().get_fields(request, obj) if f not in text_names]
+        return [hidden.get(f, f) for f in fields]
+
+
 class CancelForm(forms.Form):
     reason = forms.CharField(
         label='سبب الإلغاء', widget=forms.Textarea(attrs={'rows': 3, 'cols': 60}),
@@ -140,9 +214,14 @@ class CancellableAdminMixin:
     def has_cancel_permission(self, request, obj=None):
         return request.user.has_perm(self._cancel_perm())
 
+    # True: المستند المحفوظ للقراءة فقط (الفاتورة والدفعة). التصحيح بالإلغاء ثم مستند جديد.
+    read_only_after_save = False
+
     def has_change_permission(self, request, obj=None):
         if obj is not None and obj.is_cancelled:
             return False   # المستند الملغى للعرض فقط: كل حقوله للقراءة، بلا زر حفظ، و POST يرجع 403
+        if obj is not None and obj.pk is not None and self.read_only_after_save:
+            return False   # نفس الأثر للمستند المحفوظ. صلاحية العرض (view/change) تبقى، وزر الإلغاء يفحص صلاحيته بنفسه
         return super().has_change_permission(request, obj)
 
     def _url(self, name, obj):
@@ -154,6 +233,17 @@ class CancellableAdminMixin:
         return [
             path('<path:object_id>/cancel/', self.admin_site.admin_view(self.cancel_view), name=name),
         ] + super().get_urls()
+
+    def response_add(self, request, obj, post_url_continue=None):
+        """بعد "حفظ" مستند جديد (فاتورة، سند، تحويل، دفعة) يبقى الموظف في صفحته ليرى ما حفظه والتحذيرات.
+        "حفظ وإضافة آخر" و "حفظ ومتابعة التعديل" والنوافذ المنبثقة بلا تغيير، ومن لا يستطيع عرض المستند
+        يأخذ سلوك Django الافتراضي بدل 403. (كان في DocumentAdmin وحده، فكانت الدفعة تعود للقائمة.)"""
+        response = super().response_add(request, obj, post_url_continue)
+        if any(key in request.POST for key in ('_addanother', '_continue', '_saveasnew', IS_POPUP_VAR)):
+            return response
+        if not self.has_view_or_change_permission(request, obj):
+            return response
+        return HttpResponseRedirect(self._url('change', obj))
 
     @admin.display(description='الرقم', ordering='id')
     def number(self, obj):
@@ -243,3 +333,11 @@ class LockedWhenCancelledInlineMixin:
 
     def has_delete_permission(self, request, obj=None):
         return not self._locked(obj) and super().has_delete_permission(request, obj)
+
+
+class LockedAfterSaveInlineMixin(LockedWhenCancelledInlineMixin):
+    """بنود المستند المحفوظ للقراءة فقط، ملغى أو لا (مع read_only_after_save في المستند)."""
+
+    @staticmethod
+    def _locked(obj):
+        return obj is not None and obj.pk is not None

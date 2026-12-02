@@ -1,0 +1,24 @@
+/* صفحة الفاتورة داخل اللوحة: تعتمد متغيرات ألوان Django admin فتعمل في الوضعين الفاتح والداكن. */
+.sale-page { max-width: 1100px; }
+.sale-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.sd-btn {
+  display: inline-block; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-color);
+  background: var(--body-bg); color: var(--body-fg) !important; text-decoration: none !important; font-weight: 600;
+}
+.sd-btn:hover { background: var(--darkened-bg); }
+.sd-btn-primary { background: var(--button-bg); border-color: var(--button-bg); color: var(--button-fg) !important; }
+.sd-btn-primary:hover { background: var(--button-hover-bg); }
+.sd-card { border: 1px solid var(--hairline-color); border-radius: 10px; padding: 16px; margin-bottom: 16px; background: var(--body-bg); }
+.sd-title { margin: 0 0 12px; font-size: 1.4rem; }
+.summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.summary > div { display: flex; flex-direction: column; gap: 2px; }
+.summary span { color: var(--body-quiet-color); font-size: .85rem; }
+.summary .muted { color: var(--body-quiet-color); }
+.branch-big { font-size: 1.15rem; }
+.lines { width: 100%; }
+.lines .num, .sum-box b { font-variant-numeric: tabular-nums; text-align: left; white-space: nowrap; }
+.sum-box { margin-top: 12px; margin-inline-start: auto; max-width: 360px; }
+.t-row { display: flex; justify-content: space-between; padding: 4px 0; }
+.t-row.grand { font-size: 1.15rem; border-top: 1px solid var(--hairline-color); padding-top: 8px; }
+.cancel-banner { border: 1px solid var(--delete-button-bg); color: var(--error-fg); background: var(--message-error-bg);
+  border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }

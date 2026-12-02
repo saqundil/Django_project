@@ -40,6 +40,7 @@ class AuditLog(models.Model):
         CREATE = 'create', 'إنشاء'
         UPDATE = 'update', 'تعديل'
         CANCEL = 'cancel', 'إلغاء'
+        DELETE = 'delete', 'حذف'
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True,
                              related_name='+', verbose_name='المستخدم')

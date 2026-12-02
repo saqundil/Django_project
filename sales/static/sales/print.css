@@ -6,6 +6,8 @@ body { margin: 0; color: #000; background: #fff; font-family: Tahoma, "Segoe UI"
 }
 .print-toolbar button { font: inherit; padding: 6px 18px; border-radius: 6px; border: 0; cursor: pointer; }
 .print-toolbar .primary { background: #fff; color: #0b5c6b; font-weight: bold; }
+/* روابط الرجوع: تُخفى عند الطباعة مع الشريط كله (.no-print) */
+.print-toolbar .back-link { color: #fff; align-self: center; }
 .num { direction: ltr; unicode-bidi: isolate; }
 .cancelled-stamp {
   border: 4px solid #b42318; color: #b42318; font-weight: bold; text-align: center;

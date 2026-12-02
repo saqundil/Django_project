@@ -8,7 +8,7 @@ from decimal import Decimal
 from functools import wraps
 
 from django.conf import settings
-from django.contrib import messages
+from django.contrib import admin, messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db import IntegrityError, transaction
 from django.db.models import Q
@@ -348,6 +348,14 @@ def balance_after_sale(sale):
     return None
 
 
+def _admin_url(user, pk):
+    """رابط نموذج الفاتورة في اللوحة (زر "تعديل": الإلغاء والتاريخ) لمن يستطيع فتحه (موظف بصلاحية عرض أو تعديل)،
+    وإلا None."""
+    if user.is_staff and (user.has_perm('sales.change_sale') or user.has_perm('sales.view_sale')):
+        return reverse('admin:sales_sale_change', args=[pk])
+    return None
+
+
 def _sale_context(request, pk):
     sale = get_object_or_404(
         Sale.objects.select_related('branch', 'customer', 'created_by', 'cancelled_by'), pk=pk)
@@ -362,17 +370,32 @@ def _sale_context(request, pk):
         'remaining': sale.total - sale.paid_at_sale if credit else None,
         'balance_after': balance_after_sale(sale),
         'company': settings.COMPANY_INFO,
+        'admin_url': _admin_url(request.user, sale.pk),
     }
 
 
 @pos_permission('sales.view_sale')
 def sale_detail(request, pk):
-    context = _sale_context(request, pk)
-    user = request.user
-    context['can_add_sale'] = user.has_perm('sales.add_sale')
-    if user.is_staff and (user.has_perm('sales.change_sale') or user.has_perm('sales.view_sale')):
-        context['admin_url'] = reverse('admin:sales_sale_change', args=[pk])
+    """صفحة الفاتورة داخل هيكل اللوحة: each_context يعطي القائمة الجانبية والرأس كبقية صفحات /dashboard/."""
+    context = {**admin.site.each_context(request), **_sale_context(request, pk)}
+    sale = context['sale']
+    context.update({
+        'title': f'فاتورة رقم {sale.pk}',
+        'opts': Sale._meta,
+        'can_add_sale': request.user.has_perm('sales.add_sale'),
+        'can_change_sale': request.user.has_perm('sales.change_sale'),
+        'statement_url': _statement_url(request.user, sale.customer),
+    })
     return render(request, 'sales/detail.html', context)
+
+
+def _statement_url(user, customer):
+    """رابط صفحة الزبون في اللوحة (فيها كشف حسابه) لمن يستطيع فتحها، وإلا None."""
+    if customer is None or not user.is_staff:
+        return None
+    if user.has_perm('catalog.view_customer') or user.has_perm('catalog.change_customer'):
+        return reverse('admin:catalog_customer_change', args=[customer.pk])
+    return None
 
 
 @pos_permission('sales.view_sale')

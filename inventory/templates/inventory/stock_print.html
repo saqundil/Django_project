@@ -18,7 +18,12 @@
   </style>
 </head>
 <body>
-  <div class="no-print"><button type="button" onclick="window.print()">طباعة</button></div>
+  {# .no-print يُخفى عند الطباعة (@media print أعلاه) #}
+  <div class="no-print">
+    <button type="button" onclick="window.print()">طباعة</button>
+    <button type="button" onclick="window.close()">إغلاق</button>
+    <a href="{% url 'inventory:stock' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="back-link">رجوع إلى الكميات المتوفرة</a>
+  </div>
   <h1>{{ site_header }} — {{ title }}</h1>
   <div class="meta">
     الفروع: {% for branch in branches %}{{ branch }}{% if not forloop.last %}، {% endif %}{% empty %}—{% endfor %}

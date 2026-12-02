@@ -1,0 +1,115 @@
+"""النظام تحت بادئة واحدة /dashboard/، وتحويل الروابط القديمة، وصفحة الفاتورة داخل هيكل اللوحة."""
+from decimal import Decimal
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from catalog.models import Branch, Customer, Product
+from inventory.services import add_opening_stock
+from sales.models import Sale, SaleItem
+from sales.services import post_sale
+
+
+class DashboardData(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.superuser = get_user_model().objects.create_superuser('d_boss', 'd@example.com', 'x')
+        cls.branch = Branch.objects.create(name='فرع')
+        product = Product.objects.create(name='خشب', default_price=Decimal('10'))
+        cls.customer = Customer.objects.create(name='أبو سالم', phone='0790000009')
+        add_opening_stock(cls.branch, product, Decimal('10'), timezone.localdate())
+        cls.sale = Sale.objects.create(branch=cls.branch, kind=Sale.Kind.CREDIT, customer=cls.customer,
+                                       date=timezone.localdate(), created_by=cls.superuser)
+        SaleItem.objects.create(sale=cls.sale, product=product, qty=Decimal('1'), unit_price=Decimal('10'))
+        post_sale(cls.sale)
+
+    def setUp(self):
+        self.client.force_login(self.superuser)
+
+
+class DashboardUrlsTests(DashboardData):
+
+    def test_everything_under_dashboard(self):
+        pk = self.sale.pk
+        expected = {
+            reverse('admin:index'): '/dashboard/',
+            reverse('admin:login'): '/dashboard/login/',
+            reverse('admin:sales_sale_changelist'): '/dashboard/sales/sale/',
+            reverse('admin:app_list', args=['sales']): '/dashboard/sales/',
+            reverse('sales:new'): '/dashboard/sales/new/',
+            reverse('sales:detail', args=[pk]): f'/dashboard/sales/{pk}/',
+            reverse('sales:print_a4', args=[pk]): f'/dashboard/sales/{pk}/print/a4/',
+            reverse('sales:print_receipt', args=[pk]): f'/dashboard/sales/{pk}/print/receipt/',
+            reverse('inventory:stock'): '/dashboard/inventory/stock/',
+        }
+        for actual, wanted in expected.items():
+            self.assertEqual(actual, wanted)
+            if wanted != '/dashboard/login/':   # المسجّل يُحوَّل من صفحة الدخول للرئيسية
+                self.assertEqual(self.client.get(actual).status_code, 200, actual)
+
+    def test_old_links_redirect_permanently(self):
+        pk = self.sale.pk
+        cases = {
+            '/admin/': '/dashboard/',
+            '/admin/sales/sale/?status__exact=active': '/dashboard/sales/sale/?status__exact=active',
+            f'/admin/sales/sale/{pk}/change/': f'/dashboard/sales/sale/{pk}/change/',
+            '/sales/new/?branch=3': '/dashboard/sales/new/?branch=3',
+            f'/sales/{pk}/': f'/dashboard/sales/{pk}/',
+            f'/sales/{pk}/print/a4/': f'/dashboard/sales/{pk}/print/a4/',
+            f'/sales/{pk}/print/receipt/': f'/dashboard/sales/{pk}/print/receipt/',
+            '/inventory/stock/?q=خشب': '/dashboard/inventory/stock/?q=%D8%AE%D8%B4%D8%A8',
+        }
+        for old, new in cases.items():
+            with self.subTest(old=old):
+                response = self.client.get(old)
+                self.assertEqual(response.status_code, 301)
+                self.assertEqual(response['Location'], new)
+
+    def test_old_post_keeps_method(self):
+        response = self.client.post('/sales/new/', {'x': '1'})
+        self.assertEqual(response.status_code, 308)
+        self.assertEqual(response['Location'], '/dashboard/sales/new/')
+
+    def test_old_links_never_leave_the_site(self):
+        response = self.client.get('/admin//evil.example.com/')
+        self.assertTrue(response['Location'].startswith('/dashboard/'))
+
+    def test_old_admin_without_slash(self):
+        response = self.client.get('/admin')
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(self.client.get(response['Location'])['Location'], '/dashboard/')
+
+
+class SaleDetailInDashboardTests(DashboardData):
+
+    def test_detail_uses_dashboard_layout(self):
+        page = self.client.get(reverse('sales:detail', args=[self.sale.pk]))
+        self.assertTemplateUsed(page, 'admin/base_site.html')
+        content = page.content.decode()
+        self.assertIn('id="nav-sidebar"', content)             # نفس القائمة الجانبية
+        self.assertIn('lang="ar" dir="rtl"', content)
+        for crumb in (reverse('admin:index'), reverse('admin:app_list', args=['sales']),
+                      reverse('admin:sales_sale_changelist')):
+            self.assertIn(f'href="{crumb}"', content)
+        self.assertIn(f'فاتورة رقم {self.sale.pk}', content)
+
+    def test_edit_button_replaces_back_link(self):
+        page = self.client.get(reverse('sales:detail', args=[self.sale.pk]))
+        self.assertContains(page, f'href="{reverse("admin:sales_sale_change", args=[self.sale.pk])}"')
+        self.assertContains(page, '>تعديل</a>')
+        self.assertNotContains(page, 'رجوع إلى الفاتورة في لوحة الإدارة')
+
+    def test_customer_links_to_statement(self):
+        page = self.client.get(reverse('sales:detail', args=[self.sale.pk]))
+        self.assertContains(page, reverse('admin:catalog_customer_change', args=[self.customer.pk]))
+
+    def test_view_only_user_has_no_edit_label(self):
+        user = get_user_model().objects.create_user('d_viewer', password='x', is_staff=True)
+        user.user_permissions.set([Permission.objects.get(codename='view_sale')])
+        self.client.force_login(user)
+        page = self.client.get(reverse('sales:detail', args=[self.sale.pk]))
+        self.assertNotContains(page, '>تعديل</a>')
+        self.assertNotContains(page, 'customer-statement-link')   # لا صلاحية على الزبائن

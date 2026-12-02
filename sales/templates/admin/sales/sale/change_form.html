@@ -1,0 +1,13 @@
+{% extends "admin/core/document_change_form.html" %}
+{% comment %}
+  صفحة الفاتورة في لوحة الإدارة: روابط صفحتها في شاشة البيع وطباعتها، ثم أزرار المستند (الإلغاء والتاريخ).
+  perms.sales.view_sale لا change_sale: صفحات sales/ تتطلب view_sale تحديدًا (sales/views.py).
+{% endcomment %}
+{% block object-tools-items %}
+  {% if original.pk and perms.sales.view_sale %}
+    <li><a href="{% url 'sales:detail' original.pk %}" class="sale-detail-link">عرض الفاتورة</a></li>
+    <li><a href="{% url 'sales:print_a4' original.pk %}" target="_blank" rel="noopener" class="sale-print-a4-link">طباعة A4</a></li>
+    <li><a href="{% url 'sales:print_receipt' original.pk %}" target="_blank" rel="noopener" class="sale-print-receipt-link">طباعة إيصال 80mm</a></li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

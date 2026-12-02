@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خريطة الموقع لكل دور — عبر المحيط للأخشاب</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; margin: 0; background: #fafafa; color: #1b1b1b; }
+  header { background: #fff; border-bottom: 1px solid #ddd; padding: 12px 20px; z-index: 2; }
+  header h1 { margin: 0 0 6px; font-size: 1.3rem; }
+  nav a { margin-left: 14px; color: #0b5c6b; font-weight: 600; text-decoration: none; }
+  .legend span { display: inline-block; padding: 2px 10px; margin: 4px 0 0 8px; border-radius: 4px; font-size: .85rem; }
+  section { padding: 16px 20px 32px; border-bottom: 1px solid #e5e5e5; }
+  section h2 { margin: 0 0 4px; }
+  .meta { color: #555; margin: 0 0 12px; }
+  .chart { overflow: auto; background: #fff; border: 1px solid #e5e5e5; border-radius: 6px; padding: 12px; }
+  .mermaid { direction: ltr; }
+</style>
+</head>
+<body>
+<header>
+  <h1>خريطة الموقع كما يصلها كل دور بالنقر</h1>
+  <nav><a href="#role-superuser">superuser</a> <a href="#role-manager">مدير</a> <a href="#role-cashier">كاشير</a> <a href="#role-keeper">أمين مخزن</a> <a href="#role-anon">زائر</a></nav>
+  <div class="legend">
+    <span style="background:#e8f5e9;border:1px solid #2e7d32">صفحة تعمل</span>
+    <span style="background:#e3f2fd;border:1px solid #1565c0">تحويل</span>
+    <span style="background:#ffebee;border:2px solid #c62828">ميتة (404/403/500/دخول لمسجّل)</span>
+    <span style="background:#fff3e0;border:1px solid #ef6c00">مسدودة أو بلا طريق للعودة</span>
+    <span style="background:#eee;border:1px dashed #757575">يتيمة: يفتحها الدور مباشرة ولا رابط إليها</span>
+  </div>
+  <p class="meta">العقدة = صفحة (عنوانها ونمط رابطها). السهم = الصفحة التي وصلها الزاحف منها أول مرة (شجرة)،
+  من الأب إلى الابن. الصفحات المتكررة (فاتورتان، فلاتر القوائم) مجمّعة في عقدة واحدة لكل نمط.
+  مولّدة آليًا من core/tests_nav_audit.py.</p>
+</header>
+<section id="role-superuser"><h2>superuser</h2><p class="meta">195 صفحة مفتوحة · 0 رابط ميت · 0 صفحة مسدودة أو بلا عودة · 0 صفحة يفتحها ولا يصلها بالنقر</p><div class="chart"><pre class="mermaid">flowchart RL
+  n0["302<br/><small>/</small>"]:::redirect
+  n1["لوحة الإدارة<br/><small>/dashboard/</small>"]:::ok
+  n2["فاتورة جديدة<br/><small>/dashboard/sales/new/</small>"]:::ok
+  n3["الكميات المتوفرة<br/><small>/dashboard/inventory/stock/</small>"]:::ok
+  n4["غيّر كلمة مرورك<br/><small>/dashboard/password_change/</small>"]:::ok
+  n5["إدارة البيانات الأساسية<br/><small>/admin/‹app›/</small>"]:::ok
+  n6["اختر صنف لتغييره<br/><small>/dashboard/catalog/product/</small>"]:::ok
+  n7["إضافة صنف<br/><small>/dashboard/catalog/product/add/</small>"]:::ok
+  n8["اختر زبون لتغييره<br/><small>/dashboard/catalog/customer/</small>"]:::ok
+  n9["إضافة زبون<br/><small>/dashboard/catalog/customer/add/</small>"]:::ok
+  n10["اختر فرع لتغييره<br/><small>/dashboard/catalog/branch/</small>"]:::ok
+  n11["إضافة فرع<br/><small>/dashboard/catalog/branch/add/</small>"]:::ok
+  n12["اختر دفعة لتغييره<br/><small>/dashboard/sales/payment/</small>"]:::ok
+  n13["إضافة دفعة<br/><small>/dashboard/sales/payment/add/</small>"]:::ok
+  n14["اختر فاتورة بيع لتغييره<br/><small>/dashboard/sales/sale/</small>"]:::ok
+  n15["اختر تحويل لتغييره<br/><small>/dashboard/inventory/transfer/</small>"]:::ok
+  n16["إضافة تحويل<br/><small>/dashboard/inventory/transfer/add/</small>"]:::ok
+  n17["اختر حركة مخزون للاستعراض<br/><small>/dashboard/inventory/stockmovement/</small>"]:::ok
+  n18["اختر سند تنزيل لتغييره<br/><small>/dashboard/inventory/receipt/</small>"]:::ok
+  n19["إضافة سند تنزيل<br/><small>/dashboard/inventory/receipt/add/</small>"]:::ok
+  n20["اختر مجموعة لتغييره<br/><small>/dashboard/auth/group/</small>"]:::ok
+  n21["إضافة مجموعة<br/><small>/dashboard/auth/group/add/</small>"]:::ok
+  n22["اختر المستخدم لتغييره<br/><small>/dashboard/auth/user/</small>"]:::ok
+  n23["إضافة المستخدم<br/><small>/dashboard/auth/user/add/</small>"]:::ok
+  n24["اختر سجل تعديل للاستعراض<br/><small>/dashboard/core/auditlog/</small>"]:::ok
+  n25["تقرير المخزون<br/><small>/dashboard/inventory/stock/print/</small>"]:::ok
+  n26["تصدير Excel (CSV) (ملف text/csv)<br/><small>/dashboard/inventory/stock/export/</small>"]:::ok
+  n27["خشب زان | تعديل صنف<br/><small>/dashboard/catalog/product/‹path:object_id›/change/</small>"]:::ok
+  n28["أبو أحمد النجار | تعديل زبون<br/><small>/dashboard/catalog/customer/‹path:object_id›/change/</small>"]:::ok
+  n29["المستودع | تعديل فرع<br/><small>/dashboard/catalog/branch/‹path:object_id›/change/</small>"]:::ok
+  n30["دفعة #2 - أبو أحمد النجار - 30.000 | عرض دفعة<br/><small>/dashboard/sales/payment/‹path:object_id›/change/</small>"]:::ok
+  n31["فاتورة #4 | عرض فاتورة بيع<br/><small>/dashboard/sales/sale/‹path:object_id›/change/</small>"]:::ok
+  n32["فاتورة رقم 4<br/><small>/dashboard/sales/‹int:pk›/</small>"]:::ok
+  n33["فاتورة #4 — A4<br/><small>/dashboard/sales/‹int:pk›/print/a4/</small>"]:::ok
+  n34["فاتورة #4 — إيصال<br/><small>/dashboard/sales/‹int:pk›/print/receipt/</small>"]:::ok
+  n35["تحويل #2: فرع القويسمة ← المستودع | عرض تحويل<br/><small>/dashboard/inventory/transfer/‹path:object_id›/change/</small>"]:::ok
+  n36["تحويل وارد | خشب زان | 5.000 | عرض حركة مخزون<br/><small>/dashboard/inventory/stockmovement/‹path:object_id›/change/</small>"]:::ok
+  n37["سند تنزيل #1 - فرع القويسمة | تعديل سند تنزيل<br/><small>/dashboard/inventory/receipt/‹path:object_id›/change/</small>"]:::ok
+  n38["warehouse_viewer | تعديل مجموعة<br/><small>/dashboard/auth/group/‹path:object_id›/change/</small>"]:::ok
+  n39["n_cashier | تعديل المستخدم<br/><small>/dashboard/auth/user/‹path:object_id›/change/</small>"]:::ok
+  n40["إلغاء - دفعة #2 - أبو أحمد النجار - 30.000 | عرض سجل تعديل<br/><small>/dashboard/core/auditlog/‹path:object_id›/change/</small>"]:::ok
+  n41["تاريخ التغيير: خشب زان<br/><small>/dashboard/catalog/product/‹path:object_id›/history/</small>"]:::ok
+  n42["تاريخ التغيير: أبو أحمد النجار<br/><small>/dashboard/catalog/customer/‹path:object_id›/history/</small>"]:::ok
+  n43["تاريخ التغيير: المستودع<br/><small>/dashboard/catalog/branch/‹path:object_id›/history/</small>"]:::ok
+  n44["تاريخ التغيير: دفعة #2 - أبو أحمد النجار - 30.000<br/><small>/dashboard/sales/payment/‹path:object_id›/history/</small>"]:::ok
+  n45["تاريخ التغيير: فاتورة #4<br/><small>/dashboard/sales/sale/‹path:object_id›/history/</small>"]:::ok
+  n46["تاريخ التغيير: تحويل #2: فرع القويسمة ← المستودع<br/><small>/dashboard/inventory/transfer/‹path:object_id›/history/</small>"]:::ok
+  n47["تاريخ التغيير: تحويل وارد | خشب زان | 5.000<br/><small>/dashboard/inventory/stockmovement/‹path:object_id›/history/</small>"]:::ok
+  n48["تاريخ التغيير: سند تنزيل #1 - فرع القويسمة<br/><small>/dashboard/inventory/receipt/‹path:object_id›/history/</small>"]:::ok
+  n49["تاريخ التغيير: warehouse_viewer<br/><small>/dashboard/auth/group/‹path:object_id›/history/</small>"]:::ok
+  n50["تاريخ التغيير: n_cashier<br/><small>/dashboard/auth/user/‹path:object_id›/history/</small>"]:::ok
+  n51["غيّر كلمة المرور: n_cashier<br/><small>/dashboard/auth/user/‹id›/password/</small>"]:::ok
+  n52["تاريخ التغيير: إلغاء - دفعة #2 - أبو أحمد النجار - 30.000<br/><small>/dashboard/core/auditlog/‹path:object_id›/history/</small>"]:::ok
+  n1 --> n5
+  n1 --> n20
+  n1 --> n21
+  n1 --> n22
+  n1 --> n23
+  n1 --> n10
+  n1 --> n11
+  n1 --> n8
+  n1 --> n9
+  n1 --> n6
+  n1 --> n7
+  n1 --> n24
+  n1 --> n18
+  n1 --> n19
+  n1 --> n3
+  n1 --> n17
+  n1 --> n15
+  n1 --> n16
+  n1 --> n4
+  n1 --> n2
+  n1 --> n12
+  n1 --> n13
+  n1 --> n14
+  n20 --> n38
+  n20 --> n21
+  n38 --> n49
+  n22 --> n39
+  n22 --> n23
+  n39 --> n21
+  n39 --> n51
+  n39 --> n50
+  n23 --> n11
+  n10 --> n29
+  n10 --> n11
+  n29 --> n43
+  n11 --> n23
+  n8 --> n28
+  n8 --> n9
+  n28 --> n42
+  n6 --> n27
+  n6 --> n7
+  n27 --> n41
+  n24 --> n40
+  n40 --> n52
+  n18 --> n37
+  n18 --> n19
+  n37 --> n48
+  n3 --> n27
+  n3 --> n26
+  n3 --> n25
+  n17 --> n37
+  n17 --> n36
+  n36 --> n47
+  n15 --> n35
+  n15 --> n16
+  n35 --> n46
+  n32 --> n2
+  n12 --> n30
+  n12 --> n13
+  n30 --> n44
+  n13 --> n9
+  n14 --> n32
+  n14 --> n33
+  n14 --> n34
+  n14 --> n31
+  n31 --> n45
+  classDef ok fill:#e8f5e9,stroke:#2e7d32,color:#1b1b1b
+  classDef redirect fill:#e3f2fd,stroke:#1565c0,color:#1b1b1b
+  classDef dead fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#1b1b1b
+  classDef deadend fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b
+  classDef orphan fill:#eeeeee,stroke:#757575,stroke-dasharray:5 5,color:#1b1b1b</pre></div></section><section id="role-manager"><h2>مدير</h2><p class="meta">195 صفحة مفتوحة · 0 رابط ميت · 0 صفحة مسدودة أو بلا عودة · 0 صفحة يفتحها ولا يصلها بالنقر</p><div class="chart"><pre class="mermaid">flowchart RL
+  n0["302<br/><small>/</small>"]:::redirect
+  n1["لوحة الإدارة<br/><small>/dashboard/</small>"]:::ok
+  n2["فاتورة جديدة<br/><small>/dashboard/sales/new/</small>"]:::ok
+  n3["الكميات المتوفرة<br/><small>/dashboard/inventory/stock/</small>"]:::ok
+  n4["غيّر كلمة مرورك<br/><small>/dashboard/password_change/</small>"]:::ok
+  n5["إدارة البيانات الأساسية<br/><small>/admin/‹app›/</small>"]:::ok
+  n6["اختر صنف لتغييره<br/><small>/dashboard/catalog/product/</small>"]:::ok
+  n7["إضافة صنف<br/><small>/dashboard/catalog/product/add/</small>"]:::ok
+  n8["اختر زبون لتغييره<br/><small>/dashboard/catalog/customer/</small>"]:::ok
+  n9["إضافة زبون<br/><small>/dashboard/catalog/customer/add/</small>"]:::ok
+  n10["اختر فرع لتغييره<br/><small>/dashboard/catalog/branch/</small>"]:::ok
+  n11["إضافة فرع<br/><small>/dashboard/catalog/branch/add/</small>"]:::ok
+  n12["اختر دفعة لتغييره<br/><small>/dashboard/sales/payment/</small>"]:::ok
+  n13["إضافة دفعة<br/><small>/dashboard/sales/payment/add/</small>"]:::ok
+  n14["اختر فاتورة بيع لتغييره<br/><small>/dashboard/sales/sale/</small>"]:::ok
+  n15["اختر تحويل لتغييره<br/><small>/dashboard/inventory/transfer/</small>"]:::ok
+  n16["إضافة تحويل<br/><small>/dashboard/inventory/transfer/add/</small>"]:::ok
+  n17["اختر حركة مخزون للاستعراض<br/><small>/dashboard/inventory/stockmovement/</small>"]:::ok
+  n18["اختر سند تنزيل لتغييره<br/><small>/dashboard/inventory/receipt/</small>"]:::ok
+  n19["إضافة سند تنزيل<br/><small>/dashboard/inventory/receipt/add/</small>"]:::ok
+  n20["اختر مجموعة لتغييره<br/><small>/dashboard/auth/group/</small>"]:::ok
+  n21["إضافة مجموعة<br/><small>/dashboard/auth/group/add/</small>"]:::ok
+  n22["اختر المستخدم لتغييره<br/><small>/dashboard/auth/user/</small>"]:::ok
+  n23["إضافة المستخدم<br/><small>/dashboard/auth/user/add/</small>"]:::ok
+  n24["اختر سجل تعديل للاستعراض<br/><small>/dashboard/core/auditlog/</small>"]:::ok
+  n25["تقرير المخزون<br/><small>/dashboard/inventory/stock/print/</small>"]:::ok
+  n26["تصدير Excel (CSV) (ملف text/csv)<br/><small>/dashboard/inventory/stock/export/</small>"]:::ok
+  n27["خشب زان | تعديل صنف<br/><small>/dashboard/catalog/product/‹path:object_id›/change/</small>"]:::ok
+  n28["أبو أحمد النجار | تعديل زبون<br/><small>/dashboard/catalog/customer/‹path:object_id›/change/</small>"]:::ok
+  n29["المستودع | تعديل فرع<br/><small>/dashboard/catalog/branch/‹path:object_id›/change/</small>"]:::ok
+  n30["دفعة #2 - أبو أحمد النجار - 30.000 | عرض دفعة<br/><small>/dashboard/sales/payment/‹path:object_id›/change/</small>"]:::ok
+  n31["فاتورة #4 | عرض فاتورة بيع<br/><small>/dashboard/sales/sale/‹path:object_id›/change/</small>"]:::ok
+  n32["فاتورة رقم 4<br/><small>/dashboard/sales/‹int:pk›/</small>"]:::ok
+  n33["فاتورة #4 — A4<br/><small>/dashboard/sales/‹int:pk›/print/a4/</small>"]:::ok
+  n34["فاتورة #4 — إيصال<br/><small>/dashboard/sales/‹int:pk›/print/receipt/</small>"]:::ok
+  n35["تحويل #2: فرع القويسمة ← المستودع | عرض تحويل<br/><small>/dashboard/inventory/transfer/‹path:object_id›/change/</small>"]:::ok
+  n36["تحويل وارد | خشب زان | 5.000 | عرض حركة مخزون<br/><small>/dashboard/inventory/stockmovement/‹path:object_id›/change/</small>"]:::ok
+  n37["سند تنزيل #1 - فرع القويسمة | تعديل سند تنزيل<br/><small>/dashboard/inventory/receipt/‹path:object_id›/change/</small>"]:::ok
+  n38["warehouse_viewer | تعديل مجموعة<br/><small>/dashboard/auth/group/‹path:object_id›/change/</small>"]:::ok
+  n39["n_cashier | تعديل المستخدم<br/><small>/dashboard/auth/user/‹path:object_id›/change/</small>"]:::ok
+  n40["إلغاء - دفعة #2 - أبو أحمد النجار - 30.000 | عرض سجل تعديل<br/><small>/dashboard/core/auditlog/‹path:object_id›/change/</small>"]:::ok
+  n41["تاريخ التغيير: خشب زان<br/><small>/dashboard/catalog/product/‹path:object_id›/history/</small>"]:::ok
+  n42["تاريخ التغيير: أبو أحمد النجار<br/><small>/dashboard/catalog/customer/‹path:object_id›/history/</small>"]:::ok
+  n43["تاريخ التغيير: المستودع<br/><small>/dashboard/catalog/branch/‹path:object_id›/history/</small>"]:::ok
+  n44["تاريخ التغيير: دفعة #2 - أبو أحمد النجار - 30.000<br/><small>/dashboard/sales/payment/‹path:object_id›/history/</small>"]:::ok
+  n45["تاريخ التغيير: فاتورة #4<br/><small>/dashboard/sales/sale/‹path:object_id›/history/</small>"]:::ok
+  n46["تاريخ التغيير: تحويل #2: فرع القويسمة ← المستودع<br/><small>/dashboard/inventory/transfer/‹path:object_id›/history/</small>"]:::ok
+  n47["تاريخ التغيير: تحويل وارد | خشب زان | 5.000<br/><small>/dashboard/inventory/stockmovement/‹path:object_id›/history/</small>"]:::ok
+  n48["تاريخ التغيير: سند تنزيل #1 - فرع القويسمة<br/><small>/dashboard/inventory/receipt/‹path:object_id›/history/</small>"]:::ok
+  n49["تاريخ التغيير: warehouse_viewer<br/><small>/dashboard/auth/group/‹path:object_id›/history/</small>"]:::ok
+  n50["تاريخ التغيير: n_cashier<br/><small>/dashboard/auth/user/‹path:object_id›/history/</small>"]:::ok
+  n51["غيّر كلمة المرور: n_cashier<br/><small>/dashboard/auth/user/‹id›/password/</small>"]:::ok
+  n52["تاريخ التغيير: إلغاء - دفعة #2 - أبو أحمد النجار - 30.000<br/><small>/dashboard/core/auditlog/‹path:object_id›/history/</small>"]:::ok
+  n1 --> n5
+  n1 --> n20
+  n1 --> n21
+  n1 --> n22
+  n1 --> n23
+  n1 --> n10
+  n1 --> n11
+  n1 --> n8
+  n1 --> n9
+  n1 --> n6
+  n1 --> n7
+  n1 --> n24
+  n1 --> n18
+  n1 --> n19
+  n1 --> n3
+  n1 --> n17
+  n1 --> n15
+  n1 --> n16
+  n1 --> n4
+  n1 --> n2
+  n1 --> n12
+  n1 --> n13
+  n1 --> n14
+  n20 --> n38
+  n20 --> n21
+  n38 --> n49
+  n22 --> n39
+  n22 --> n23
+  n39 --> n21
+  n39 --> n51
+  n39 --> n50
+  n23 --> n11
+  n10 --> n29
+  n10 --> n11
+  n29 --> n43
+  n11 --> n23
+  n8 --> n28
+  n8 --> n9
+  n28 --> n42
+  n6 --> n27
+  n6 --> n7
+  n27 --> n41
+  n24 --> n40
+  n40 --> n52
+  n18 --> n37
+  n18 --> n19
+  n37 --> n48
+  n3 --> n27
+  n3 --> n26
+  n3 --> n25
+  n17 --> n37
+  n17 --> n36
+  n36 --> n47
+  n15 --> n35
+  n15 --> n16
+  n35 --> n46
+  n32 --> n2
+  n12 --> n30
+  n12 --> n13
+  n30 --> n44
+  n13 --> n9
+  n14 --> n32
+  n14 --> n33
+  n14 --> n34
+  n14 --> n31
+  n31 --> n45
+  classDef ok fill:#e8f5e9,stroke:#2e7d32,color:#1b1b1b
+  classDef redirect fill:#e3f2fd,stroke:#1565c0,color:#1b1b1b
+  classDef dead fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#1b1b1b
+  classDef deadend fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b
+  classDef orphan fill:#eeeeee,stroke:#757575,stroke-dasharray:5 5,color:#1b1b1b</pre></div></section><section id="role-cashier"><h2>كاشير</h2><p class="meta">28 صفحة مفتوحة · 0 رابط ميت · 0 صفحة مسدودة أو بلا عودة · 0 صفحة يفتحها ولا يصلها بالنقر</p><div class="chart"><pre class="mermaid">flowchart RL
+  n0["302<br/><small>/</small>"]:::redirect
+  n1["لوحة الإدارة<br/><small>/dashboard/</small>"]:::ok
+  n2["فاتورة جديدة<br/><small>/dashboard/sales/new/</small>"]:::ok
+  n3["غيّر كلمة مرورك<br/><small>/dashboard/password_change/</small>"]:::ok
+  n4["إدارة البيانات الأساسية<br/><small>/admin/‹app›/</small>"]:::ok
+  n5["إضافة زبون<br/><small>/dashboard/catalog/customer/add/</small>"]:::ok
+  n6["اختر فاتورة بيع للاستعراض<br/><small>/dashboard/sales/sale/</small>"]:::ok
+  n7["فاتورة #4 | عرض فاتورة بيع<br/><small>/dashboard/sales/sale/‹path:object_id›/change/</small>"]:::ok
+  n8["فاتورة رقم 4<br/><small>/dashboard/sales/‹int:pk›/</small>"]:::ok
+  n9["فاتورة #4 — A4<br/><small>/dashboard/sales/‹int:pk›/print/a4/</small>"]:::ok
+  n10["فاتورة #4 — إيصال<br/><small>/dashboard/sales/‹int:pk›/print/receipt/</small>"]:::ok
+  n11["تاريخ التغيير: فاتورة #4<br/><small>/dashboard/sales/sale/‹path:object_id›/history/</small>"]:::ok
+  n0 --> n2
+  n1 --> n4
+  n1 --> n5
+  n1 --> n3
+  n1 --> n6
+  n8 --> n2
+  n6 --> n8
+  n6 --> n9
+  n6 --> n10
+  n6 --> n7
+  n7 --> n11
+  classDef ok fill:#e8f5e9,stroke:#2e7d32,color:#1b1b1b
+  classDef redirect fill:#e3f2fd,stroke:#1565c0,color:#1b1b1b
+  classDef dead fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#1b1b1b
+  classDef deadend fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b
+  classDef orphan fill:#eeeeee,stroke:#757575,stroke-dasharray:5 5,color:#1b1b1b</pre></div></section><section id="role-keeper"><h2>أمين مخزن</h2><p class="meta">55 صفحة مفتوحة · 0 رابط ميت · 0 صفحة مسدودة أو بلا عودة · 0 صفحة يفتحها ولا يصلها بالنقر</p><div class="chart"><pre class="mermaid">flowchart RL
+  n0["302<br/><small>/</small>"]:::redirect
+  n1["لوحة الإدارة<br/><small>/dashboard/</small>"]:::ok
+  n2["الكميات المتوفرة<br/><small>/dashboard/inventory/stock/</small>"]:::ok
+  n3["غيّر كلمة مرورك<br/><small>/dashboard/password_change/</small>"]:::ok
+  n4["إدارة المخزون<br/><small>/admin/‹app›/</small>"]:::ok
+  n5["اختر تحويل لتغييره<br/><small>/dashboard/inventory/transfer/</small>"]:::ok
+  n6["إضافة تحويل<br/><small>/dashboard/inventory/transfer/add/</small>"]:::ok
+  n7["اختر حركة مخزون للاستعراض<br/><small>/dashboard/inventory/stockmovement/</small>"]:::ok
+  n8["اختر سند تنزيل لتغييره<br/><small>/dashboard/inventory/receipt/</small>"]:::ok
+  n9["إضافة سند تنزيل<br/><small>/dashboard/inventory/receipt/add/</small>"]:::ok
+  n10["تقرير المخزون<br/><small>/dashboard/inventory/stock/print/</small>"]:::ok
+  n11["تصدير Excel (CSV) (ملف text/csv)<br/><small>/dashboard/inventory/stock/export/</small>"]:::ok
+  n12["تحويل #2: فرع القويسمة ← المستودع | عرض تحويل<br/><small>/dashboard/inventory/transfer/‹path:object_id›/change/</small>"]:::ok
+  n13["تحويل وارد | خشب زان | 5.000 | عرض حركة مخزون<br/><small>/dashboard/inventory/stockmovement/‹path:object_id›/change/</small>"]:::ok
+  n14["سند تنزيل #1 - فرع القويسمة | تعديل سند تنزيل<br/><small>/dashboard/inventory/receipt/‹path:object_id›/change/</small>"]:::ok
+  n15["تاريخ التغيير: تحويل #2: فرع القويسمة ← المستودع<br/><small>/dashboard/inventory/transfer/‹path:object_id›/history/</small>"]:::ok
+  n16["تاريخ التغيير: تحويل وارد | خشب زان | 5.000<br/><small>/dashboard/inventory/stockmovement/‹path:object_id›/history/</small>"]:::ok
+  n17["تاريخ التغيير: سند تنزيل #1 - فرع القويسمة<br/><small>/dashboard/inventory/receipt/‹path:object_id›/history/</small>"]:::ok
+  n1 --> n4
+  n1 --> n8
+  n1 --> n9
+  n1 --> n2
+  n1 --> n7
+  n1 --> n5
+  n1 --> n6
+  n1 --> n3
+  n8 --> n14
+  n8 --> n9
+  n14 --> n17
+  n2 --> n11
+  n2 --> n10
+  n7 --> n14
+  n7 --> n13
+  n13 --> n16
+  n5 --> n12
+  n5 --> n6
+  n12 --> n15
+  classDef ok fill:#e8f5e9,stroke:#2e7d32,color:#1b1b1b
+  classDef redirect fill:#e3f2fd,stroke:#1565c0,color:#1b1b1b
+  classDef dead fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#1b1b1b
+  classDef deadend fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b
+  classDef orphan fill:#eeeeee,stroke:#757575,stroke-dasharray:5 5,color:#1b1b1b</pre></div></section><section id="role-anon"><h2>زائر</h2><p class="meta">4 صفحة مفتوحة · 0 رابط ميت · 0 صفحة مسدودة أو بلا عودة · 0 صفحة يفتحها ولا يصلها بالنقر</p><div class="chart"><pre class="mermaid">flowchart RL
+  n0["302<br/><small>/</small>"]:::redirect
+  n1["302<br/><small>/dashboard/</small>"]:::redirect
+  n2["ادخل<br/><small>/dashboard/login/</small>"]:::ok
+  n0 --> n2
+  n1 --> n2
+  classDef ok fill:#e8f5e9,stroke:#2e7d32,color:#1b1b1b
+  classDef redirect fill:#e3f2fd,stroke:#1565c0,color:#1b1b1b
+  classDef dead fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#1b1b1b
+  classDef deadend fill:#fff3e0,stroke:#ef6c00,color:#1b1b1b
+  classDef orphan fill:#eeeeee,stroke:#757575,stroke-dasharray:5 5,color:#1b1b1b</pre></div></section>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: true, securityLevel: 'loose', flowchart: { htmlLabels: true, useMaxWidth: false },
+                        maxTextSize: 200000, maxEdges: 2000 });
+</script>
+</body>
+</html>

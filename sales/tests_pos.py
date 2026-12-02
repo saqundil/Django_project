@@ -1,4 +1,4 @@
-"""اختبارات شاشة البيع (/sales/): الصلاحيات، و endpoints البحث، والحفظ، والطباعة."""
+"""اختبارات شاشة البيع (/dashboard/sales/): الصلاحيات، و endpoints البحث، والحفظ، والطباعة."""
 import uuid
 from decimal import Decimal
 
@@ -291,23 +291,24 @@ class PosSaveTests(PosBase):
         self.assertContains(page, 'أصبح -2')
 
     def test_audit_log_has_same_shape_as_admin(self):
-        """سجل الإنشاء من الشاشة بنفس مفاتيح سجل لوحة الإدارة."""
+        """سجل الإنشاء من الشاشة بنفس شكل سجل لوحة الإدارة. كان يُقارَن بفاتورة أُنشئت من الأدمن؛ منذ إغلاق
+        ذلك (docs/FIXES.md البند 5) يُقارَن بما يبنيه AuditAdminMixin بإعدادات SaleAdmin نفسها،
+        وتعرضه صفحة الفاتورة في الأدمن في "سجل التعديلات"."""
+        from core import audit
+        from sales.admin import SaleAdmin
+        self.post_sale_form([(self.pine, '1', '10')])
+        sale = Sale.objects.get()
+        pos_log = AuditLog.objects.get(content_type=ContentType.objects.get_for_model(Sale))
+        admin_shape = audit.diff(sale, None, audit.snapshot(sale, SaleAdmin.audit_items_attr))
+        self.assertEqual(set(admin_shape), set(pos_log.changes))
+        self.assertEqual(set(admin_shape['fields']), set(pos_log.changes['fields']))
+        self.assertEqual(admin_shape['items'], pos_log.changes['items'])
+
         admin = get_user_model().objects.create_superuser('boss', 'b@example.com', 'x')
         self.client.force_login(admin)
-        self.client.post(reverse('admin:sales_sale_add'), {
-            'branch': self.shop.pk, 'kind': 'cash', 'customer': '', 'date': self.today.isoformat(),
-            'discount': '0', 'paid_at_sale': '0', 'note': '',
-            'items-TOTAL_FORMS': '1', 'items-INITIAL_FORMS': '0', 'items-MIN_NUM_FORMS': '1',
-            'items-MAX_NUM_FORMS': '1000', 'items-0-product': self.pine.pk, 'items-0-qty': '1',
-            'items-0-unit_price': '10',
-        })
-        self.client.force_login(self.cashier)
-        self.post_sale_form([(self.pine, '1', '10')])
-        admin_log, pos_log = AuditLog.objects.filter(
-            content_type=ContentType.objects.get_for_model(Sale)).order_by('id')
-        self.assertEqual(set(admin_log.changes), set(pos_log.changes))
-        self.assertEqual(set(admin_log.changes['fields']), set(pos_log.changes['fields']))
-        self.assertEqual(admin_log.changes['items'], pos_log.changes['items'])
+        page = self.client.get(reverse('admin:sales_sale_change', args=[sale.pk]))
+        self.assertContains(page, 'سجل التعديلات')
+        self.assertContains(page, audit.summarize(pos_log))
 
     def test_double_submit_creates_one_sale(self):
         token = self.new_token()
