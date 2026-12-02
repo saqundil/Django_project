@@ -800,7 +800,14 @@
   el.keysOpen.addEventListener('click', openKeys);
   el.keysClose.addEventListener('click', () => el.keysDialog.close());
 
+  // مفتاح [ (إظهار القائمة في unfold) يعمل خارج حقول الإدخال فقط. unfold يستثني input و textarea وحدهما،
+  // فكان [ على قائمة الفرع (select) يبدّل القائمة الجانبية. هنا يتوقف عند الحقل فلا يصل لمعالج unfold على window.
+  function isFormField(node) {
+    return !!node && (['INPUT', 'SELECT', 'TEXTAREA'].includes(node.tagName) || node.isContentEditable);
+  }
+
   document.addEventListener('keydown', (e) => {
+    if (e.key === '[' && isFormField(e.target)) { e.stopPropagation(); return; }
     // F9: نافذة التأكيد، وداخلها التأكيد نفسه (مع تجاهل الضغط المطوّل أو المزدوج السريع).
     // Shift+F9: مثلها مع طباعة الإيصال بعد الحفظ.
     if (e.key === 'F9') {
