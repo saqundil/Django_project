@@ -1,21 +1,216 @@
 {% extends "admin/index.html" %}
+{% load static unfold pos_extras %}
+{% comment %}
+  رئيسية اللوحة (admin.site.index_template في config/urls.py): مؤشرات KPI. البيانات في kpi من
+  core.dashboard.dashboard_callback، والحساب في core/kpis.py. كل بطاقة تظهر فقط لمن يملك صلاحيتها (kpi.can).
+  الملغى خارج كل المجاميع؛ "آخر الفواتير" تعرضه بشارة حمراء فقط.
+{% endcomment %}
+
+{% block extrahead %}{{ block.super }}<script src="{% static 'core/dashboard-chart.js' %}" defer></script>{% endblock %}
 
 {% block content %}
-  {% if perms.sales.add_sale %}
-    <div class="module" id="pos-shortcut">
-      <h2>شاشة البيع</h2>
-      <p style="padding: 10px 12px; margin: 0;">
-        <a href="{% url 'sales:new' %}" class="button" style="padding: 8px 16px; font-size: 1.05em;">فاتورة جديدة (شاشة البيع)</a>
-      </p>
+<div id="kpi-dashboard" class="kpi">
+  {# ------------------------------------------------ النطاق: فلتر الفرع للمدير، وفروع البائع #}
+  <div class="kpi-toolbar">
+    <div class="kpi-scope">
+      {% if kpi.scope.sees_all %}
+        <form method="get" id="kpi-branch-form" class="kpi-branch-form">
+          <label for="kpi-branch">الفرع</label>
+          <select id="kpi-branch" name="branch" class="{{ form_classes.select }}" onchange="this.form.submit()">
+            <option value="">كل الفروع</option>
+            {% for branch in kpi.scope.branches %}
+              <option value="{{ branch.pk }}" {% if kpi.scope.selected.pk == branch.pk %}selected{% endif %}>{{ branch.name }}</option>
+            {% endfor %}
+          </select>
+          <noscript><button type="submit">عرض</button></noscript>
+        </form>
+      {% elif kpi.scope.branches %}
+        <span class="kpi-chip"><span class="material-symbols-outlined" aria-hidden="true">store</span>
+          أرقام {{ kpi.scope.branches|length|pluralize:"فرعك,فروعك" }}: {% for branch in kpi.scope.branches %}{{ branch.name }}{% if not forloop.last %}، {% endif %}{% endfor %}</span>
+      {% endif %}
+    </div>
+    {% if kpi.today %}<span class="kpi-date">اليوم <span class="num">{{ kpi.today|date:"Y-m-d" }}</span></span>{% endif %}
+  </div>
+
+  {% if kpi.scope.empty %}
+    <div class="dash-empty" id="kpi-no-branch">
+      <span class="material-symbols-outlined" aria-hidden="true">store_off</span>
+      <strong>لا يوجد فرع مسند لحسابك.</strong>
+      <p>أرقام الرئيسية تظهر لفروعك المسندة فقط. اطلب من المدير إسناد فرعك من صفحة المستخدم.</p>
     </div>
   {% endif %}
-  {% if perms.inventory.view_stockmovement %}
-    <div class="module" id="stock-shortcut">
-      <h2>المخزون</h2>
-      <p style="padding: 10px 12px; margin: 0;">
-        <a href="{% url 'inventory:stock' %}" class="button" style="padding: 8px 16px; font-size: 1.05em;">الكميات المتوفرة</a>
-      </p>
+
+  {# ------------------------------------------------ بطاقات المؤشرات #}
+  <div class="kpi-cards">
+    {% if kpi.sales %}
+      <section class="kpi-card" id="kpi-sales-today" aria-labelledby="kpi-sales-title">
+        <h2 id="kpi-sales-title"><span class="material-symbols-outlined" aria-hidden="true">point_of_sale</span>مبيعات اليوم</h2>
+        <p class="kpi-value num">{{ kpi.sales.total|money }}</p>
+        <dl class="kpi-lines">
+          <div><dt><span class="kpi-key kpi-key-cash" aria-hidden="true"></span>كاش</dt><dd class="num">{{ kpi.sales.cash|money }}</dd></div>
+          <div><dt><span class="kpi-key kpi-key-credit" aria-hidden="true"></span>على الحساب</dt><dd class="num">{{ kpi.sales.credit|money }}</dd></div>
+        </dl>
+        <p class="kpi-foot"><span class="num">{{ kpi.sales.count }}</span> فاتورة{% if kpi.sales.average is not None %} · المتوسط <span class="num">{{ kpi.sales.average|money }}</span>{% endif %}</p>
+      </section>
+    {% endif %}
+
+    {% if kpi.cash_in_drawer is not None %}
+      <section class="kpi-card" id="kpi-collections" aria-labelledby="kpi-cash-title">
+        <h2 id="kpi-cash-title"><span class="material-symbols-outlined" aria-hidden="true">payments</span>نقدًا في الصندوق اليوم</h2>
+        <p class="kpi-value num">{{ kpi.cash_in_drawer|money }}</p>
+        <dl class="kpi-lines">
+          {% if kpi.sales %}
+            <div><dt>كاش المبيعات</dt><dd class="num">{{ kpi.sales.cash|money }}</dd></div>
+            <div><dt title="فاتورة الحساب لا تسجّل طريقة دفع، فيُحتسب المدفوع عند البيع نقدًا">المدفوع عند البيع</dt><dd class="num">{{ kpi.sales.paid_at_sale|money }}</dd></div>
+          {% endif %}
+          {% if kpi.payments %}
+            <div><dt>دفعات نقدية</dt><dd class="num">{{ kpi.payments.cash|money }}</dd></div>
+          {% endif %}
+        </dl>
+        {% if kpi.payments %}
+          <dl class="kpi-lines kpi-lines-other">
+            <div><dt>شيكات</dt><dd class="num">{{ kpi.payments.cheque|money }}</dd></div>
+            <div><dt>تحويلات بنكية</dt><dd class="num">{{ kpi.payments.transfer|money }}</dd></div>
+          </dl>
+        {% endif %}
+        {% if not kpi.sales or not kpi.payments %}
+          <p class="kpi-foot">{% if not kpi.payments %}بلا دفعات الزبائن (تحتاج صلاحية عرض الدفعات){% else %}بلا المبيعات (تحتاج صلاحية عرض الفواتير){% endif %}</p>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if kpi.receivables %}
+      <section class="kpi-card" id="kpi-receivables" aria-labelledby="kpi-rec-title">
+        <h2 id="kpi-rec-title"><span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>ذمم الزبائن</h2>
+        <p class="kpi-value num">{{ kpi.receivables.total|money }}</p>
+        <p class="kpi-foot"><span class="num">{{ kpi.receivables.count }}</span> زبون مدين · للشركة كلها</p>
+      </section>
+    {% endif %}
+
+    {% if kpi.stock %}
+      <section class="kpi-card" id="kpi-stock" aria-labelledby="kpi-stock-title">
+        <h2 id="kpi-stock-title"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>المخزون</h2>
+        <div class="kpi-stock-counts">
+          <div><span class="kpi-value num kpi-danger">{{ kpi.stock.out|length }}</span><span class="dash-badge dash-badge-danger">نافد</span></div>
+          <div><span class="kpi-value num kpi-warning">{{ kpi.stock.low|length }}</span><span class="dash-badge dash-badge-warning">قارب النفاد</span></div>
+        </div>
+        <p class="kpi-foot">صنف في فرع · <a href="{% url 'inventory:stock' %}">الكميات المتوفرة</a></p>
+      </section>
+    {% endif %}
+  </div>
+
+  {# ------------------------------------------------ الرسم وأعلى المدينين #}
+  {% if kpi.chart or kpi.receivables %}
+    <div class="kpi-row">
+      {% if kpi.chart %}
+        <section class="kpi-panel kpi-panel-wide" id="kpi-chart-panel" aria-labelledby="kpi-chart-title">
+          <div class="kpi-panel-head">
+            <h2 id="kpi-chart-title">مبيعات آخر 30 يومًا</h2>
+            <ul class="kpi-legend" aria-label="مفتاح الرسم">
+              <li><span class="kpi-key kpi-key-cash" aria-hidden="true"></span>كاش</li>
+              <li><span class="kpi-key kpi-key-credit" aria-hidden="true"></span>على الحساب</li>
+            </ul>
+          </div>
+          <div class="kpi-chart-box">
+            <canvas id="kpi-chart" role="img" aria-label="أعمدة مكدّسة لمبيعات كل يوم في آخر 30 يومًا، كاش وعلى الحساب. القيم في الجدول أدناه."></canvas>
+          </div>
+          <details class="kpi-table-view">
+            <summary>عرض كجدول</summary>
+            <table class="dash-table">
+              <thead><tr><th>التاريخ</th><th class="num">كاش</th><th class="num">على الحساب</th><th class="num">المجموع</th></tr></thead>
+              <tbody>
+                {% for day in kpi.chart_days reversed %}
+                  <tr><td class="num">{{ day.date|date:"Y-m-d" }}</td><td class="num">{{ day.cash|money }}</td><td class="num">{{ day.credit|money }}</td><td class="num">{{ day.total|money }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </details>
+          {{ kpi.chart|json_script:"kpi-chart-data" }}
+        </section>
+      {% endif %}
+
+      {% if kpi.receivables %}
+        <section class="kpi-panel" id="kpi-top-debtors" aria-labelledby="kpi-top-title">
+          <div class="kpi-panel-head"><h2 id="kpi-top-title">أعلى 5 زبائن مديونية</h2></div>
+          {% if kpi.receivables.top %}
+            <ol class="kpi-rank">
+              {% for c in kpi.receivables.top %}
+                <li>
+                  <span class="kpi-rank-name">
+                    {% if kpi.can.customers %}<a href="{% url 'admin:catalog_customer_change' c.pk %}" title="كشف الحساب"><bdi>{{ c.name }}</bdi></a>{% else %}<bdi>{{ c.name }}</bdi>{% endif %}
+                    {% if c.phone %}<small class="dash-muted" dir="ltr">{{ c.phone }}</small>{% endif %}
+                  </span>
+                  <span class="num kpi-rank-value">{{ c.balance|money }}</span>
+                </li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <div class="dash-empty kpi-empty-small"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><p>لا ذمم على أي زبون.</p></div>
+          {% endif %}
+        </section>
+      {% endif %}
     </div>
   {% endif %}
-  {{ block.super }}
+
+  {# ------------------------------------------------ المخزون وآخر الفواتير #}
+  {% if kpi.stock or kpi.latest is not None %}
+    <div class="kpi-row">
+      {% if kpi.latest is not None %}
+        <section class="kpi-panel kpi-panel-wide" id="kpi-latest" aria-labelledby="kpi-latest-title">
+          <div class="kpi-panel-head">
+            <h2 id="kpi-latest-title">آخر الفواتير</h2>
+            <a href="{% url 'admin:sales_sale_changelist' %}" class="kpi-more">كل الفواتير</a>
+          </div>
+          {% if kpi.latest %}
+            <div class="dash-table-wrap">
+              <table class="dash-table">
+                <thead><tr><th>الرقم</th><th>التاريخ</th><th>الفرع</th><th>الزبون</th><th>النوع</th><th class="num">الإجمالي</th><th>الحالة</th></tr></thead>
+                <tbody>
+                  {% for sale in kpi.latest %}
+                    <tr class="{% if sale.is_cancelled %}kpi-row-cancelled{% endif %}">
+                      <td class="num"><a href="{% url 'sales:detail' sale.pk %}">{{ sale.pk }}</a></td>
+                      <td class="num">{{ sale.date|date:"Y-m-d" }}</td>
+                      <td>{{ sale.branch }}</td>
+                      <td>{% if sale.customer %}<bdi>{{ sale.customer }}</bdi>{% else %}<span class="dash-muted">—</span>{% endif %}</td>
+                      <td><span class="dash-badge {% if sale.kind == 'credit' %}dash-badge-warning{% else %}dash-badge-neutral{% endif %}">{{ sale.get_kind_display }}</span></td>
+                      <td class="num kpi-total">{{ sale.total|money }}</td>
+                      <td>{% if sale.is_cancelled %}<span class="dash-badge dash-badge-danger">ملغاة</span>{% else %}<span class="dash-badge dash-badge-success">نشطة</span>{% endif %}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="dash-empty kpi-empty-small"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span><p>لا فواتير بعد.</p></div>
+          {% endif %}
+        </section>
+      {% endif %}
+
+      {% if kpi.stock %}
+        <section class="kpi-panel" id="kpi-stock-alerts" aria-labelledby="kpi-alerts-title">
+          <div class="kpi-panel-head"><h2 id="kpi-alerts-title">أصناف تحتاج طلبًا</h2></div>
+          {% if kpi.stock.out or kpi.stock.low %}
+            <ul class="kpi-alerts">
+              {% for row in kpi.stock.out|slice:":8" %}
+                <li class="kpi-alert-out">
+                  <span><bdi>{{ row.product__name }}</bdi><small class="dash-muted">{{ row.branch__name }}</small></span>
+                  <span class="kpi-alert-qty"><span class="num" dir="ltr">{{ row.qty|qty }}</span> {{ row.product__unit }}<span class="dash-badge dash-badge-danger">نافد</span></span>
+                </li>
+              {% endfor %}
+              {% for row in kpi.stock.low|slice:":8" %}
+                <li class="kpi-alert-low">
+                  <span><bdi>{{ row.product__name }}</bdi><small class="dash-muted">{{ row.branch__name }} · الحد <span class="num">{{ row.product__reorder_level|qty }}</span></small></span>
+                  <span class="kpi-alert-qty"><span class="num" dir="ltr">{{ row.qty|qty }}</span> {{ row.product__unit }}<span class="dash-badge dash-badge-warning">قارب النفاد</span></span>
+                </li>
+              {% endfor %}
+            </ul>
+            {% if kpi.stock.out|length > 8 or kpi.stock.low|length > 8 %}<p class="kpi-foot"><a href="{% url 'inventory:stock' %}">باقي الأصناف في الكميات المتوفرة</a></p>{% endif %}
+          {% else %}
+            <div class="dash-empty kpi-empty-small"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><p>لا أصناف نافدة أو قاربت النفاد.</p></div>
+          {% endif %}
+        </section>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
 {% endblock %}

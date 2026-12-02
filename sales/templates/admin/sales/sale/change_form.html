@@ -1,13 +1,17 @@
 {% extends "admin/core/document_change_form.html" %}
+{% load dashboard %}
 {% comment %}
-  صفحة الفاتورة في لوحة الإدارة: روابط صفحتها في شاشة البيع وطباعتها، ثم أزرار المستند (الإلغاء والتاريخ).
-  perms.sales.view_sale لا change_sale: صفحات sales/ تتطلب view_sale تحديدًا (sales/views.py).
+  نموذج الفاتورة في اللوحة: أزرار صفحة الفاتورة وطباعتها، ثم أزرار المستند (الإلغاء والتاريخ).
+  perms.sales.view_sale لا change_sale: صفحات /dashboard/sales/<id>/ تتطلب view_sale تحديدًا (sales/views.py).
 {% endcomment %}
 {% block object-tools-items %}
   {% if original.pk and perms.sales.view_sale %}
-    <li><a href="{% url 'sales:detail' original.pk %}" class="sale-detail-link">عرض الفاتورة</a></li>
-    <li><a href="{% url 'sales:print_a4' original.pk %}" target="_blank" rel="noopener" class="sale-print-a4-link">طباعة A4</a></li>
-    <li><a href="{% url 'sales:print_receipt' original.pk %}" target="_blank" rel="noopener" class="sale-print-receipt-link">طباعة إيصال 80mm</a></li>
+    {% url 'sales:detail' original.pk as detail_url %}
+    {% url 'sales:print_a4' original.pk as a4_url %}
+    {% url 'sales:print_receipt' original.pk as receipt_url %}
+    {% dashboard_action "عرض الفاتورة" detail_url icon="visibility" css_class="sale-detail-link" %}
+    {% dashboard_action "طباعة A4" a4_url icon="print" css_class="sale-print-a4-link" blank=True %}
+    {% dashboard_action "إيصال 80mm" receipt_url icon="receipt" css_class="sale-print-receipt-link" blank=True %}
   {% endif %}
   {{ block.super }}
 {% endblock %}

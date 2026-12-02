@@ -1,0 +1,212 @@
+# ترجمة نصوص django-unfold إلى العربية (unfold لا يشحن ترجمة عربية).
+# المصدر: نصوص قوالب unfold وملفاته (عدا تكاملات contrib غير المثبّتة)، وما لا تترجمه كتالوجات Django.
+# بعد أي تعديل: python manage.py compile_translations
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ar\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "%(class_name)s %(instance)s"
+msgstr "%(class_name)s %(instance)s"
+
+msgid "Add row"
+msgstr "إضافة صف"
+
+msgid "All applications"
+msgstr "كل الأقسام"
+
+msgid "Apply Filters"
+msgstr "تطبيق الفلاتر"
+
+msgid "Are you sure you want to delete the %(object_name)s “%(escaped_object)s”? All of the following related items will be deleted:"
+msgstr "هل أنت متأكد من حذف %(object_name)s «%(escaped_object)s»؟ ستُحذف معه كل العناصر المرتبطة التالية:"
+
+msgid "Available shortcuts"
+msgstr "الاختصارات المتاحة"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Changelist shortcuts"
+msgstr "اختصارات القوائم"
+
+msgid "Choose file to upload"
+msgstr "اختر ملفًا للرفع"
+
+msgid "Click to cancel"
+msgstr "انقر للتراجع"
+
+msgid "Click to download"
+msgstr "انقر للتنزيل"
+
+msgid "Command tool shortcuts"
+msgstr "اختصارات البحث السريع"
+
+msgid "Create new record"
+msgstr "إنشاء سجل جديد"
+
+msgid "Dark"
+msgstr "داكن"
+
+msgid "Dataset not found. No action performed."
+msgstr "لم يُعثر على البيانات. لم يُنفَّذ أي إجراء."
+
+msgid "Date"
+msgstr "التاريخ"
+
+msgid "Date from"
+msgstr "من تاريخ"
+
+msgid "Date to"
+msgstr "إلى تاريخ"
+
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would require deleting the following protected related objects:"
+msgstr "حذف %(object_name)s «%(escaped_object)s» يتطلب حذف العناصر المحمية المرتبطة التالية:"
+
+msgid "Deleting the %(object_name)s “%(escaped_object)s” would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "حذف %(object_name)s «%(escaped_object)s» سيحذف عناصر مرتبطة، لكن حسابك لا يملك صلاحية حذف الأنواع التالية:"
+
+msgid "False"
+msgstr "لا"
+
+msgid "Field <strong class=\"font-semibold\">{field_name}</strong> is not an autocomplete field. Please add it to the `autocomplete_fields` list."
+msgstr "الحقل <strong class=\"font-semibold\">{field_name}</strong> ليس حقل إكمال تلقائي. أضفه إلى قائمة `autocomplete_fields`."
+
+msgid "Filters"
+msgstr "الفلاتر"
+
+msgid "From"
+msgstr "من"
+
+msgid "General"
+msgstr "عام"
+
+msgid "Global shortcuts"
+msgstr "اختصارات عامة"
+
+msgid "Go back"
+msgstr "رجوع"
+
+msgid "Image preview"
+msgstr "معاينة الصورة"
+
+msgid "Invalid filter has been entered."
+msgstr "الفلتر المُدخل غير صالح."
+
+msgid "Light"
+msgstr "فاتح"
+
+msgid "Navigate"
+msgstr "تنقّل"
+
+msgid "Next"
+msgstr "التالي"
+
+msgid "No data"
+msgstr "لا توجد بيانات"
+
+msgid "No results found"
+msgstr "لا توجد نتائج"
+
+msgid "Not enough data."
+msgstr "لا توجد بيانات كافية."
+
+msgid "Nothing matched your search"
+msgstr "لا شيء يطابق بحثك"
+
+msgid "Open command tool"
+msgstr "فتح البحث السريع"
+
+msgid "Open selection"
+msgstr "فتح المحدد"
+
+msgid "Open selection in new tab"
+msgstr "فتح المحدد في تبويب جديد"
+
+msgid "Open shortcuts list"
+msgstr "عرض قائمة الاختصارات"
+
+msgid "Previous"
+msgstr "السابق"
+
+msgid "Raw passwords are not stored, so there is no way to see this user’s password, but you can change the password using <a href=\"{}\" class=\"text-primary-600 dark:text-primary-500\">this form</a>."
+msgstr "كلمات المرور لا تُخزَّن كما هي، فلا يمكن عرض كلمة مرور هذا المستخدم، لكن يمكنك تغييرها من <a href=\"{}\" class=\"text-primary-600 dark:text-primary-500\">هذا النموذج</a>."
+
+msgid "Recent searches"
+msgstr "عمليات البحث الأخيرة"
+
+msgid "Record picture"
+msgstr "صورة السجل"
+
+msgid "Reset filters"
+msgstr "مسح الفلاتر"
+
+msgid "Return to site"
+msgstr "العودة إلى الموقع"
+
+msgid "Run"
+msgstr "تنفيذ"
+
+msgid "Search apps and models..."
+msgstr "ابحث في الأقسام والصفحات..."
+
+msgid "Select"
+msgstr "اختيار"
+
+msgid "Select action to run"
+msgstr "اختر إجراءً لتنفيذه"
+
+msgid "Select currency"
+msgstr "اختر العملة"
+
+msgid "Select record"
+msgstr "اختر سجلًا"
+
+msgid "Select value"
+msgstr "اختر قيمة"
+
+msgid "Submit"
+msgstr "إرسال"
+
+msgid "System"
+msgstr "حسب النظام"
+
+msgid "This item will be deleted."
+msgstr "سيُحذف هذا العنصر."
+
+msgid "This page yielded into no results."
+msgstr "لا توجد نتائج في هذه الصفحة."
+
+msgid "To"
+msgstr "إلى"
+
+msgid "Toggle dark/light mode"
+msgstr "التبديل بين الوضع الفاتح والداكن"
+
+msgid "Toggle filter"
+msgstr "إظهار الفلاتر أو إخفاؤها"
+
+msgid "Toggle password visibility"
+msgstr "إظهار كلمة المرور أو إخفاؤها"
+
+msgid "Toggle sidebar"
+msgstr "إظهار القائمة الجانبية أو إخفاؤها"
+
+msgid "True"
+msgstr "نعم"
+
+msgid "Type to search"
+msgstr "اكتب للبحث"
+
+msgid "Welcome"
+msgstr "مرحبًا"
+
+msgid "Welcome back to"
+msgstr "مرحبًا بك في"
+
+msgid "You can not create nested object without parent"
+msgstr "لا يمكن إنشاء عنصر فرعي دون العنصر الأصلي"
+
+msgid "You have been successfully logged out from the administration"
+msgstr "تم تسجيل خروجك من لوحة الإدارة بنجاح"

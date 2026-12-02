@@ -1,87 +1,122 @@
 {% extends "admin/base_site.html" %}
-{% load static pos_extras %}
+{% load static unfold dashboard pos_extras %}
 {% comment %}
-  صفحة الفاتورة داخل هيكل اللوحة (/dashboard/sales/<id>/): نفس القائمة الجانبية والرأس، والسياق من
-  admin.site.each_context (sales/views.py: sale_detail).
+  صفحة الفاتورة داخل اللوحة (/dashboard/sales/<id>/) بنفس هيكل unfold: القائمة الجانبية، والرأس بمسار العنوان
+  (request.dashboard_breadcrumbs من sales/views.py: sale_detail)، وأزرار الصفحة في شريط الرأس (block nav-global).
+  التنسيق الإضافي (.dash-*) في core/static/core/dashboard.css. لا حساب هنا: كل الأرقام من _sale_context.
 {% endcomment %}
 
-{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'sales/detail.css' %}">{% endblock %}
 {% block bodyclass %}{{ block.super }} sale-detail-page{% endblock %}
 
-{% block breadcrumbs %}
-<div class="breadcrumbs">
-  <a href="{% url 'admin:index' %}">الرئيسية</a>
-  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
-  &rsaquo; {% if perms.sales.view_sale or perms.sales.change_sale %}<a href="{% url 'admin:sales_sale_changelist' %}">{{ opts.verbose_name_plural }}</a>{% else %}{{ opts.verbose_name_plural }}{% endif %}
-  &rsaquo; فاتورة رقم {{ sale.pk }}
-</div>
+{% block nav-global %}
+  {% url 'sales:print_a4' sale.pk as a4_url %}
+  {% url 'sales:print_receipt' sale.pk as receipt_url %}
+  {% dashboard_action "طباعة A4" a4_url icon="print" variant="primary" css_class="sale-print-a4-link" blank=True %}
+  {% dashboard_action "إيصال 80mm" receipt_url icon="receipt" css_class="sale-print-receipt-link" blank=True %}
+  {% if can_add_sale %}
+    {% url 'sales:new' as new_url %}
+    {% with branch_id=sale.branch_id|stringformat:"d" %}{% with same_branch_url=new_url|add:"?branch="|add:branch_id %}
+      {% dashboard_action "فاتورة جديدة" same_branch_url icon="add" html_id="new-same-branch" %}
+    {% endwith %}{% endwith %}
+  {% endif %}
+  {% if admin_url %}
+    {% if can_change_sale and not sale.is_cancelled %}
+      {% dashboard_action "تعديل" admin_url icon="edit" html_id="admin-link" %}
+    {% else %}
+      {% dashboard_action "التفاصيل والسجل" admin_url icon="history" html_id="admin-link" %}
+    {% endif %}
+  {% endif %}
 {% endblock %}
 
-{% block content_title %}{% endblock %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'sales/detail.js' %}" defer></script>{% endblock %}
 
 {% block content %}
-<div id="content-main" class="sale-page">
-  <div class="sale-actions">
-    <a class="sd-btn sd-btn-primary" href="{% url 'sales:print_a4' sale.pk %}" target="_blank" rel="noopener">طباعة A4</a>
-    <a class="sd-btn sd-btn-primary" href="{% url 'sales:print_receipt' sale.pk %}" target="_blank" rel="noopener">طباعة إيصال</a>
-    {% if can_add_sale %}
-      <a class="sd-btn" id="new-same-branch" href="{% url 'sales:new' %}?branch={{ sale.branch_id }}">فاتورة جديدة ({{ sale.branch }})</a>
-    {% endif %}
-    {% if admin_url %}
-      <a class="sd-btn" id="admin-link" href="{{ admin_url }}">{% if can_change_sale %}تعديل{% else %}التفاصيل والسجل{% endif %}</a>
-    {% endif %}
+<div id="content-main" class="sale-page" data-receipt-url="{% url 'sales:print_receipt' sale.pk %}">
+  <div class="dash-alert dash-alert-info" id="print-notice" role="status" hidden>
+    <span class="material-symbols-outlined" aria-hidden="true">print</span>
+    <div>جارٍ تجهيز الإيصال للطباعة… إن لم تظهر نافذة الطباعة
+      <a href="{% url 'sales:print_receipt' sale.pk %}" target="_blank" rel="noopener">افتح الإيصال</a>.</div>
   </div>
-
   {% if sale.is_cancelled %}
-    <div class="cancel-banner">
-      <b>هذه الفاتورة ملغاة</b>، ولا أثر لها على المخزون أو الأرصدة.<br>
-      السبب: {{ sale.cancel_reason }}
-      {% if sale.cancelled_by %} — ألغاها: {{ sale.cancelled_by }}{% endif %}
-      {% if sale.cancelled_at %} — في: {{ sale.cancelled_at }}{% endif %}
+    <div class="dash-alert dash-alert-danger cancel-banner" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">block</span>
+      <div>
+        <strong>هذه الفاتورة ملغاة</strong>، ولا أثر لها على المخزون أو الأرصدة.<br>
+        السبب: {{ sale.cancel_reason }}
+        {% if sale.cancelled_by %} — ألغاها: {{ sale.cancelled_by }}{% endif %}
+        {% if sale.cancelled_at %} — في: {{ sale.cancelled_at }}{% endif %}
+      </div>
     </div>
   {% endif %}
 
-  <div class="sd-card">
-    <h1 class="sd-title">فاتورة بيع رقم {{ sale.pk }}</h1>
-    <div class="summary">
-      <div><span>الفرع</span><b class="branch-big">{{ sale.branch }}</b></div>
-      <div><span>نوع البيع</span><b>{{ sale.get_kind_display }}</b></div>
-      <div><span>التاريخ</span><b>{{ sale.date }}</b></div>
-      <div><span>الزبون</span><b>{% if sale.customer %}{% if statement_url %}<a href="{{ statement_url }}" id="customer-statement-link"><bdi>{{ sale.customer }}</bdi></a>{% else %}<bdi>{{ sale.customer }}</bdi>{% endif %}{% else %}—{% endif %}</b>{% if sale.customer.phone %}<small class="muted" dir="ltr">{{ sale.customer.phone }}</small>{% endif %}</div>
-      <div><span>أدخلها</span><b>{{ sale.created_by|default:"—" }}</b></div>
-      <div><span>وقت الإدخال</span><b>{{ sale.created_at }}</b></div>
-    </div>
-  </div>
+  <div class="dash-invoice">
+    <div class="dash-invoice-main">
+      {% component "unfold/components/card.html" %}
+        <div class="dash-invoice-head">
+          <h1 class="dash-invoice-title num">فاتورة بيع رقم {{ sale.pk }}</h1>
+          <div class="dash-badges">
+            {% if sale.is_cancelled %}
+              <span class="dash-badge dash-badge-danger">{{ sale.get_status_display }}</span>
+            {% else %}
+              <span class="dash-badge dash-badge-success">{{ sale.get_status_display }}</span>
+            {% endif %}
+            <span class="dash-badge {% if is_credit %}dash-badge-warning{% else %}dash-badge-neutral{% endif %}">{{ sale.get_kind_display }}</span>
+          </div>
+        </div>
+        <dl class="dash-facts">
+          <div><dt>الفرع</dt><dd class="branch-big">{{ sale.branch }}</dd></div>
+          <div>
+            <dt>الزبون</dt>
+            <dd>
+              {% if sale.customer %}
+                {% if statement_url %}<a href="{{ statement_url }}" id="customer-statement-link" title="كشف حساب الزبون"><bdi>{{ sale.customer }}</bdi></a>{% else %}<bdi>{{ sale.customer }}</bdi>{% endif %}
+                {% if sale.customer.phone %}<small class="dash-muted" dir="ltr">{{ sale.customer.phone }}</small>{% endif %}
+              {% else %}—{% endif %}
+            </dd>
+          </div>
+          <div><dt>التاريخ</dt><dd class="num">{{ sale.date }}</dd></div>
+          <div><dt>أدخلها</dt><dd>{{ sale.created_by|default:"—" }}</dd></div>
+          <div><dt>وقت الإدخال</dt><dd class="num">{{ sale.created_at }}</dd></div>
+        </dl>
+      {% endcomponent %}
 
-  <div class="sd-card">
-    <table class="lines">
-      <thead><tr><th>#</th><th>الصنف</th><th>الوحدة</th><th class="num">الكمية</th><th class="num">سعر الوحدة</th><th class="num">المجموع</th></tr></thead>
-      <tbody>
-        {% for item in items %}
-          <tr>
-            <td>{{ forloop.counter }}</td>
-            <td><bdi>{{ item.product }}</bdi></td>
-            <td>{{ item.product.unit }}</td>
-            <td class="num">{{ item.qty|qty }}</td>
-            <td class="num">{{ item.unit_price|money }}</td>
-            <td class="num">{{ item.line_total|money }}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-
-    <div class="sum-box">
-      <div class="t-row"><span>المجموع</span><b dir="ltr">{{ subtotal|money }}</b></div>
-      <div class="t-row"><span>الخصم</span><b dir="ltr">{{ sale.discount|money }}</b></div>
-      <div class="t-row grand"><span>الإجمالي</span><b dir="ltr" id="sale-total">{{ sale.total|money }}</b></div>
-      {% if is_credit %}
-        <div class="t-row"><span>المدفوع عند البيع</span><b dir="ltr">{{ sale.paid_at_sale|money }}</b></div>
-        <div class="t-row"><span>المتبقي</span><b dir="ltr">{{ remaining|money }}</b></div>
-        {% if balance_after is not None %}
-          <div class="t-row"><span>رصيد الزبون بعد الفاتورة</span><b dir="ltr">{{ balance_after|money }}</b></div>
-        {% endif %}
-      {% endif %}
+      {% component "unfold/components/card.html" with title="الأصناف" class="dash-card-flush" %}
+        <div class="dash-table-wrap">
+          <table class="dash-table lines">
+            <thead><tr><th>#</th><th>الصنف</th><th>الوحدة</th><th class="num">الكمية</th><th class="num">سعر الوحدة</th><th class="num">المجموع</th></tr></thead>
+            <tbody>
+              {% for item in items %}
+                <tr>
+                  <td class="num dash-muted">{{ forloop.counter }}</td>
+                  <td><bdi>{{ item.product }}</bdi></td>
+                  <td>{{ item.product.unit }}</td>
+                  <td class="num">{{ item.qty|qty }}</td>
+                  <td class="num">{{ item.unit_price|money }}</td>
+                  <td class="num">{{ item.line_total|money }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endcomponent %}
     </div>
+
+    <aside class="dash-invoice-side">
+      {% component "unfold/components/card.html" with title="الملخص المالي" class="dash-summary" %}
+        <dl class="sum-box">
+          <div class="t-row"><dt>المجموع</dt><dd class="num" dir="ltr">{{ subtotal|money }}</dd></div>
+          <div class="t-row"><dt>الخصم</dt><dd class="num" dir="ltr">{{ sale.discount|money }}</dd></div>
+          <div class="t-row grand"><dt>الإجمالي</dt><dd class="num" dir="ltr" id="sale-total">{{ sale.total|money }}</dd></div>
+          {% if is_credit %}
+            <div class="t-row"><dt>المدفوع عند البيع</dt><dd class="num" dir="ltr">{{ sale.paid_at_sale|money }}</dd></div>
+            <div class="t-row remaining"><dt>المتبقي</dt><dd class="num" dir="ltr">{{ remaining|money }}</dd></div>
+            {% if balance_after is not None %}
+              <div class="t-row"><dt>رصيد الزبون بعد الفاتورة</dt><dd class="num" dir="ltr">{{ balance_after|money }}</dd></div>
+            {% endif %}
+          {% endif %}
+        </dl>
+      {% endcomponent %}
+    </aside>
   </div>
 </div>
 {% endblock %}

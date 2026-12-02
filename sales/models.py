@@ -46,6 +46,7 @@ class Sale(Cancellable):
         verbose_name_plural = 'فواتير البيع'
         ordering = ['-date', '-id']
         permissions = [('cancel_sale', 'يمكنه إلغاء فاتورة البيع')]
+        indexes = [models.Index(fields=['date'], name='sale_date_idx')]   # مؤشرات الرئيسية بالتاريخ
 
     def __str__(self):
         return f'فاتورة #{self.pk}'
@@ -103,6 +104,7 @@ class Payment(Cancellable):
         verbose_name_plural = 'الدفعات'
         ordering = ['-date', '-id']
         permissions = [('cancel_payment', 'يمكنه إلغاء الدفعة')]
+        indexes = [models.Index(fields=['date'], name='payment_date_idx')]
 
     def __str__(self):
         return f'دفعة #{self.pk} - {self.customer} - {self.amount}'

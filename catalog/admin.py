@@ -3,6 +3,7 @@ from django.contrib.admin.utils import unquote
 from django.core.exceptions import PermissionDenied
 from django.utils.formats import localize
 from django.utils.html import format_html, format_html_join
+from unfold.admin import ModelAdmin
 
 from core.admin_mixins import ArabicSearchMixin, AuditAdminMixin, NoHistoryForWarehouseViewerMixin
 from core.permissions import is_warehouse_viewer
@@ -12,14 +13,14 @@ from .models import Branch, Customer, Product
 
 
 @admin.register(Branch)
-class BranchAdmin(admin.ModelAdmin):
+class BranchAdmin(ModelAdmin):
     list_display = ['name', 'kind', 'is_active']
     list_filter = ['kind', 'is_active']
     filter_horizontal = ['users']
 
 
 @admin.register(Product)
-class ProductAdmin(NoHistoryForWarehouseViewerMixin, ArabicSearchMixin, AuditAdminMixin, admin.ModelAdmin):
+class ProductAdmin(NoHistoryForWarehouseViewerMixin, ArabicSearchMixin, AuditAdminMixin, ModelAdmin):
     list_display = ['name', 'category', 'unit', 'default_price', 'is_active']
     list_filter = ['category', 'is_active']
     search_fields = ['search_name']   # البحث الفعلي في ArabicSearchMixin
@@ -53,7 +54,7 @@ class ProductAdmin(NoHistoryForWarehouseViewerMixin, ArabicSearchMixin, AuditAdm
 
 
 @admin.register(Customer)
-class CustomerAdmin(ArabicSearchMixin, AuditAdminMixin, admin.ModelAdmin):
+class CustomerAdmin(ArabicSearchMixin, AuditAdminMixin, ModelAdmin):
     list_display = ['name', 'phone', 'current_balance', 'is_active']
     list_filter = ['is_active']
     search_fields = ['search_name', 'phone']   # البحث الفعلي في ArabicSearchMixin

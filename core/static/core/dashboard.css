@@ -1,0 +1,303 @@
+/* طبقة فوق ثيم unfold (settings.UNFOLD['STYLES']): مكوّنات .dash-* للصفحات المخصّصة والقوائم.
+   الألوان من متغيرات unfold (--color-primary-*، --color-base-*)، والوضع الداكن عبر html.dark (زر الثيم في unfold).
+   لا تُستخدم هنا أصناف Tailwind جديدة: unfold يشحن CSS مُجمّعًا لا يحوي إلا ما في قوالبه.
+   صفحات الطباعة (A4 و 80mm وتقرير المخزون) لا تحمّل هذا الملف. */
+
+:root {
+  /* الخط العربي المضمّن أولًا، و Inter (مضمّن في unfold) احتياطًا */
+  --font-sans: "IBM Plex Sans Arabic", "Inter", sans-serif;
+
+  /* حالات: لون واحد لكل حالة. خلفية خفيفة + نص داكن (فاتح)، والعكس في الداكن */
+  --dash-success-bg: #e7f6ec; --dash-success-fg: #17663a; --dash-success-bd: #b9e3c7;
+  --dash-danger-bg:  #fdecec; --dash-danger-fg:  #a61b1b; --dash-danger-bd:  #f5c2c2;
+  --dash-warning-bg: #fff4dc; --dash-warning-fg: #8a5300; --dash-warning-bd: #f6d58e;
+  --dash-neutral-bg: var(--color-base-100); --dash-neutral-fg: var(--color-base-700); --dash-neutral-bd: var(--color-base-200);
+
+  --dash-radius: var(--border-radius, 8px);
+  --dash-line: var(--color-base-200);
+  --dash-surface: #fff;
+  --dash-muted: var(--color-base-500);
+  --dash-strong: var(--color-base-900);
+}
+
+html.dark {
+  --dash-success-bg: rgb(34 197 94 / .12); --dash-success-fg: #6ee7a0; --dash-success-bd: rgb(34 197 94 / .3);
+  --dash-danger-bg:  rgb(239 68 68 / .12); --dash-danger-fg:  #fca5a5; --dash-danger-bd:  rgb(239 68 68 / .3);
+  --dash-warning-bg: rgb(245 158 11 / .12); --dash-warning-fg: #fcd34d; --dash-warning-bd: rgb(245 158 11 / .3);
+  --dash-neutral-bg: var(--color-base-800); --dash-neutral-fg: var(--color-base-200); --dash-neutral-bd: var(--color-base-700);
+  --dash-line: var(--color-base-800);
+  --dash-surface: var(--color-base-900);
+  --dash-muted: var(--color-base-400);
+  --dash-strong: var(--color-base-100);
+}
+
+/* ---------------------------------------------------------------- أرقام */
+
+/* المبالغ والكميات: أرقام بعرض ثابت فتتحاذى في الأعمدة */
+.num, td.field-total, td.field-paid_at_sale, td.field-amount, td.field-default_price,
+td.field-current_balance, td.field-qty_display, td.field-number, [data-numeric] {
+  font-variant-numeric: tabular-nums;
+}
+.dash-table .num, .dash-table th.num, #stock-table .qty { text-align: left; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- شارات */
+
+.dash-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; border: 1px solid transparent;
+  font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap;
+}
+.dash-badge-success { background: var(--dash-success-bg); color: var(--dash-success-fg); border-color: var(--dash-success-bd); }
+.dash-badge-danger  { background: var(--dash-danger-bg);  color: var(--dash-danger-fg);  border-color: var(--dash-danger-bd); }
+.dash-badge-warning { background: var(--dash-warning-bg); color: var(--dash-warning-fg); border-color: var(--dash-warning-bd); }
+.dash-badge-neutral { background: var(--dash-neutral-bg); color: var(--dash-neutral-fg); border-color: var(--dash-neutral-bd); }
+.dash-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.dash-qty-pos { color: var(--dash-success-fg); }
+.dash-qty-neg { color: var(--dash-danger-fg); font-weight: 600; }
+
+/* ---------------------------------------------------------------- أزرار أيقونات في الجداول */
+
+.dash-icon-group { display: inline-flex; gap: 4px; }
+.dash-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: var(--dash-radius);
+  border: 1px solid var(--dash-line); color: var(--color-base-600);
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.dash-icon-btn .material-symbols-outlined { font-size: 18px; }
+.dash-icon-btn:hover { background: var(--color-primary-50); border-color: var(--color-primary-300); color: var(--color-primary-700); }
+html.dark .dash-icon-btn { color: var(--color-base-300); }
+html.dark .dash-icon-btn:hover { background: rgb(15 117 134 / .2); border-color: var(--color-primary-500); color: var(--color-primary-300); }
+.dash-icon-btn:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- رأس الصفحة: روابط سريعة */
+
+.dash-quicklinks { display: flex; gap: 8px; align-items: center; }
+.dash-quicklinks-compact .dash-quicklink-label { display: none; }
+@media (max-width: 1023px) { .dash-quicklink-label { display: none; } }
+
+/* مسار العنوان: الأجزاء لا تنضغط إلى "الر..."، والأخير وحده يُختصر إن ضاق المكان */
+#header-inner h1 > a, #header-inner h1 > span:not(.material-symbols-outlined) { flex-shrink: 0; }
+#header-inner h1 > :last-child { flex-shrink: 1; }
+
+/* ---------------------------------------------------------------- تنبيهات داخل الصفحة */
+
+.dash-alert {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 16px; margin-bottom: 16px; border-radius: var(--dash-radius); border: 1px solid;
+  line-height: 1.7;
+}
+.dash-alert ul { margin: 0 0 8px; padding-inline-start: 18px; list-style: disc; }
+.dash-alert-danger  { background: var(--dash-danger-bg);  color: var(--dash-danger-fg);  border-color: var(--dash-danger-bd); }
+.dash-alert-warning { background: var(--dash-warning-bg); color: var(--dash-warning-fg); border-color: var(--dash-warning-bd); }
+.dash-alert-info { background: var(--color-primary-50); color: var(--color-primary-800); border-color: var(--color-primary-200); }
+html.dark .dash-alert-info { background: rgb(15 117 134 / .15); color: var(--color-primary-200); border-color: rgb(15 117 134 / .4); }
+.dash-alert a { text-decoration: underline; font-weight: 600; }
+
+/* ---------------------------------------------------------------- حالة فارغة */
+
+.dash-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  padding: 48px 16px; border: 1px dashed var(--dash-line); border-radius: var(--dash-radius); color: var(--dash-muted);
+}
+.dash-empty .material-symbols-outlined { font-size: 40px; color: var(--color-base-400); }
+.dash-empty strong { color: var(--dash-strong); font-size: 15px; }
+.dash-empty p { margin: 0; }
+
+/* ---------------------------------------------------------------- جداول الصفحات المخصّصة */
+
+.dash-table-wrap { overflow-x: auto; }
+.dash-table, #stock-table { width: 100%; border-collapse: collapse; }
+.dash-table th, .dash-table td, #stock-table th, #stock-table td {
+  padding: 10px 12px; border-bottom: 1px solid var(--dash-line); text-align: start; vertical-align: middle;
+}
+.dash-table thead th, #stock-table thead th {
+  position: sticky; top: 0; z-index: 1;
+  background: var(--color-base-50); color: var(--dash-muted); font-weight: 600; font-size: 13px;
+}
+html.dark .dash-table thead th, html.dark #stock-table thead th { background: var(--color-base-800); }
+.dash-table tbody tr:hover, #stock-table tbody tr:hover { background: var(--color-base-50); }
+html.dark .dash-table tbody tr:hover, html.dark #stock-table tbody tr:hover { background: rgb(255 255 255 / .03); }
+.dash-table-kv th { width: 35%; color: var(--dash-muted); font-weight: 500; }
+#stock-table .negative { color: var(--dash-danger-fg); font-weight: 700; }
+#stock-table + p { color: var(--dash-muted); margin: 12px 0 0; }
+.dash-table-wrap:has(#stock-table) { border: 1px solid var(--dash-line); border-radius: var(--dash-radius); }
+#stock-table tbody tr:last-child td { border-bottom: 0; }
+
+/* جداول HTML داخل حقول القراءة فقط (كشف حساب الزبون، سجل التعديلات) */
+.readonly table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+.readonly table th, .readonly table td { padding: 8px 10px; border-bottom: 1px solid var(--dash-line); text-align: start; }
+.readonly table thead th { color: var(--dash-muted); font-weight: 600; font-size: 13px; background: var(--color-base-50); }
+html.dark .readonly table thead th { background: var(--color-base-800); }
+.field-statement .readonly table td:nth-child(n+3) { text-align: left; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- شريط الفلاتر (الكميات المتوفرة) */
+
+.dash-filterbar {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;
+  padding: 12px; margin-bottom: 16px; border: 1px solid var(--dash-line); border-radius: var(--dash-radius);
+}
+.dash-field { display: flex; flex-direction: column; gap: 4px; min-width: 180px; }
+.dash-field > span { font-size: 13px; font-weight: 600; color: var(--dash-strong); }
+.dash-field-grow { flex: 1 1 240px; }
+.dash-check { display: inline-flex; align-items: center; gap: 8px; height: 38px; }
+
+/* ---------------------------------------------------------------- الرئيسية: اختصارات */
+
+.dash-shortcuts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.dash-shortcut-body { display: flex; align-items: center; gap: 14px; }
+.dash-shortcut-body strong { display: block; color: var(--dash-strong); font-size: 15px; }
+.dash-shortcut-body span:not(.material-symbols-outlined) { color: var(--dash-muted); font-size: 13px; }
+.dash-shortcut-icon {
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+  border-radius: var(--dash-radius); background: var(--color-primary-600); color: #fff; font-size: 24px;
+}
+
+/* ---------------------------------------------------------------- نماذج وصفحات ضيقة */
+
+.dash-narrow { max-width: 760px; }
+.dash-card-gap { margin-bottom: 16px; }
+.dash-form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+/* ---------------------------------------------------------------- صفحة الفاتورة */
+
+.dash-invoice { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.dash-invoice-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.dash-invoice-side { position: sticky; top: 16px; }
+@media (max-width: 1100px) {
+  .dash-invoice { grid-template-columns: 1fr; }
+  .dash-invoice-side { position: static; }
+}
+
+.dash-invoice-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.dash-invoice-title { margin: 0; font-size: 20px; font-weight: 700; color: var(--dash-strong); }
+
+.dash-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; margin: 0; }
+.dash-facts dt { color: var(--dash-muted); font-size: 12px; margin-bottom: 2px; }
+.dash-facts dd { margin: 0; color: var(--dash-strong); font-weight: 600; display: flex; flex-direction: column; gap: 2px; }
+.dash-facts dd a { color: var(--color-primary-700); }
+html.dark .dash-facts dd a { color: var(--color-primary-300); }
+.dash-facts dd a:hover { text-decoration: underline; }
+.dash-muted { color: var(--dash-muted); font-weight: 400; }
+.branch-big { font-size: 16px; }
+
+/* بطاقة الأصناف بلا حشوة داخلية: الجدول يملأ عرضها */
+.dash-card-flush > .grow { margin: -24px; }
+.dash-card-flush .dash-table tbody tr:last-child td { border-bottom: 0; }
+
+.sum-box { margin: 0; display: flex; flex-direction: column; }
+.sum-box .t-row { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; }
+.sum-box dt { color: var(--dash-muted); }
+.sum-box dd { margin: 0; font-weight: 600; color: var(--dash-strong); font-variant-numeric: tabular-nums; }
+.sum-box .grand {
+  margin: 8px -24px; padding: 14px 24px; border-block: 1px solid var(--dash-line);
+  background: var(--color-primary-50);
+}
+html.dark .sum-box .grand { background: rgb(15 117 134 / .15); }
+.sum-box .grand dt { color: var(--dash-strong); font-weight: 600; }
+.sum-box .grand dd { font-size: 24px; font-weight: 700; color: var(--color-primary-700); }
+html.dark .sum-box .grand dd { color: var(--color-primary-300); }
+.sum-box .remaining dd { color: var(--dash-warning-fg); font-size: 18px; }
+
+/* ---------------------------------------------------------------- إصلاحات RTL في مكوّنات unfold */
+
+/* نتائج Ctrl+K: unfold يضع mr-4 للأيقونة و ml-auto للسهم (اتجاه LTR ثابت) */
+#command-results-list a > span:first-child { margin-right: 0; margin-inline-end: 12px; }
+[dir="rtl"] #command-results-list a > .material-symbols-outlined:last-child { margin-left: 0 !important; margin-right: auto !important; }
+
+/* سهم زر الدخول يشير لاتجاه القراءة */
+[dir="rtl"] #login-form .material-symbols-outlined { transform: scaleX(-1); }
+
+/* عدد الأصناف تحت جدول الكميات داخل إطاره */
+#stock-table + p { padding: 10px 12px; margin: 0 !important; border-top: 1px solid var(--dash-line); }
+
+/* ---------------------------------------------------------------- الرئيسية: مؤشرات KPI (index_with_pos.html) */
+
+.kpi { display: flex; flex-direction: column; gap: 16px; }
+.kpi-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.kpi-branch-form { display: flex; align-items: center; gap: 8px; }
+.kpi-branch-form label { font-weight: 600; color: var(--dash-strong); }
+.kpi-branch-form select { min-width: 200px; }
+.kpi-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  background: var(--color-primary-50); color: var(--color-primary-800); font-weight: 600;
+}
+html.dark .kpi-chip { background: rgb(15 117 134 / .18); color: var(--color-primary-200); }
+.kpi-chip .material-symbols-outlined { font-size: 18px; }
+.kpi-date { color: var(--dash-muted); }
+
+.kpi-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.kpi-card, .kpi-panel {
+  background: var(--dash-surface); border: 1px solid var(--dash-line); border-radius: var(--dash-radius);
+  padding: 16px; box-shadow: 0 1px 2px rgb(0 0 0 / .04); min-width: 0;
+}
+.kpi-card h2, .kpi-panel h2 {
+  display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; color: var(--dash-muted);
+}
+.kpi-card h2 .material-symbols-outlined { font-size: 20px; color: var(--color-primary-600); }
+html.dark .kpi-card h2 .material-symbols-outlined { color: var(--color-primary-400); }
+.kpi-value { margin: 10px 0 8px; font-size: 28px; font-weight: 700; line-height: 1.15; color: var(--dash-strong); }
+.kpi-danger { color: var(--dash-danger-fg); }
+.kpi-warning { color: var(--dash-warning-fg); }
+.kpi-lines { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.kpi-lines > div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+.kpi-lines dt { color: var(--dash-muted); display: inline-flex; align-items: center; gap: 6px; }
+.kpi-lines dd { margin: 0; font-weight: 600; color: var(--dash-strong); }
+.kpi-lines-other { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--dash-line); }
+.kpi-foot { margin: 10px 0 0; font-size: 12px; color: var(--dash-muted); }
+.kpi-foot a, .kpi-more { color: var(--color-primary-700); font-weight: 600; }
+html.dark .kpi-foot a, html.dark .kpi-more { color: var(--color-primary-300); }
+.kpi-stock-counts { display: flex; gap: 24px; }
+.kpi-stock-counts > div { display: flex; flex-direction: column; align-items: flex-start; }
+.kpi-stock-counts .kpi-value { margin-bottom: 4px; }
+
+/* مفتاح السلسلة: خط قصير بلون السلسلة (لا مربع)، والنص بحبر النص لا بلون السلسلة */
+.kpi-key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+.kpi-key-cash { background: #0e8fa3; }
+.kpi-key-credit { background: #d97706; }
+html.dark .kpi-key-cash { background: #159fb3; }
+html.dark .kpi-key-credit { background: #d98a1a; }
+.kpi-legend { display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--dash-strong); }
+.kpi-legend li { display: inline-flex; align-items: center; gap: 6px; }
+
+.kpi-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .kpi-row { grid-template-columns: 1fr; } }
+.kpi-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.kpi-panel h2 { color: var(--dash-strong); font-size: 15px; }
+.kpi-chart-box { position: relative; height: 260px; }
+.kpi-table-view { margin-top: 12px; }
+.kpi-table-view summary { cursor: pointer; color: var(--color-primary-700); font-weight: 600; font-size: 13px; }
+html.dark .kpi-table-view summary { color: var(--color-primary-300); }
+.kpi-table-view table { margin-top: 8px; }
+
+.kpi-rank { margin: 0; padding: 0; list-style: none; counter-reset: rank; }
+.kpi-rank li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0;
+  border-bottom: 1px solid var(--dash-line); counter-increment: rank;
+}
+.kpi-rank li:last-child { border-bottom: 0; }
+.kpi-rank-name { display: flex; flex-direction: column; min-width: 0; }
+.kpi-rank-name::before { content: counter(rank); display: none; }
+.kpi-rank-name a { color: var(--dash-strong); font-weight: 600; }
+.kpi-rank-name a:hover { color: var(--color-primary-700); text-decoration: underline; }
+.kpi-rank-value { font-weight: 700; color: var(--dash-warning-fg); white-space: nowrap; }
+
+.kpi-alerts { margin: 0; padding: 0; list-style: none; }
+.kpi-alerts li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0;
+  border-bottom: 1px solid var(--dash-line);
+}
+.kpi-alerts li:last-child { border-bottom: 0; }
+.kpi-alerts li > span:first-child { display: flex; flex-direction: column; min-width: 0; font-weight: 600; }
+.kpi-alert-qty { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-weight: 600; }
+.kpi-alert-out .kpi-alert-qty .num { color: var(--dash-danger-fg); }
+.kpi-alert-low .kpi-alert-qty .num { color: var(--dash-warning-fg); }
+.kpi-empty-small { padding: 24px 12px; }
+
+#kpi-latest td a { color: var(--color-primary-700); font-weight: 600; }
+html.dark #kpi-latest td a { color: var(--color-primary-300); }
+.kpi-row-cancelled td { color: var(--dash-muted); }
+.kpi-row-cancelled td.kpi-total { text-decoration: line-through; }
+/* لوحة وحيدة في صفها (مثل البائع: الرسم بلا "أعلى المدينين") تأخذ العرض كله بدل ترك عمود فارغ */
+.kpi-row > :only-child { grid-column: 1 / -1; }

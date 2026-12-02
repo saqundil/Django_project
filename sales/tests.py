@@ -522,6 +522,6 @@ class AdminHardeningTests(SalesTestBase):
         Sale.objects.create(id=1024, branch=self.shop, date=self.today)
         response = self.client.get(reverse('admin:sales_sale_changelist'))
         change_url = reverse('admin:sales_sale_change', args=[1024])
-        self.assertContains(response, f'<a href="{change_url}">1024</a>', html=True)
+        self.assertRegex(response.content.decode(), rf'<a href="{change_url}"[^>]*>1024</a>')
         self.assertNotContains(response, '1,024')
         self.assertContains(response, 'الرقم')

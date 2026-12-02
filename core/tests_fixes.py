@@ -92,10 +92,11 @@ class Fix02HeaderTests(FixData):
                 page = self.header(user)
                 self.assertEqual('header-pos-link' in page, pos)
                 self.assertEqual('header-stock-link' in page, stock)
+                # زر unfold: <a href="..." ... class="... header-pos-link">
                 if pos:
-                    self.assertIn(f'href="{reverse("sales:new")}" class="header-pos-link"', page)
+                    self.assertRegex(page, rf'<a href="{reverse("sales:new")}"[^>]*class="[^"]*header-pos-link"')
                 if stock:
-                    self.assertIn(f'href="{reverse("inventory:stock")}" class="header-stock-link"', page)
+                    self.assertRegex(page, rf'<a href="{reverse("inventory:stock")}"[^>]*class="[^"]*header-stock-link"')
 
     def test_header_on_other_admin_pages(self):
         self.login(self.keeper)
@@ -208,7 +209,7 @@ class Fix05SingleSaleEntryTests(FixData):
         user.user_permissions.set(perms('sales.view_sale'))
         self.login(user)
         page = self.client.get(reverse('admin:sales_sale_changelist'))
-        self.assertNotContains(page, f'href="{reverse("sales:new")}" class="pos-link"')
+        self.assertNotRegex(page.content.decode(), r'class="[^"]*[" ]pos-link"')   # زر "فاتورة جديدة" في القائمة
 
     def test_payments_still_added_from_admin(self):
         """الدفعات بلا شاشة مخصّصة، فتبقى إضافتها من الأدمن."""
@@ -407,11 +408,13 @@ class Fix09LoginRedirectTests(FixData):
         response = self.login_post('f_cashier', 'https://evil.example/')
         self.assertRedirects(response, reverse('sales:new'), fetch_redirect_response=False)
 
-    def test_real_browser_flow_uses_hidden_next(self):
-        """صفحة الدخول تضع next=/dashboard/ في النموذج؛ إرسالها كما هي يوصل الكاشير لشاشة البيع."""
+    def test_real_browser_flow_without_next(self):
+        """صفحة دخول unfold لا تضع حقل next مخفيًا: النموذج يُرسل لعنوان الصفحة نفسه. إرساله كما هو
+        (بلا next) يوصل الكاشير لشاشة البيع، ومع ?next= في العنوان يُحترم (test_real_next_is_respected)."""
         page = self.client.get(reverse('admin:login'))
-        self.assertContains(page, f'name="next" value="{reverse("admin:index")}"')
-        response = self.login_post('f_cashier', reverse('admin:index'))
+        self.assertContains(page, f'action="{reverse("admin:login")}"')
+        self.assertNotContains(page, 'name="next"')
+        response = self.client.post(reverse('admin:login'), {'username': 'f_cashier', 'password': 'x'})
         self.assertRedirects(response, reverse('sales:new'), fetch_redirect_response=False)
 
 

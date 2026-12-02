@@ -1,8 +1,13 @@
 {% extends "admin/change_list.html" %}
+{% load unfold %}
+{% comment %}
+  قائمة الفواتير: زر "فاتورة جديدة" يفتح شاشة البيع، بدل زر الإضافة (SaleAdmin.has_add_permission = False).
+{% endcomment %}
 
 {% block object-tools-items %}
   {% if perms.sales.add_sale %}
-    <li><a href="{% url 'sales:new' %}" class="pos-link" style="background-color: #0b5c6b;">فاتورة جديدة (شاشة البيع)</a></li>
+    {% url 'sales:new' as pos_url %}
+    {% component "unfold/components/button.html" with href=pos_url variant="primary" icon="add" class="pos-link" %}فاتورة جديدة{% endcomponent %}
   {% endif %}
   {{ block.super }}
 {% endblock %}

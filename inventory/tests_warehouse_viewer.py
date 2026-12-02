@@ -386,7 +386,7 @@ class ReviewFixesTests(WarehouseViewerTestBase):
         self.login(self.manager)
         change_url = self.admin_url('catalog_product_change', self.pine.pk)
         self.client.post(change_url, {'name': self.pine.name, 'unit': 'لوح', 'default_price': '99.125',
-                                      'category': '', 'is_active': 'on'})
+                                      'reorder_level': '0', 'category': '', 'is_active': 'on'})
         history_url = self.admin_url('catalog_product_history', self.pine.pk)
         manager_history = self.client.get(history_url)
         self.assertContains(manager_history, 'السعر الافتراضي')   # المدير يراها كما كان

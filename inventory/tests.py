@@ -347,8 +347,9 @@ class AdminTests(InventoryTestBase):
         TransferItem.objects.create(transfer=transfer, product=self.pine, qty=Decimal('37'))
         post_transfer(transfer)
         response = self.client.get(reverse('admin:inventory_stockmovement_changelist'))
-        self.assertContains(response, '<span dir="ltr" style="color: #ba2121;">-37.000</span>', html=True)
-        self.assertContains(response, '<span dir="ltr" style="color: #2e7d32;">37.000</span>', html=True)
+        # اللون بأصناف CSS (core/static/core/dashboard.css: .dash-qty-neg أحمر و .dash-qty-pos أخضر)
+        self.assertContains(response, '<span dir="ltr" class="num dash-qty-neg">-37.000</span>', html=True)
+        self.assertContains(response, '<span dir="ltr" class="num dash-qty-pos">37.000</span>', html=True)
 
 
 # ---------------------------------------------------------------- stock pages access

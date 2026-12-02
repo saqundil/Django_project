@@ -1,104 +1,139 @@
-{% extends "sales/base.html" %}
-{% load static %}
-{% block title %}فاتورة جديدة{% endblock %}
-{% block body_class %}pos-new{% endblock %}
+{% extends "admin/base_site.html" %}
+{% load static unfold dashboard %}
+{% comment %}
+  شاشة البيع داخل هيكل اللوحة (unfold): نفس الرأس والخط والألوان والوضع الداكن.
+  - وضع التركيز: القائمة الجانبية مخفية افتراضيًا هنا، وزر "القائمة" (أو مفتاح [) يُظهرها، والاختيار محفوظ لهذه
+    الشاشة وحدها (pos.js: posSidebarOpen) دون أن يغيّر بقية اللوحة.
+  - الإجمالي والمتبقي وزرا الحفظ في عمود ثابت (sticky)؛ على التابلت شريط ثابت أسفل الشاشة (sales/static/sales/pos.css).
+  - كل id هنا يقرؤه pos.js؛ المنطق والحفظ كما هما (الخادم يعيد حساب كل شيء).
+{% endcomment %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'sales/pos.css' %}">{% endblock %}
+{# pos-sidebar-hidden من الخادم: لا تظهر القائمة لحظة ثم تختفي؛ pos.js يعدّلها حسب اختيار المستخدم #}
+{% block bodyclass %}{{ block.super }} pos-new pos-sidebar-hidden{% endblock %}
+{% block is_fullwidth %}1{% endblock %}
+
+{% block nav-global %}
+  {% dashboard_action "القائمة" "" icon="menu_open" click="sidebarToggle()" html_id="pos-sidebar-toggle" hint="إظهار القائمة الجانبية أو إخفاؤها ( [ )" %}
+  {% dashboard_action "الاختصارات" "" icon="keyboard" html_id="pos-keys-open" hint="اختصارات لوحة المفاتيح (F1)" %}
+{% endblock %}
 
 {% block content %}
 <div id="pos" class="pos">
   <ul id="non-field-errors" class="form-errors" hidden></ul>
 
-  <section class="pos-head">
-    <div class="field branch-field">
-      <label for="branch">الفرع</label>
-      <select id="branch" class="branch-select">
-        <option value="">— اختر الفرع —</option>
-        {% for branch in branches %}<option value="{{ branch.pk }}">{{ branch.name }}</option>{% endfor %}
-      </select>
-      <div class="error" data-error-for="branch"></div>
-    </div>
-
-    <div class="field kind-field">
-      <span class="label" id="kind-label">نوع البيع</span>
-      <div class="kind-buttons" role="radiogroup" aria-labelledby="kind-label">
-        <button type="button" class="kind-btn" data-kind="cash" role="radio" aria-checked="true">كاش</button>
-        <button type="button" class="kind-btn" data-kind="credit" role="radio" aria-checked="false">على الحساب</button>
-      </div>
-      <div class="error" data-error-for="kind"></div>
-    </div>
-
-    <div class="field customer-field">
-      <label for="customer-input">الزبون <span class="hint" id="customer-hint">(اختياري في الكاش)</span></label>
-      <div class="customer-row">
-        <div class="combo" id="customer-combo">
-          <input id="customer-input" type="text" autocomplete="off" placeholder="اكتب الاسم أو الهاتف"
-                 role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="customer-results">
-          <ul class="combo-results" id="customer-results" role="listbox" hidden></ul>
+  <div class="pos-layout">
+    <div class="pos-main">
+      <section class="pos-card pos-head" aria-label="بيانات الفاتورة">
+        <div class="field branch-field">
+          <label for="branch">الفرع</label>
+          <select id="branch" class="branch-select">
+            <option value="">— اختر الفرع —</option>
+            {% for branch in branches %}<option value="{{ branch.pk }}">{{ branch.name }}</option>{% endfor %}
+          </select>
+          <div class="error" data-error-for="branch"></div>
         </div>
-        <button type="button" id="customer-clear" class="icon-btn" title="إزالة الزبون" aria-label="إزالة الزبون" hidden>×</button>
-        {% if can_add_customer %}
-          <button type="button" id="customer-new" class="btn-secondary">+ زبون جديد</button>
-        {% endif %}
-      </div>
-      <div class="customer-info" id="customer-info" hidden>
-        <span id="customer-phone" dir="ltr"></span>
-        <span>الرصيد الحالي: <b id="customer-balance" dir="ltr"></b></span>
-      </div>
-      <div class="error" data-error-for="customer"></div>
+
+        <div class="field kind-field">
+          <span class="label" id="kind-label">نوع البيع</span>
+          <div class="kind-buttons" role="radiogroup" aria-labelledby="kind-label">
+            <button type="button" class="kind-btn" data-kind="cash" role="radio" aria-checked="true">كاش</button>
+            <button type="button" class="kind-btn" data-kind="credit" role="radio" aria-checked="false">على الحساب</button>
+          </div>
+          <div class="error" data-error-for="kind"></div>
+        </div>
+
+        <div class="field customer-field">
+          <label for="customer-input">الزبون <span class="hint" id="customer-hint">(اختياري في الكاش)</span></label>
+          <div class="customer-row">
+            <div class="combo" id="customer-combo">
+              <input id="customer-input" type="text" autocomplete="off" placeholder="اكتب الاسم أو الهاتف"
+                     class="{{ form_classes.text_input }}"
+                     role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="customer-results">
+              <ul class="combo-results" id="customer-results" role="listbox" hidden></ul>
+            </div>
+            <button type="button" id="customer-clear" class="pos-icon-btn" title="إزالة الزبون" aria-label="إزالة الزبون" hidden>
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+            {% if can_add_customer %}
+              <button type="button" id="customer-new" class="pos-btn pos-btn-default" title="زبون جديد">
+                <span class="material-symbols-outlined" aria-hidden="true">person_add</span> زبون جديد
+              </button>
+            {% endif %}
+          </div>
+          <div class="customer-info" id="customer-info" hidden>
+            <span id="customer-phone" dir="ltr"></span>
+            <span>الرصيد الحالي: <b id="customer-balance" dir="ltr"></b></span>
+          </div>
+          <div class="error" data-error-for="customer"></div>
+        </div>
+
+        <div class="field date-field">
+          <label for="sale-date">التاريخ</label>
+          <input id="sale-date" type="date" class="{{ form_classes.text_input }}">
+          <div class="error" data-error-for="date"></div>
+        </div>
+      </section>
+
+      <section class="pos-card pos-items" aria-labelledby="items-title">
+        <div class="pos-card-head">
+          <h2 id="items-title">البنود</h2>
+          <span class="pos-hint"><kbd>F2</kbd> بحث صنف · <kbd>F4</kbd> سطر جديد · <kbd>Enter</kbd> الحقل التالي</span>
+        </div>
+        <table class="items" id="items">
+          <thead>
+            <tr>
+              <th class="c-num">#</th>
+              <th class="c-product">الصنف</th>
+              <th class="c-unit">الوحدة</th>
+              <th class="c-avail">المتوفر</th>
+              <th class="c-qty">الكمية</th>
+              <th class="c-price">سعر الوحدة</th>
+              <th class="c-total">المجموع</th>
+              <th class="c-del"><span class="sr-only">حذف</span></th>
+            </tr>
+          </thead>
+          <tbody id="items-body"></tbody>
+        </table>
+        <div class="error" data-error-for="items"></div>
+        <div class="pos-items-foot">
+          <button type="button" id="add-row" class="pos-btn pos-btn-default" title="سطر جديد (F4)">
+            <span class="material-symbols-outlined" aria-hidden="true">add</span> سطر جديد <kbd>F4</kbd>
+          </button>
+        </div>
+      </section>
     </div>
 
-    <div class="field date-field">
-      <label for="sale-date">التاريخ</label>
-      <input id="sale-date" type="date">
-      <div class="error" data-error-for="date"></div>
-    </div>
-  </section>
-
-  <table class="items" id="items">
-    <thead>
-      <tr>
-        <th class="c-num">#</th>
-        <th class="c-product">الصنف</th>
-        <th class="c-unit">الوحدة</th>
-        <th class="c-avail">المتوفر</th>
-        <th class="c-qty">الكمية</th>
-        <th class="c-price">سعر الوحدة</th>
-        <th class="c-total">المجموع</th>
-        <th class="c-del"><span class="sr-only">حذف</span></th>
-      </tr>
-    </thead>
-    <tbody id="items-body"></tbody>
-  </table>
-  <div class="error" data-error-for="items"></div>
-  <button type="button" id="add-row" class="btn-secondary">+ سطر جديد</button>
-
-  <section class="pos-foot">
-    <div class="keys-help">
-      <b>Enter</b> الحقل التالي (لا يحفظ) ·
-      <b>↑ ↓</b> التنقل في نتائج البحث ·
-      <b>Enter</b> في صنف فارغ: الخصم ·
-      <b>Delete</b> في حقل فارغ أو <b>Ctrl+Delete</b>: حذف السطر ·
-      <b>F9</b> حفظ الفاتورة
-    </div>
-    <div class="totals">
-      <div class="t-row"><span>المجموع</span><b id="subtotal" dir="ltr">0.000</b></div>
-      <div class="t-row">
-        <label for="discount">الخصم</label>
-        <input id="discount" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
-      </div>
-      <div class="error" data-error-for="discount"></div>
-      <div class="t-row grand"><span>الإجمالي</span><b id="total" dir="ltr">0.000</b></div>
-      <div class="credit-only" id="credit-block" hidden>
+    <aside class="pos-side" aria-label="الإجمالي والحفظ">
+      <div class="pos-card totals">
+        <h2 class="pos-side-title">الإجمالي</h2>
+        <div class="t-row"><span>المجموع</span><b id="subtotal" dir="ltr">0.000</b></div>
         <div class="t-row">
-          <label for="paid">المدفوع الآن</label>
-          <input id="paid" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+          <label for="discount">الخصم</label>
+          <input id="discount" type="text" inputmode="decimal" autocomplete="off" placeholder="0" class="{{ form_classes.text_input }}">
         </div>
-        <div class="error" data-error-for="paid_at_sale"></div>
-        <div class="t-row"><span>المتبقي</span><b id="remaining" dir="ltr">0.000</b></div>
-        <div class="t-row"><span>رصيد الزبون بعد الفاتورة</span><b id="balance-after" dir="ltr">—</b></div>
+        <div class="error" data-error-for="discount"></div>
+        <div class="t-row grand"><span>الإجمالي</span><b id="total" dir="ltr">0.000</b></div>
+        <div class="credit-only" id="credit-block" hidden>
+          <div class="t-row">
+            <label for="paid">المدفوع الآن</label>
+            <input id="paid" type="text" inputmode="decimal" autocomplete="off" placeholder="0" class="{{ form_classes.text_input }}">
+          </div>
+          <div class="error" data-error-for="paid_at_sale"></div>
+          <div class="t-row remaining"><span>المتبقي</span><b id="remaining" dir="ltr">0.000</b></div>
+          <div class="t-row"><span>رصيد الزبون بعد الفاتورة</span><b id="balance-after" dir="ltr">—</b></div>
+        </div>
+        <div class="pos-actions">
+          <button type="button" id="save-btn" class="pos-btn pos-btn-primary" title="حفظ الفاتورة (F9)">
+            <span class="material-symbols-outlined" aria-hidden="true">save</span> حفظ الفاتورة <kbd>F9</kbd>
+          </button>
+          <button type="button" id="save-print-btn" class="pos-btn pos-btn-default" title="حفظ وطباعة إيصال (Shift+F9)">
+            <span class="material-symbols-outlined" aria-hidden="true">receipt</span> حفظ وطباعة إيصال <kbd>Shift+F9</kbd>
+          </button>
+        </div>
       </div>
-      <button type="button" id="save-btn" class="btn-primary">حفظ الفاتورة (F9)</button>
-    </div>
-  </section>
+    </aside>
+  </div>
 </div>
 
 <template id="row-template">
@@ -106,7 +141,7 @@
     <td class="c-num"></td>
     <td class="c-product">
       <div class="combo">
-        <input type="text" class="in-product" autocomplete="off" placeholder="ابحث عن الصنف"
+        <input type="text" class="in-product {{ form_classes.text_input }}" autocomplete="off" placeholder="ابحث عن الصنف (F2)"
                role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="الصنف">
         <ul class="combo-results" role="listbox" hidden></ul>
       </div>
@@ -115,16 +150,20 @@
     <td class="c-unit"></td>
     <td class="c-avail" dir="ltr"></td>
     <td class="c-qty">
-      <input type="text" class="in-qty" inputmode="decimal" autocomplete="off" aria-label="الكمية">
+      <input type="text" class="in-qty {{ form_classes.text_input }}" inputmode="decimal" autocomplete="off" aria-label="الكمية">
       <div class="error" data-row-error="qty"></div>
       <div class="stock-warn" hidden></div>
     </td>
     <td class="c-price">
-      <input type="text" class="in-price" inputmode="decimal" autocomplete="off" aria-label="سعر الوحدة">
+      <input type="text" class="in-price {{ form_classes.text_input }}" inputmode="decimal" autocomplete="off" aria-label="سعر الوحدة">
       <div class="error" data-row-error="unit_price"></div>
     </td>
     <td class="c-total" dir="ltr"></td>
-    <td class="c-del"><button type="button" class="del-row" title="حذف السطر" aria-label="حذف السطر">×</button></td>
+    <td class="c-del">
+      <button type="button" class="del-row" title="حذف السطر (Ctrl+Delete)" aria-label="حذف السطر">
+        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+      </button>
+    </td>
   </tr>
 </template>
 
@@ -142,10 +181,13 @@
     <dt>المتبقي</dt><dd id="cf-remaining" dir="ltr"></dd>
     <dt>رصيد الزبون بعدها</dt><dd id="cf-balance" dir="ltr"></dd>
   </dl>
+  <p class="cf-print-note" id="cf-print-note" hidden>
+    <span class="material-symbols-outlined" aria-hidden="true">receipt</span> بعد الحفظ يُطبع إيصال 80mm.
+  </p>
   <ul id="cf-warnings" class="cf-warnings" hidden></ul>
   <div class="dialog-actions">
-    <button type="button" id="cf-confirm" class="btn-primary">تأكيد الحفظ (F9)</button>
-    <button type="button" id="cf-back" class="btn-secondary">رجوع (Esc)</button>
+    <button type="button" id="cf-confirm" class="pos-btn pos-btn-primary">تأكيد الحفظ (F9)</button>
+    <button type="button" id="cf-back" class="pos-btn pos-btn-default">رجوع (Esc)</button>
   </div>
 </dialog>
 
@@ -154,21 +196,46 @@
   <h2 id="customer-dialog-title">زبون جديد</h2>
   <div class="field">
     <label for="nc-name">الاسم</label>
-    <input id="nc-name" type="text" autocomplete="off" maxlength="150">
+    <input id="nc-name" type="text" autocomplete="off" maxlength="150" class="{{ form_classes.text_input }}">
     <div class="error" data-nc-error="name"></div>
   </div>
   <div class="field">
     <label for="nc-phone">الهاتف</label>
-    <input id="nc-phone" type="text" inputmode="tel" autocomplete="off" maxlength="30" dir="ltr">
+    <input id="nc-phone" type="text" inputmode="tel" autocomplete="off" maxlength="30" dir="ltr" class="{{ form_classes.text_input }}">
     <div class="error" data-nc-error="phone"></div>
   </div>
   <div class="error" data-nc-error="__all__"></div>
   <div class="dialog-actions">
-    <button type="button" id="nc-save" class="btn-primary">إضافة الزبون</button>
-    <button type="button" id="nc-cancel" class="btn-secondary">رجوع (Esc)</button>
+    <button type="button" id="nc-save" class="pos-btn pos-btn-primary">إضافة الزبون</button>
+    <button type="button" id="nc-cancel" class="pos-btn pos-btn-default">رجوع (Esc)</button>
   </div>
 </dialog>
 {% endif %}
+
+<dialog id="keys-dialog" class="dialog keys" aria-labelledby="keys-title">
+  <h2 id="keys-title">اختصارات شاشة البيع</h2>
+  <table class="keys-table">
+    <tbody>
+      <tr><th colspan="2">العمليات الأساسية</th></tr>
+      <tr><td><kbd>F2</kbd></td><td>بحث صنف (في السطر الحالي أو أول سطر فارغ)</td></tr>
+      <tr><td><kbd>F4</kbd></td><td>إضافة سطر جديد</td></tr>
+      <tr><td><kbd>F9</kbd></td><td>حفظ الفاتورة (نافذة تأكيد، ثم <kbd>F9</kbd> مرة ثانية للتأكيد)</td></tr>
+      <tr><td><kbd>Shift</kbd>+<kbd>F9</kbd></td><td>حفظ وطباعة إيصال 80mm</td></tr>
+      <tr><th colspan="2">أثناء الإدخال</th></tr>
+      <tr><td><kbd>Enter</kbd></td><td>الحقل التالي (لا يحفظ أبدًا)</td></tr>
+      <tr><td><kbd>Enter</kbd> في صنف فارغ</td><td>الانتقال إلى الخصم</td></tr>
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>التنقل في نتائج البحث</td></tr>
+      <tr><td><kbd>Delete</kbd> في حقل فارغ، أو <kbd>Ctrl</kbd>+<kbd>Delete</kbd></td><td>حذف السطر</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>إغلاق القائمة أو النافذة</td></tr>
+      <tr><th colspan="2">الشاشة</th></tr>
+      <tr><td><kbd>[</kbd></td><td>إظهار القائمة الجانبية أو إخفاؤها (خارج حقول الإدخال)</td></tr>
+      <tr><td><kbd>F1</kbd></td><td>هذه القائمة</td></tr>
+    </tbody>
+  </table>
+  <div class="dialog-actions">
+    <button type="button" id="keys-close" class="pos-btn pos-btn-default">إغلاق (Esc)</button>
+  </div>
+</dialog>
 
 <form id="sale-form" method="post" action="{% url 'sales:new' %}" hidden>
   {% csrf_token %}
@@ -178,6 +245,5 @@
 
 {{ state|json_script:"pos-state" }}
 {{ urls|json_script:"pos-urls" }}
+<script src="{% static 'sales/pos.js' %}" defer></script>
 {% endblock %}
-
-{% block scripts %}<script src="{% static 'sales/pos.js' %}"></script>{% endblock %}

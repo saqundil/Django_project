@@ -3,6 +3,7 @@ from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
 from django.urls import NoReverseMatch, reverse
 from django.utils.formats import localize
 from django.utils.html import format_html
+from unfold.admin import ModelAdmin, TabularInline
 
 from core.admin_mixins import (AuditAdminMixin, BranchScopedAdminMixin, CancellableAdminMixin,
                                LockedWhenCancelledInlineMixin, PlainReadonlyRelationsMixin)
@@ -29,7 +30,7 @@ class RelatedIconsMixin:
 
 
 @admin.register(StockMovement)
-class StockMovementAdmin(PlainReadonlyRelationsMixin, BranchScopedAdminMixin, admin.ModelAdmin):
+class StockMovementAdmin(PlainReadonlyRelationsMixin, BranchScopedAdminMixin, ModelAdmin):
     list_display = ['date', 'branch', 'product', 'kind', 'qty_display', 'document', 'note']
     list_filter = ['branch', 'kind', 'date']
     search_fields = ['product__name', 'note']
@@ -43,8 +44,8 @@ class StockMovementAdmin(PlainReadonlyRelationsMixin, BranchScopedAdminMixin, ad
     @admin.display(description='الكمية', ordering='qty')
     def qty_display(self, obj):
         # dir=ltr حتى تظهر الإشارة قبل الرقم (-37) داخل صفحة RTL
-        color = '#2e7d32' if obj.qty > 0 else '#ba2121' if obj.qty < 0 else 'inherit'
-        return format_html('<span dir="ltr" style="color: {};">{}</span>', color, localize(obj.qty))
+        sign = 'pos' if obj.qty > 0 else 'neg' if obj.qty < 0 else 'zero'
+        return format_html('<span dir="ltr" class="num dash-qty-{}">{}</span>', sign, localize(obj.qty))
 
     @admin.display(description='المستند')
     def document(self, obj):
@@ -83,7 +84,7 @@ class StockMovementAdmin(PlainReadonlyRelationsMixin, BranchScopedAdminMixin, ad
 
 
 class DocumentAdmin(PlainReadonlyRelationsMixin, BranchScopedAdminMixin, CancellableAdminMixin, AuditAdminMixin,
-                    RelatedIconsMixin, admin.ModelAdmin):
+                    RelatedIconsMixin, ModelAdmin):
     """سلوك مشترك للمستندات: تسجيل من أدخلها، وتسجيل حركاتها بعد حفظ البنود،
     وسجل التعديلات، والإلغاء."""
     post_function = None
@@ -105,7 +106,7 @@ class DocumentAdmin(PlainReadonlyRelationsMixin, BranchScopedAdminMixin, Cancell
 
 
 class ReceiptItemInline(PlainReadonlyRelationsMixin, LockedWhenCancelledInlineMixin, RelatedIconsMixin,
-                        admin.TabularInline):
+                        TabularInline):
     model = ReceiptItem
     extra = 3
     min_num = 1
@@ -121,7 +122,7 @@ class ReceiptAdmin(DocumentAdmin):
 
 
 class TransferItemInline(PlainReadonlyRelationsMixin, LockedWhenCancelledInlineMixin, RelatedIconsMixin,
-                         admin.TabularInline):
+                         TabularInline):
     model = TransferItem
     extra = 3
     min_num = 1

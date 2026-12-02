@@ -1,4 +1,4 @@
-"""تدقيق الروابط والصلاحيات (docs/audit/).
+"""تدقيق الروابط والصلاحيات (التقارير في settings.TEST_REPORTS_DIR/audit/؛ نسخة ثابتة في docs/audit/).
 
 التشغيل:  python manage.py test core.tests_url_audit -v 2
 
@@ -7,7 +7,7 @@
 
 ثلاث مجموعات:
   UrlMatrixTests     كل رابط في get_resolver() × سبعة حسابات بطلب GET حقيقي. يكتب النتائج في
-                     docs/audit/permission_matrix.md و .json و docs/audit/url_inventory.json.
+                     <TEST_REPORTS_DIR>/audit/permission_matrix.md و .json و url_inventory.json.
                      يفشل إن ظهر 500 أو 200 لحساب لا يملك الصلاحية.
   AuditGuardTests    حمايات موجودة اليوم ويجب أن تبقى (GET لا يغيّر شيئًا، CSRF، صلاحية الإلغاء، الروابط الميتة...).
   AuditFindingTests  كل اختبار هنا يصف السلوك الآمن المطلوب، ويفشل ما دامت المشكلة موجودة.
@@ -35,7 +35,7 @@ from inventory.services import add_opening_stock, post_receipt, post_transfer
 from sales.models import Payment, Sale, SaleItem
 from sales.services import post_sale
 
-AUDIT_DIR = Path(settings.BASE_DIR) / 'docs' / 'audit'
+AUDIT_DIR = Path(settings.TEST_REPORTS_DIR) / 'audit'
 LOGIN_PATH = '/dashboard/login/'
 
 # الحسابات السبعة بالترتيب الذي تظهر به في المصفوفة
@@ -510,7 +510,7 @@ class AuditGuardTests(AuditData):
                        'inventory/admin.py'):
             for name in call.findall((base / source).read_text(encoding='utf-8')):
                 with self.subTest(source=source, name=name):
-                    for attempt in ({}, {'args': [1]}, {'kwargs': {'pk': 1}}):
+                    for attempt in ({}, {'args': [1]}, {'kwargs': {'pk': 1}}, {'args': ['sales']}):
                         try:
                             reverse(name, **attempt)
                             break

@@ -1,18 +1,18 @@
-"""تدقيق التنقّل وبنية الروابط (docs/nav-audit/).
+"""تدقيق التنقّل وبنية الروابط (التقارير في settings.TEST_REPORTS_DIR/nav-audit/؛ نسخة ثابتة في docs/nav-audit/).
 
 التشغيل:  python manage.py test core.tests_nav_audit -v 2
 
   NavCrawlTests.test_crawl
       زاحف لكل دور (superuser، مدير، كاشير، أمين مخزن، زائر): يبدأ من / ثم /admin/، يفتح كل رابط داخلي
       بـ GET فقط، ولا يتبع ما يغيّر البيانات (حذف، إلغاء، خروج، أي form بطريقة POST)، بل يسجّله.
-      يكتب: docs/nav-audit/crawl.json و crawl_results.md و sitemap.html.
+      يكتب في <TEST_REPORTS_DIR>/nav-audit/: crawl.json و crawl_results.md و sitemap.html.
       يفشل إن تغيّر عدد السجلات في أي جدول أثناء الزحف.
   NavFlowTests.test_redirect_flows
       وجهات التحويل بعد العمليات (حفظ فاتورة من شاشة البيع، إلغاء، دفعة، دخول/خروج...). هذه تغيّر بيانات
-      قاعدة الاختبار عمدًا، ولهذا هي خارج الزاحف. يكتب docs/nav-audit/redirect_flows.md.
+      قاعدة الاختبار عمدًا، ولهذا هي خارج الزاحف. يكتب <TEST_REPORTS_DIR>/nav-audit/redirect_flows.md.
   NavScreenshotTests.test_screens
       لقطات بمتصفح حقيقي (Edge أو Chrome عبر Playwright) على قاعدة الاختبار: / و /admin/ و /admin/sales/sale/
-      و /sales/new/ لكل دور، في docs/nav-audit/screens/. يُتخطّى إن لم يتوفّر Playwright أو متصفح.
+      و /sales/new/ لكل دور، في <TEST_REPORTS_DIR>/nav-audit/screens/. يُتخطّى إن لم يتوفّر Playwright أو متصفح.
 
 هذا الاختبار وصفي: لا يفشل لوجود رابط ميت أو صفحة يتيمة؛ يكتب التقرير فقط. الفشل فقط عند تغيّر البيانات
 أو استثناء غير متوقع.
@@ -45,7 +45,7 @@ from inventory.services import add_opening_stock, post_receipt, post_transfer
 from sales.models import Payment, Sale, SaleItem
 from sales.services import post_sale
 
-OUT = Path(settings.BASE_DIR) / 'docs' / 'nav-audit'
+OUT = Path(settings.TEST_REPORTS_DIR) / 'nav-audit'
 ROLES = [
     ('superuser', 'superuser'),
     ('manager', 'مدير'),
@@ -392,6 +392,7 @@ ORPHAN_EXCEPTIONS = [
     (r'^dashboard/[a-z_]+/[a-z_]+/<path:object_id>/$',
      'تحويل توافقي من Django: admin/<model>/<id>/ → صفحة change؛ لا يُربط إليه، والصفحة نفسها مربوطة'),
     (r'^dashboard/jsi18n/$', 'ليست صفحة: ترجمات JavaScript يحمّلها المتصفح'),
+    (r'^dashboard/search/$', 'ليست صفحة: نتائج البحث السريع (Ctrl+K) في unfold، جزء HTML يحمّله المتصفح'),
     (r'^dashboard/autocomplete/$', 'ليست صفحة: JSON لبحث القوائم المنسدلة في الأدمن'),
     (r'^dashboard/r/', 'ليست صفحة: view_on_site؛ لا ModelAdmin يعرض زر "عرض على الموقع" (SaleAdmin.view_on_site = False)'),
     (r'^dashboard/\(\?P<url>', 'ليست صفحة: التقاط الروابط الخاطئة داخل الأدمن (404)'),
@@ -910,7 +911,7 @@ class NavFlowTests(NavData):
         response = cashier.post(reverse('admin:logout'))
         parser = PageParser()
         parser.feed(response.content.decode())
-        self.flow(rows, 'خروج من شاشة البيع (زر "خروج" في sales/base.html)', response, '؟',
+        self.flow(rows, 'خروج من شاشة البيع (قائمة المستخدم في رأس اللوحة)', response, '؟',
                   f'العنوان: {" ".join(parser.title.split())} — الروابط: '
                   + '؛ '.join(f'{l["text"]} → {l["href"]}' for l in parser.links))
 

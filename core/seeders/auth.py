@@ -12,6 +12,11 @@ SALES_PERMISSIONS = [
     ('catalog', 'view_customer'), ('catalog', 'add_customer'), ('catalog', 'view_product'),
 ]
 
+MANAGERS_GROUP = 'مدير'
+# المدير: كل صلاحيات المبيعات والبيانات الأساسية والمخزون، وسجل التعديلات للقراءة، وأرقام كل الفروع في الرئيسية
+MANAGER_APPS = ('sales', 'catalog', 'inventory')
+MANAGER_EXTRA_PERMISSIONS = [('core', 'view_auditlog'), ('catalog', 'view_all_branches')]
+
 # (اسم الدخول، الاسم الأول، اسم العائلة، البريد)
 USERS = [
     ('khaled.sales', 'خالد', 'العمري', 'khaled.sales@example.com'),
@@ -26,14 +31,19 @@ def seed_users():
 
 
 class GroupSeeder(Seeder):
-    """auth_group: مجموعة warehouse_viewer موجودة من الـ migration، ونضيف مجموعة البائع
-    مع صلاحياتها (auth_group_permissions)."""
+    """auth_group: مجموعة warehouse_viewer موجودة من الـ migration، ونضيف مجموعتي البائع والمدير
+    مع صلاحياتهما (auth_group_permissions). البائع يرى في الرئيسية أرقام فروعه المسندة فقط،
+    والمدير (view_all_branches) يرى كل الفروع."""
 
     def run(self):
         Group.objects.get_or_create(name=WAREHOUSE_VIEWER_GROUP)
         sales, _ = Group.objects.get_or_create(name=SALES_GROUP)
         sales.permissions.add(*[Permission.objects.get(content_type__app_label=app, codename=code)
                                 for app, code in SALES_PERMISSIONS])
+        managers, _ = Group.objects.get_or_create(name=MANAGERS_GROUP)
+        managers.permissions.add(*Permission.objects.filter(content_type__app_label__in=MANAGER_APPS))
+        managers.permissions.add(*[Permission.objects.get(content_type__app_label=app, codename=code)
+                                   for app, code in MANAGER_EXTRA_PERMISSIONS])
 
 
 class UserSeeder(Seeder):
