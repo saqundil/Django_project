@@ -243,7 +243,8 @@ class CancelAdminTests(Base):
 
         response = self.client.get(reverse('admin:sales_sale_changelist'))
         self.assertContains(response, 'الحالة')
-        self.assertContains(response, 'color: #ba2121; font-weight: bold;">ملغى</span>', html=False)
+        self.assertContains(response, '<span class="dash-badge dash-badge-danger">ملغى</span>', html=True)
+        self.assertContains(response, '<span class="dash-badge dash-badge-success">نشط</span>', html=True)
         response = self.client.get(reverse('admin:sales_sale_changelist') + '?status__exact=cancelled')
         self.assertEqual(list(response.context['cl'].result_list), [cancelled])
         response = self.client.get(reverse('admin:sales_sale_changelist') + '?status__exact=active')

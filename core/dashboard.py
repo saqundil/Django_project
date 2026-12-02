@@ -81,3 +81,50 @@ def sidebar_navigation(request):
             ],
         },
     ]
+
+
+# ---------------------------------------------------------------- البحث السريع (Ctrl+K)
+
+# أيقونة كل نموذج في نتائج البحث، كما في القائمة الجانبية
+MODEL_ICONS = {
+    'sales.sale': 'receipt_long', 'sales.payment': 'payments', 'catalog.customer': 'group',
+    'catalog.product': 'inventory_2', 'catalog.branch': 'store', 'inventory.receipt': 'move_to_inbox',
+    'inventory.transfer': 'swap_horiz', 'inventory.stockmovement': 'sync_alt', 'auth.user': 'person',
+    'auth.group': 'shield_person', 'core.auditlog': 'history',
+}
+PER_MODEL = 10
+
+
+def command_search(request, search_term):
+    """نتائج Ctrl+K من السجلات (settings.UNFOLD['COMMAND']['search_callback']) بدل search_models في unfold:
+    نفس البحث (get_search_results في كل ModelAdmin، أي البحث العربي الموحّد)، لكن الوصف عربي
+    ("المبيعات والحسابات - فاتورة بيع" لا "Sales - فاتورة بيع")، ولكل نموذج 10 نتائج على الأكثر،
+    وفقط في النماذج التي يفتحها المستخدم. وتُضاف الصفحتان المخصّصتان إن طابق اسمهما."""
+    from django.contrib import admin
+    from unfold.dataclasses import SearchResult
+
+    results = []
+    pages = [('شاشة البيع', 'فاتورة جديدة', 'sales:new', 'point_of_sale', _has_perm('sales.add_sale')),
+             ('الكميات المتوفرة', 'المخزون', 'inventory:stock', 'warehouse',
+              _has_perm('inventory.view_stockmovement'))]
+    for title, description, url_name, icon, allowed in pages:
+        if search_term in title and allowed(request):
+            results.append(SearchResult(title=title, description=description, link=reverse(url_name), icon=icon))
+
+    for app in admin.site.get_app_list(request):
+        for model_info in app['models']:
+            model = model_info['model']
+            model_admin = admin.site._registry.get(model)
+            if (model_admin is None or not model_admin.get_search_fields(request)
+                    or not model_admin.has_view_or_change_permission(request)):
+                continue
+            queryset, _ = model_admin.get_search_results(request, model_admin.get_queryset(request), search_term)
+            label = model._meta.label_lower
+            for obj in queryset[:PER_MODEL]:
+                results.append(SearchResult(
+                    title=str(obj),
+                    description=f'{app["name"]} - {model._meta.verbose_name}',
+                    link=reverse(f'admin:{model._meta.app_label}_{model._meta.model_name}_change', args=[obj.pk]),
+                    icon=MODEL_ICONS.get(label, 'data_object'),
+                ))
+    return results

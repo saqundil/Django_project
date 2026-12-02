@@ -1,19 +1,27 @@
 {% extends "admin/change_form.html" %}
+{% load dashboard %}
+{% comment %}
+  نموذج المستندات (الفاتورة، الدفعة، السند، التحويل): زر "إلغاء المستند" لمن يملك الصلاحية، وتنبيه أعلى النموذج
+  إن كان المستند ملغى. cancel_url و cancelled_info من CancellableAdminMixin.change_view (core/admin_mixins.py).
+{% endcomment %}
 
 {% block object-tools-items %}
   {% if cancel_url %}
-    <li><a href="{{ cancel_url }}" class="cancel-document-link" style="background-color: #ba2121;">إلغاء المستند</a></li>
+    {% dashboard_action "إلغاء المستند" cancel_url icon="block" variant="danger" css_class="cancel-document-link" %}
   {% endif %}
   {{ block.super }}
 {% endblock %}
 
 {% block form_top %}
   {% if cancelled_info %}
-    <p class="errornote cancelled-banner">
-      هذا المستند ملغى، ولا أثر له على المخزون أو الأرصدة.<br>
-      السبب: {{ cancelled_info.reason }}<br>
-      ألغاه: {{ cancelled_info.by }} — في: {{ cancelled_info.at }}
-    </p>
+    <div class="dash-alert dash-alert-danger cancelled-banner" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">block</span>
+      <div>
+        <strong>هذا المستند ملغى</strong>، ولا أثر له على المخزون أو الأرصدة.<br>
+        السبب: {{ cancelled_info.reason }}<br>
+        ألغاه: {{ cancelled_info.by }} — في: {{ cancelled_info.at }}
+      </div>
+    </div>
   {% endif %}
   {{ block.super }}
 {% endblock %}

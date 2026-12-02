@@ -386,6 +386,12 @@ def sale_detail(request, pk):
         'can_change_sale': request.user.has_perm('sales.change_sale'),
         'statement_url': _statement_url(request.user, sale.customer),
     })
+    # مسار العنوان في الرأس (templates/unfold/helpers/header_title.html): الرئيسية › المبيعات والحسابات › فواتير البيع › فاتورة رقم N
+    request.dashboard_breadcrumbs = [
+        (Sale._meta.app_config.verbose_name, reverse('admin:app_list', args=[Sale._meta.app_label])),
+        (Sale._meta.verbose_name_plural, reverse('admin:sales_sale_changelist')),
+        (context['title'], None),
+    ]
     return render(request, 'sales/detail.html', context)
 
 

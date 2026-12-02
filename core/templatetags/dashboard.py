@@ -30,3 +30,14 @@ def can_open(link, request):
         if match.url_name and match.url_name.startswith(prefix):
             return model_admin.has_view_or_change_permission(request)
     return True
+
+
+@register.inclusion_tag('admin/includes/dashboard_action.html')
+def dashboard_action(title, link, icon='', variant='default', css_class='', blank=False, html_id=''):
+    """زر في شريط أزرار الصفحة (أعلى يسار الرأس) بنفس شكل أزرار unfold (unfold/helpers/tab_action.html)،
+    مع صنف CSS خاص به (css_class) للاختبارات والتمييز. variant: default / primary / danger."""
+    from unfold.templatetags.unfold import action_item_classes
+    return {
+        'title': title, 'link': link, 'icon': icon, 'css_class': css_class, 'blank': blank, 'html_id': html_id,
+        'li_classes': action_item_classes({}, {'variant': variant}),
+    }

@@ -1,48 +1,61 @@
 {% extends "admin/base_site.html" %}
+{% load unfold dashboard %}
+{% comment %}
+  الكميات المتوفرة داخل اللوحة (/dashboard/inventory/stock/). الحقول بأصناف unfold (form_classes من each_context).
+  الجدول نفسه في _stock_table.html المشترك مع صفحة الطباعة؛ تنسيقه هنا في core/static/core/dashboard.css
+  (#stock-table)، فصفحة الطباعة لا تتأثر.
+{% endcomment %}
 
-{% block extrastyle %}{{ block.super }}
-<style>
-  #stock-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 15px; }
-  #stock-table td.qty, #stock-table th.qty { text-align: left; white-space: nowrap; }
-  #stock-table .negative { color: #ba2121; font-weight: bold; }
-  #stock-table tfoot td { font-weight: bold; }
-</style>
-{% endblock %}
-
-{% block breadcrumbs %}
-<div class="breadcrumbs">
-  <a href="{% url 'admin:index' %}">الرئيسية</a> &rsaquo; الكميات المتوفرة
-</div>
+{% block nav-global %}
+  {% if perms.inventory.export_stock_report %}
+    {% url 'inventory:stock_print' as print_url %}
+    {% url 'inventory:stock_export' as export_url %}
+    {% with query=request.GET.urlencode %}
+      {% dashboard_action "طباعة" print_url|add:"?"|add:query icon="print" css_class="stock-print-link" blank=True %}
+      {% dashboard_action "تصدير Excel (CSV)" export_url|add:"?"|add:query icon="download" css_class="stock-export-link" %}
+    {% endwith %}
+  {% endif %}
 {% endblock %}
 
 {% block content %}
 <div id="content-main">
-  {% if perms.inventory.export_stock_report %}
-    <ul class="object-tools">
-      <li><a href="{% url 'inventory:stock_print' %}?{{ request.GET.urlencode }}" target="_blank">طباعة</a></li>
-      <li><a href="{% url 'inventory:stock_export' %}?{{ request.GET.urlencode }}">تصدير Excel (CSV)</a></li>
-    </ul>
-  {% endif %}
-  <form method="get" id="stock-filters">
-    <label>الفرع:
-      <select name="branch">
+  <form method="get" id="stock-filters" class="dash-filterbar" role="search">
+    <label class="dash-field">
+      <span>الفرع</span>
+      <select name="branch" class="{{ form_classes.select }}">
         <option value="">{% if all_branches|length > 1 %}كل الفروع{% else %}—{% endif %}</option>
         {% for branch in all_branches %}
           <option value="{{ branch.pk }}" {% if filters.branch == branch.pk %}selected{% endif %}>{{ branch }}</option>
         {% endfor %}
       </select>
     </label>
-    <label>بحث: <input type="search" name="q" value="{{ filters.q }}" placeholder="اسم الصنف أو الفئة"></label>
-    <label><input type="checkbox" name="nonzero" value="1" {% if filters.nonzero %}checked{% endif %}> إخفاء الأصناف بلا رصيد</label>
-    <button type="submit" class="button">عرض</button>
+    <label class="dash-field dash-field-grow">
+      <span>بحث</span>
+      <input type="search" name="q" value="{{ filters.q }}" placeholder="اسم الصنف أو الفئة" class="{{ form_classes.text_input }}">
+    </label>
+    <label class="dash-check">
+      <input type="checkbox" name="nonzero" value="1" class="{{ form_classes.checkbox }}" {% if filters.nonzero %}checked{% endif %}>
+      إخفاء الأصناف بلا رصيد
+    </label>
+    {% component "unfold/components/button.html" with submit=1 variant="primary" icon="filter_list" %}عرض{% endcomponent %}
   </form>
 
   {% if not all_branches %}
-    <p class="errornote">لا يوجد فرع مسند لحسابك. اطلب من المدير إسناد فرع لك.</p>
+    <div class="dash-empty">
+      <span class="material-symbols-outlined" aria-hidden="true">store_off</span>
+      <strong>لا يوجد فرع مسند لحسابك.</strong>
+      <p>اطلب من المدير إسناد فرع لك.</p>
+    </div>
   {% elif not rows %}
-    <p>لا توجد أصناف مطابقة.</p>
+    <div class="dash-empty">
+      <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
+      <strong>لا توجد أصناف مطابقة.</strong>
+      <p>جرّب كلمة بحث أخرى أو فرعًا آخر.</p>
+    </div>
   {% else %}
-    {% include "inventory/_stock_table.html" with link_products=perms.catalog.view_product %}
+    <div class="dash-table-wrap">
+      {% include "inventory/_stock_table.html" with link_products=perms.catalog.view_product %}
+    </div>
   {% endif %}
 </div>
 {% endblock %}

@@ -58,7 +58,7 @@ def snapshot(obj, items_attr=None):
 
 def describe(obj, items_attr=None):
     """ملخص للعرض: [(العنوان، القيمة)] للحقول، وقائمة البنود."""
-    labels = [(str(f.verbose_name), _value(obj, f)) for f in _fields(type(obj))]
+    labels = [(str(f.verbose_name), _shown(_value(obj, f))) for f in _fields(type(obj))]
     return {'fields': labels, 'items': _items(obj, items_attr) if items_attr else []}
 
 
@@ -114,6 +114,13 @@ def _items_text(items):
     return '، '.join(parts)
 
 
+def _shown(value):
+    """قيمة محفوظة كما تُعرض: الصح/الخطأ بالعربية (المحفوظ في السجل لا يتغيّر)."""
+    if isinstance(value, bool):
+        return 'نعم' if value else 'لا'
+    return value
+
+
 def summarize(log):
     """ملخص نصي لسجل واحد، للعرض في اللوحة."""
     changes = log.changes or {}
@@ -121,7 +128,7 @@ def summarize(log):
         return f"السبب: {changes.get('reason', '')}"
     if log.action == AuditLog.Action.DELETE:
         deleted = changes.get('deleted') or {}
-        parts = [f"{f['label']}: {f['value']}" for f in (deleted.get('fields') or {}).values()
+        parts = [f"{f['label']}: {_shown(f['value'])}" for f in (deleted.get('fields') or {}).values()
                  if f['value'] not in (None, '')]
         if deleted.get('items'):
             parts.append(f"البنود: {_items_text(deleted['items'])}")
@@ -129,10 +136,10 @@ def summarize(log):
     parts = []
     for change in changes.get('fields', {}).values():
         if log.action == AuditLog.Action.CREATE:
-            parts.append(f"{change['label']}: {change['new']}")
+            parts.append(f"{change['label']}: {_shown(change['new'])}")
         else:
-            old = '—' if change['old'] in (None, '') else change['old']
-            new = '—' if change['new'] in (None, '') else change['new']
+            old = '—' if change['old'] in (None, '') else _shown(change['old'])
+            new = '—' if change['new'] in (None, '') else _shown(change['new'])
             parts.append(f"{change['label']}: {old} ← {new}")
     if 'items' in changes:
         if log.action == AuditLog.Action.CREATE:

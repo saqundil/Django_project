@@ -1,17 +1,38 @@
 {% load dashboard %}{% comment %}
-  نسخة من unfold/helpers/header_title.html، مع فرق واحد: الجزء يكون رابطًا فقط إن كان المستخدم يفتحه (can_open في
-  core/templatetags/dashboard.py). unfold يبني هذه الروابط بلا فحص صلاحية، فكان الكاشير في "إضافة زبون" يرى
-  رابط "الزبائن" الذي يرجع 403.
+  مسار العنوان في رأس كل صفحة (نسخة معدّلة من unfold/helpers/header_title.html):
+  - يبدأ دائمًا بـ "الرئيسية" (عدا الرئيسية نفسها): الرئيسية › التطبيق › النموذج › السجل.
+  - الصفحات المخصّصة تضع مسارها الكامل في request.dashboard_breadcrumbs = [(العنوان، الرابط أو None)...]
+    (مثل صفحة الفاتورة: sales/views.py)، لأن unfold يبني parts من opts فقط.
+  - الجزء رابط فقط إن كان المستخدم يفتحه (can_open في core/templatetags/dashboard.py): unfold يبني الروابط
+    بلا فحص صلاحية، فكان الكاشير في "إضافة زبون" يرى رابط "الزبائن" الذي يرجع 403.
 {% endcomment %}{% spaceless %}
-    {% for part in parts %}
-        {% if part.link and part.link|can_open:request %}
-            <a href="{{ part.link }}" class="align-middle inline-block leading-5 min-w-0 truncate tracking-tight">{{ part.title|capfirst }}</a>
-        {% else %}
-            <span class="align-middle inline-block leading-5 min-w-0 truncate tracking-tight">{{ part.title|capfirst }}</span>
-        {% endif %}
+    {% if request.resolver_match.url_name != 'index' or request.resolver_match.namespace != 'admin' %}
+        {% url 'admin:index' as home_url %}
+        <a href="{{ home_url }}" class="align-middle inline-block leading-5 min-w-0 truncate tracking-tight dash-crumb-home">الرئيسية</a>
+        <span class="material-symbols-outlined inline-block align-middle leading-5 mx-2 text-base-400 dark:text-base-500 rtl:-scale-x-100">chevron_right</span>
+    {% endif %}
+    {% if request.dashboard_breadcrumbs %}
+        {% for title, link in request.dashboard_breadcrumbs %}
+            {% if link and link|can_open:request %}
+                <a href="{{ link }}" class="align-middle inline-block leading-5 min-w-0 truncate tracking-tight">{{ title }}</a>
+            {% else %}
+                <span class="align-middle inline-block leading-5 min-w-0 truncate tracking-tight" {% if forloop.last %}aria-current="page"{% endif %}>{{ title }}</span>
+            {% endif %}
+            {% if not forloop.last %}
+                <span class="material-symbols-outlined inline-block align-middle leading-5 mx-2 text-base-400 dark:text-base-500 rtl:-scale-x-100">chevron_right</span>
+            {% endif %}
+        {% endfor %}
+    {% else %}
+        {% for part in parts %}
+            {% if part.link and part.link|can_open:request %}
+                <a href="{{ part.link }}" class="align-middle inline-block leading-5 min-w-0 truncate tracking-tight">{{ part.title|capfirst }}</a>
+            {% else %}
+                <span class="align-middle inline-block leading-5 min-w-0 truncate tracking-tight">{{ part.title|capfirst }}</span>
+            {% endif %}
 
-        {% if not forloop.last %}
-            <span class="material-symbols-outlined inline-block align-middle leading-5 mx-2 text-base-400 dark:text-base-500 rtl:-scale-x-100">chevron_right</span>
-        {% endif %}
-    {% endfor %}
+            {% if not forloop.last %}
+                <span class="material-symbols-outlined inline-block align-middle leading-5 mx-2 text-base-400 dark:text-base-500 rtl:-scale-x-100">chevron_right</span>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
 {% endspaceless %}

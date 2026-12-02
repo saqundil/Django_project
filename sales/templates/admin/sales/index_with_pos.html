@@ -1,20 +1,31 @@
 {% extends "admin/index.html" %}
+{% load unfold %}
+{% comment %}
+  رئيسية اللوحة (admin.site.index_template في config/urls.py): اختصارات العمل اليومي ثم محتوى unfold الافتراضي.
+  بطاقات المؤشرات (KPI) تأتي هنا لاحقًا.
+{% endcomment %}
 
 {% block content %}
-  {% if perms.sales.add_sale %}
-    <div class="module" id="pos-shortcut">
-      <h2>شاشة البيع</h2>
-      <p style="padding: 10px 12px; margin: 0;">
-        <a href="{% url 'sales:new' %}" class="button" style="padding: 8px 16px; font-size: 1.05em;">فاتورة جديدة (شاشة البيع)</a>
-      </p>
-    </div>
-  {% endif %}
-  {% if perms.inventory.view_stockmovement %}
-    <div class="module" id="stock-shortcut">
-      <h2>المخزون</h2>
-      <p style="padding: 10px 12px; margin: 0;">
-        <a href="{% url 'inventory:stock' %}" class="button" style="padding: 8px 16px; font-size: 1.05em;">الكميات المتوفرة</a>
-      </p>
+  {% if perms.sales.add_sale or perms.inventory.view_stockmovement %}
+    <div class="dash-shortcuts">
+      {% if perms.sales.add_sale %}
+        {% url 'sales:new' as pos_url %}
+        {% component "unfold/components/card.html" with href=pos_url class="dash-shortcut" %}
+          <div id="pos-shortcut" class="dash-shortcut-body">
+            <span class="material-symbols-outlined dash-shortcut-icon" aria-hidden="true">point_of_sale</span>
+            <div><strong>فاتورة جديدة</strong><span>شاشة البيع</span></div>
+          </div>
+        {% endcomponent %}
+      {% endif %}
+      {% if perms.inventory.view_stockmovement %}
+        {% url 'inventory:stock' as stock_url %}
+        {% component "unfold/components/card.html" with href=stock_url class="dash-shortcut" %}
+          <div id="stock-shortcut" class="dash-shortcut-body">
+            <span class="material-symbols-outlined dash-shortcut-icon" aria-hidden="true">warehouse</span>
+            <div><strong>الكميات المتوفرة</strong><span>رصيد كل صنف في كل فرع</span></div>
+          </div>
+        {% endcomponent %}
+      {% endif %}
     </div>
   {% endif %}
   {{ block.super }}

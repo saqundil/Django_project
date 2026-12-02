@@ -13,6 +13,7 @@ from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.formats import localize, number_format
 from django.utils.html import format_html, format_html_join
+from unfold.widgets import UnfoldAdminTextareaWidget
 
 from . import audit
 from .models import AuditLog
@@ -197,8 +198,9 @@ class PlainReadonlyRelationsMixin:
 
 
 class CancelForm(forms.Form):
+    # ويدجت unfold: نفس حقل النص، بتنسيق الثيم
     reason = forms.CharField(
-        label='سبب الإلغاء', widget=forms.Textarea(attrs={'rows': 3, 'cols': 60}),
+        label='سبب الإلغاء', widget=UnfoldAdminTextareaWidget(attrs={'rows': 3}),
         error_messages={'required': 'سبب الإلغاء مطلوب.'},
     )
 
@@ -251,10 +253,9 @@ class CancellableAdminMixin:
 
     @admin.display(description='الحالة', ordering='status')
     def status_badge(self, obj):
-        color = '#ba2121' if obj.is_cancelled else '#2e7d32'
-        weight = 'bold' if obj.is_cancelled else 'normal'
-        return format_html('<span style="color: {}; font-weight: {};">{}</span>',
-                           color, weight, obj.get_status_display())
+        # الشارات من core/static/core/dashboard.css: أخضر للنشط وأحمر للملغى، في الوضعين الفاتح والداكن
+        variant = 'danger' if obj.is_cancelled else 'success'
+        return format_html('<span class="dash-badge dash-badge-{}">{}</span>', variant, obj.get_status_display())
 
     def change_view(self, request, object_id, form_url='', extra_context=None):
         extra_context = dict(extra_context or {})

@@ -59,6 +59,40 @@ class AssignedBranchInline(TabularInline):
     verbose_name = 'فرع مسند'
     verbose_name_plural = 'الفروع المسندة (لدور مشاهد المخزن)'
 
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        # جدول الربط المولّد تلقائيًا يسمّي العمود باسم النموذج بالإنجليزية ("Branch")
+        field = super().formfield_for_foreignkey(db_field, request, **kwargs)
+        if db_field.name == 'branch':
+            field.label = 'الفرع'
+        return field
+
+
+# أسماء الصلاحيات الافتراضية محفوظة في قاعدة البيانات بالإنجليزية ("Can add group")، ويولّدها Django عند migrate.
+# تُعرض هنا بالعربية فقط (لا تعديل على البيانات): الإجراء من بداية codename، واسم النموذج من verbose_name.
+PERMISSION_ACTIONS = {'add': 'إضافة', 'change': 'تعديل', 'delete': 'حذف', 'view': 'عرض'}
+
+
+def permission_label(permission):
+    content_type = permission.content_type
+    model = content_type.model_class()
+    if model is None:
+        return str(permission)
+    action, _, rest = permission.codename.partition('_')
+    name = permission.name
+    if action in PERMISSION_ACTIONS and rest == content_type.model and name.startswith('Can '):
+        name = f'{PERMISSION_ACTIONS[action]} {model._meta.verbose_name}'
+    return f'{model._meta.app_config.verbose_name} | {model._meta.verbose_name} | {name}'
+
+
+class ArabicPermissionLabelsMixin:
+    """قائمة الصلاحيات في صفحتي المستخدم والمجموعة بأسماء عربية."""
+
+    def formfield_for_manytomany(self, db_field, request, **kwargs):
+        field = super().formfield_for_manytomany(db_field, request, **kwargs)
+        if db_field.name in ('permissions', 'user_permissions') and field is not None:
+            field.label_from_instance = permission_label
+        return field
+
 
 User = get_user_model()
 # المستخدمون والمجموعات مسجّلة من django.contrib.auth بـ ModelAdmin العادي: تُعاد بفئات unfold لتطابق بقية اللوحة
@@ -67,7 +101,7 @@ admin.site.unregister(Group)
 
 
 @admin.register(User)
-class UserAdmin(BaseUserAdmin, ModelAdmin):
+class UserAdmin(ArabicPermissionLabelsMixin, BaseUserAdmin, ModelAdmin):
     """صفحة المستخدمين الافتراضية نفسها، مضافًا إليها الفروع المسندة. الـ Groups (ومنها warehouse_viewer)
     تُسند من حقل "المجموعات" في نفس الصفحة."""
     inlines = [*BaseUserAdmin.inlines, AssignedBranchInline]
@@ -78,5 +112,5 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
 
 
 @admin.register(Group)
-class GroupAdmin(BaseGroupAdmin, ModelAdmin):
+class GroupAdmin(ArabicPermissionLabelsMixin, BaseGroupAdmin, ModelAdmin):
     pass

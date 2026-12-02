@@ -44,8 +44,8 @@ class StockMovementAdmin(PlainReadonlyRelationsMixin, BranchScopedAdminMixin, Mo
     @admin.display(description='الكمية', ordering='qty')
     def qty_display(self, obj):
         # dir=ltr حتى تظهر الإشارة قبل الرقم (-37) داخل صفحة RTL
-        color = '#2e7d32' if obj.qty > 0 else '#ba2121' if obj.qty < 0 else 'inherit'
-        return format_html('<span dir="ltr" style="color: {};">{}</span>', color, localize(obj.qty))
+        sign = 'pos' if obj.qty > 0 else 'neg' if obj.qty < 0 else 'zero'
+        return format_html('<span dir="ltr" class="num dash-qty-{}">{}</span>', sign, localize(obj.qty))
 
     @admin.display(description='المستند')
     def document(self, obj):

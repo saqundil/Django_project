@@ -131,6 +131,10 @@ TIME_ZONE = 'Asia/Amman'
 
 USE_I18N = True
 
+# ترجمات المشروع: نصوص django-unfold بالعربية (unfold لا يشحن ترجمة عربية). المصدر django.po،
+# ويُحوَّل إلى .mo بـ: python manage.py compile_translations
+LOCALE_PATHS = [BASE_DIR / 'locale']
+
 USE_TZ = True
 
 # تنسيق العرض المعتاد في الأردن: 3,591.250 والتاريخ Y-m-d (انظر config/formats/ar/formats.py)
@@ -152,6 +156,11 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+# مخرجات اختبارات التدقيق (core/tests_url_audit.py و core/tests_nav_audit.py): تقارير ولقطات تُعاد مع كل تشغيل.
+# خارج docs/ (السجل الثابت المتتبَّع في git) وداخل var/ المتجاهَل في .gitignore، فالاختبارات لا تعدّل ملفًا متتبَّعًا.
+TEST_REPORTS_DIR = Path(os.environ.get('TEST_REPORTS_DIR', BASE_DIR / 'var' / 'test-reports'))
 
 
 # بيانات الشركة في رأس الفواتير المطبوعة.
@@ -201,7 +210,9 @@ UNFOLD = {
         },
     },
     'COMMAND': {
-        'search_models': True,        # Ctrl+K يبحث في الصفحات وفي السجلات (حسب صلاحيات كل مستخدم)
+        # Ctrl+K: unfold يبحث في أسماء الصفحات، و core.dashboard.command_search في السجلات (بالعربية وحسب الصلاحيات)
+        'search_models': False,
+        'search_callback': 'core.dashboard.command_search',
         'show_history': True,
     },
     'SIDEBAR': {

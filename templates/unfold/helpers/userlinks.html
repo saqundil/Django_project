@@ -1,0 +1,31 @@
+{% load i18n static unfold %}{% comment %}
+  نسخة من unfold/helpers/userlinks.html (يسار رأس كل صفحات اللوحة)، مضافًا إليها رابطا "شاشة البيع" و"الكميات المتوفرة"
+  حسب الصلاحية. كانا في templates/admin/base_site.html قبل الانتقال إلى unfold.
+{% endcomment %}
+{% if not is_popup %}
+    <div class="flex flex-row gap-3 items-center ml-auto">
+        {% if environment %}
+            {% include "unfold/helpers/label.html" with text=environment.0 type=environment.1 %}
+        {% endif %}
+
+        {% action_list %}
+
+        {% if nav_global_side %}
+            {{ nav_global_side }}
+        {% endif %}
+
+        {% if has_permission %}
+            {# في صفحة لها أزرار خاصة (nav_global) يصبح الرابطان أيقونتين بتلميح، فيبقى مكان لمسار العنوان #}
+            <div class="dash-quicklinks{% if nav_global %} dash-quicklinks-compact{% endif %}">
+                {% if perms.inventory.view_stockmovement %}
+                    {% url 'inventory:stock' as stock_url %}
+                    {% component "unfold/components/button.html" with href=stock_url variant="default" icon="warehouse" class="header-stock-link" title="الكميات المتوفرة" %}<span class="dash-quicklink-label">الكميات المتوفرة</span>{% endcomponent %}
+                {% endif %}
+                {% if perms.sales.add_sale %}
+                    {% url 'sales:new' as pos_url %}
+                    {% component "unfold/components/button.html" with href=pos_url variant="primary" icon="point_of_sale" class="header-pos-link" title="شاشة البيع" %}<span class="dash-quicklink-label">شاشة البيع</span>{% endcomponent %}
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+{% endif %}

@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from unfold.admin import ModelAdmin, TabularInline
 
 from core.admin_mixins import (AuditAdminMixin, CancellableAdminMixin, LockedAfterSaveInlineMixin,
@@ -29,7 +30,7 @@ class SaleAdmin(DocumentAdmin):
     fields = ['branch', 'kind', 'customer', 'date', 'discount', 'paid_at_sale', 'total', 'note']
     readonly_fields = ['total']
     autocomplete_fields = ['customer']
-    list_display = ['number', 'date', 'branch', 'kind', 'customer', 'total', 'paid_at_sale', 'status_badge',
+    list_display = ['number', 'date', 'branch', 'kind_badge', 'customer', 'total', 'paid_at_sale', 'status_badge',
                     'created_by']
     list_filter = ['status', 'kind', 'branch', 'date']
     search_fields = ['customer__name', 'note']
@@ -45,13 +46,24 @@ class SaleAdmin(DocumentAdmin):
         الفعّالة فقط، واقتراح السعر. زر "فاتورة جديدة (شاشة البيع)" في القائمة بديل زر الإضافة."""
         return False
 
+    @admin.display(description='نوع البيع', ordering='kind')
+    def kind_badge(self, obj):
+        # على الحساب كهرماني (دين على الزبون)، والكاش محايد
+        variant = 'warning' if obj.kind == Sale.Kind.CREDIT else 'neutral'
+        return format_html('<span class="dash-badge dash-badge-{}">{}</span>', variant, obj.get_kind_display())
+
     @admin.display(description='الفاتورة')
     def document_links(self, obj):
+        """أزرار أيقونات مع تلميح (title) واسم مقروء لقارئ الشاشة (aria-label)."""
+        button = ('<a href="{}" class="dash-icon-btn" title="{}" aria-label="{}"{}>'
+                  '<span class="material-symbols-outlined" aria-hidden="true">{}</span></a>')
+        new_tab = mark_safe(' target="_blank" rel="noopener"')
         return format_html(
-            '<a href="{}">عرض</a> · <a href="{}" target="_blank" rel="noopener">A4</a> · '
-            '<a href="{}" target="_blank" rel="noopener">80mm</a>',
-            reverse('sales:detail', args=[obj.pk]), reverse('sales:print_a4', args=[obj.pk]),
-            reverse('sales:print_receipt', args=[obj.pk]),
+            '<span class="dash-icon-group">' + button * 3 + '</span>',
+            reverse('sales:detail', args=[obj.pk]), 'عرض الفاتورة', 'عرض الفاتورة', '', 'visibility',
+            reverse('sales:print_a4', args=[obj.pk]), 'طباعة A4', 'طباعة A4', new_tab, 'print',
+            reverse('sales:print_receipt', args=[obj.pk]), 'إيصال 80mm', 'إيصال 80mm', new_tab,
+            'receipt',
         )
 
     def get_list_display(self, request):
