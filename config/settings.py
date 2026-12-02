@@ -215,6 +215,8 @@ UNFOLD = {
         'search_callback': 'core.dashboard.command_search',
         'show_history': True,
     },
+    # مؤشرات الرئيسية (KPI) حسب صلاحيات المستخدم وفروعه
+    'DASHBOARD_CALLBACK': 'core.dashboard.dashboard_callback',
     'SIDEBAR': {
         'show_search': True,
         'show_all_applications': False,

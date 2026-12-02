@@ -52,12 +52,13 @@ class AuditLogAdmin(PlainReadonlyRelationsMixin, ModelAdmin):
 
 
 class AssignedBranchInline(TabularInline):
-    """الفروع المسندة للمستخدم في صفحته. تقيّد دور "مشاهد المخزن فقط" (Group: warehouse_viewer) فقط.
+    """الفروع المسندة للمستخدم في صفحته. تحدّد ما يراه من لا يملك "كل الفروع" (catalog.view_all_branches):
+    أرقام الرئيسية (core/kpis.py)، وكل ما يراه دور "مشاهد المخزن فقط" (core/permissions.py).
     تعديلها يتطلب صلاحية تعديل الفروع (catalog.change_branch)، كقاعدة Django لجداول الربط."""
     model = Branch.users.through
     extra = 1
     verbose_name = 'فرع مسند'
-    verbose_name_plural = 'الفروع المسندة (لدور مشاهد المخزن)'
+    verbose_name_plural = 'الفروع المسندة (ما يراه في الرئيسية والمخزون من لا يملك صلاحية كل الفروع)'
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         # جدول الربط المولّد تلقائيًا يسمّي العمود باسم النموذج بالإنجليزية ("Branch")

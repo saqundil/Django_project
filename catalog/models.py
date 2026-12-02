@@ -1,7 +1,9 @@
 import re
+from decimal import Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
 
 from core.text import normalize_arabic
@@ -37,6 +39,8 @@ class Branch(models.Model):
         verbose_name = 'فرع'
         verbose_name_plural = 'الفروع'
         ordering = ['name']
+        # من لا يملكها يرى في الرئيسية أرقام فروعه المسندة فقط (users أعلاه). core/kpis.py: dashboard_branch_ids
+        permissions = [('view_all_branches', 'يرى أرقام كل الفروع في الرئيسية')]
 
     def __str__(self):
         return self.name
@@ -49,6 +53,11 @@ class Product(models.Model):
     category = models.CharField('الفئة', max_length=100, blank=True)
     unit = models.CharField('الوحدة', max_length=30, default='لوح')
     default_price = models.DecimalField('السعر الافتراضي', max_digits=12, decimal_places=3, default=0)
+    reorder_level = models.DecimalField(
+        'حد إعادة الطلب', max_digits=12, decimal_places=3, default=0,
+        validators=[MinValueValidator(Decimal('0'), 'القيمة لا يمكن أن تكون سالبة.')],
+        help_text='حين يصل رصيد الصنف في فرع إلى هذا الحد أو أقل يظهر في الرئيسية "قارب النفاد". 0 = بلا تنبيه.',
+    )
     is_active = models.BooleanField('فعّال', default=True)
     notes = models.TextField('ملاحظات', blank=True)
 

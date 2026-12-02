@@ -128,3 +128,59 @@ def command_search(request, search_term):
                     icon=MODEL_ICONS.get(label, 'data_object'),
                 ))
     return results
+
+
+# ---------------------------------------------------------------- الرئيسية: المؤشرات (KPI)
+
+def dashboard_callback(request, context):
+    """settings.UNFOLD['DASHBOARD_CALLBACK']: يضيف للرئيسية (sales/templates/admin/sales/index_with_pos.html)
+    المؤشرات التي يحقّ للمستخدم رؤيتها فقط. الحساب في core/kpis.py.
+
+      مبيعات اليوم، الرسم، آخر الفواتير   ← sales.view_sale، ضمن نطاق فروعه
+      المقبوضات                          ← أجزاء المبيعات بـ view_sale، والدفعات بـ sales.view_payment
+      الذمم وأعلى 5                      ← كل الفروع (view_all_branches) و catalog.view_customer
+      الأصناف النافدة وقاربت النفاد      ← inventory.view_stockmovement، ضمن نطاق فروعه
+    """
+    from core import kpis
+
+    user = request.user
+    scope = kpis.branch_scope(user, request.GET.get('branch'))
+    can = {
+        'sales': user.has_perm('sales.view_sale'),
+        'payments': user.has_perm('sales.view_payment'),
+        'receivables': scope.sees_all and (user.has_perm('catalog.view_customer')
+                                           or user.has_perm('catalog.change_customer')),
+        'stock': user.has_perm('inventory.view_stockmovement'),
+        'customers': user.has_perm('catalog.view_customer') or user.has_perm('catalog.change_customer'),
+    }
+    # كل المفاتيح صريحة (None افتراضيًا): المتغير الناقص في القالب نص فارغ، و'' is not None صحيح
+    data = {'scope': scope, 'can': can, 'today': None, 'sales': None, 'chart': None, 'chart_days': None,
+            'latest': None, 'payments': None, 'cash_in_drawer': None, 'stock': None, 'receivables': None}
+    if not scope.empty:
+        from django.utils import timezone
+        today = timezone.localdate()
+        data['today'] = today
+        if can['sales']:
+            data['sales'] = kpis.sales_today(scope, today)
+            days = kpis.sales_last_days(scope, today)
+            data['chart_days'] = days
+            data['chart'] = {   # للرسم عبر json_script (core/static/core/dashboard-chart.js)
+                'labels': [d['date'].isoformat() for d in days],
+                'cash': [float(d['cash']) for d in days],
+                'credit': [float(d['credit']) for d in days],
+            }
+            data['latest'] = kpis.latest_sales(scope)
+        if can['payments']:
+            data['payments'] = kpis.payments_today(scope, today)
+        if can['sales'] or can['payments']:
+            # "نقدًا في الصندوق": كاش المبيعات + المدفوع عند البيع (لا طريقة دفع له في الفاتورة، فيُحتسب نقدًا)
+            # + الدفعات النقدية. الشيكات والتحويلات بنود منفصلة. كل جزء فقط لمن يملك صلاحيته.
+            sales, payments = data.get('sales'), data.get('payments')
+            data['cash_in_drawer'] = ((sales['cash'] + sales['paid_at_sale']) if sales else 0) + \
+                (payments['cash'] if payments else 0)
+        if can['stock']:
+            data['stock'] = kpis.stock_alerts(scope)
+    if can['receivables']:
+        data['receivables'] = kpis.receivables()
+    context['kpi'] = data
+    return context
