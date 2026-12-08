@@ -4,8 +4,8 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from unfold.admin import ModelAdmin, TabularInline
 
-from core.admin_mixins import (AuditAdminMixin, CancellableAdminMixin, LockedAfterSaveInlineMixin,
-                               PlainReadonlyRelationsMixin)
+from core.admin_mixins import (ActiveChoicesMixin, AuditAdminMixin, CancellableAdminMixin,
+                               LockedAfterSaveInlineMixin, PlainReadonlyRelationsMixin)
 from inventory.admin import DocumentAdmin, RelatedIconsMixin
 
 from .models import Payment, Sale, SaleItem, SaleReturn, SaleReturnItem
@@ -75,8 +75,9 @@ class SaleAdmin(DocumentAdmin):
 
 
 @admin.register(Payment)
-class PaymentAdmin(PlainReadonlyRelationsMixin, CancellableAdminMixin, AuditAdminMixin, RelatedIconsMixin,
-                   ModelAdmin):
+class PaymentAdmin(ActiveChoicesMixin, PlainReadonlyRelationsMixin, CancellableAdminMixin, AuditAdminMixin,
+                   RelatedIconsMixin, ModelAdmin):
+    # الفرع المستلِم من الفروع الفعّالة فقط (ActiveChoicesMixin). الزبون غير المقيّد: زبون معطّل قد يسدّد دينًا قديمًا.
     # الدفعة المحفوظة للقراءة فقط؛ التصحيح بالإلغاء ثم دفعة جديدة (docs/FIXES.md البند 6)
     read_only_after_save = True
     related_add_fields = ('customer',)

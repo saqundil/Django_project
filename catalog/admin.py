@@ -44,6 +44,19 @@ class ProductAdmin(NoHistoryForWarehouseViewerMixin, ArabicSearchMixin, AuditAdm
             fields = [f for f in fields if f not in self.hidden_from_warehouse_viewer]
         return fields
 
+    # بحث الأصناف في بنود السندات والتحويلات والجرد: الفعّالة فقط (M6)، كالقوائم في core/admin_mixins.py:
+    # ActiveChoicesMixin. (app_label, model_name) هو النموذج صاحب الحقل كما يرسله autocomplete.
+    ACTIVE_ONLY_AUTOCOMPLETE = {('inventory', 'receiptitem'), ('inventory', 'transferitem'),
+                                ('inventory', 'stockcountitem')}
+
+    def get_search_results(self, request, queryset, search_term):
+        queryset, may_have_duplicates = super().get_search_results(request, queryset, search_term)
+        match = getattr(request, 'resolver_match', None)
+        source = (request.GET.get('app_label'), request.GET.get('model_name'))
+        if match and match.url_name == 'autocomplete' and source in self.ACTIVE_ONLY_AUTOCOMPLETE:
+            queryset = queryset.filter(is_active=True)
+        return queryset, may_have_duplicates
+
     def change_view(self, request, object_id, form_url='', extra_context=None):
         """المشاهد يرى في صفحة الصنف رصيده في فروعه المسندة."""
         extra_context = dict(extra_context or {})

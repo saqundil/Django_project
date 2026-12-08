@@ -7,7 +7,7 @@ from django.utils.formats import localize
 from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
 
-from core.admin_mixins import (AuditAdminMixin, BranchScopedAdminMixin, CancellableAdminMixin,
+from core.admin_mixins import (ActiveChoicesMixin, AuditAdminMixin, BranchScopedAdminMixin, CancellableAdminMixin,
                                LockedAfterSaveInlineMixin, PlainReadonlyRelationsMixin)
 
 from .models import Receipt, ReceiptItem, StockCount, StockCountItem, StockMovement, Transfer, TransferItem
@@ -85,8 +85,8 @@ class StockMovementAdmin(PlainReadonlyRelationsMixin, BranchScopedAdminMixin, Mo
         return False
 
 
-class DocumentAdmin(PlainReadonlyRelationsMixin, BranchScopedAdminMixin, CancellableAdminMixin, AuditAdminMixin,
-                    RelatedIconsMixin, ModelAdmin):
+class DocumentAdmin(ActiveChoicesMixin, PlainReadonlyRelationsMixin, BranchScopedAdminMixin, CancellableAdminMixin,
+                    AuditAdminMixin, RelatedIconsMixin, ModelAdmin):
     """سلوك مشترك للمستندات: تسجيل من أدخلها، وتسجيل حركاتها بعد حفظ البنود،
     وسجل التعديلات، والإلغاء."""
     post_function = None
@@ -107,8 +107,8 @@ class DocumentAdmin(PlainReadonlyRelationsMixin, BranchScopedAdminMixin, Cancell
         return False  # الإلغاء سيأتي في خطوة لاحقة، والحذف يترك حركات يتيمة
 
 
-class ReceiptItemInline(PlainReadonlyRelationsMixin, LockedAfterSaveInlineMixin, RelatedIconsMixin,
-                        TabularInline):
+class ReceiptItemInline(ActiveChoicesMixin, PlainReadonlyRelationsMixin, LockedAfterSaveInlineMixin,
+                        RelatedIconsMixin, TabularInline):
     model = ReceiptItem
     extra = 3
     min_num = 1
@@ -142,8 +142,8 @@ class TransferItemFormSet(BaseInlineFormSet):
             raise ValidationError(shortages)
 
 
-class TransferItemInline(PlainReadonlyRelationsMixin, LockedAfterSaveInlineMixin, RelatedIconsMixin,
-                         TabularInline):
+class TransferItemInline(ActiveChoicesMixin, PlainReadonlyRelationsMixin, LockedAfterSaveInlineMixin,
+                         RelatedIconsMixin, TabularInline):
     model = TransferItem
     formset = TransferItemFormSet
     extra = 3
@@ -183,8 +183,8 @@ class StockCountItemFormSet(BaseInlineFormSet):
             super().clean()
 
 
-class StockCountItemInline(PlainReadonlyRelationsMixin, LockedAfterSaveInlineMixin, RelatedIconsMixin,
-                           TabularInline):
+class StockCountItemInline(ActiveChoicesMixin, PlainReadonlyRelationsMixin, LockedAfterSaveInlineMixin,
+                           RelatedIconsMixin, TabularInline):
     model = StockCountItem
     formset = StockCountItemFormSet
     extra = 5
@@ -205,8 +205,3 @@ class StockCountAdmin(DocumentAdmin):
     list_display = ['number', 'date', 'kind', 'branch', 'note', 'status_badge', 'created_by']
     list_filter = ['status', 'kind', 'branch', 'date']
     search_fields = ['note']
-
-    def formfield_for_foreignkey(self, db_field, request, **kwargs):
-        if db_field.name == 'branch':
-            kwargs['queryset'] = db_field.related_model.objects.filter(is_active=True)
-        return super().formfield_for_foreignkey(db_field, request, **kwargs)

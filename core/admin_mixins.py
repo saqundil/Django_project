@@ -125,6 +125,20 @@ class NoHistoryForWarehouseViewerMixin:
         return super().change_view(request, object_id, form_url, extra_context)
 
 
+class ActiveChoicesMixin:
+    """في نماذج الإدخال (السندات والتحويلات والجرد والدفعات): الفروع والأصناف الفعّالة فقط في القوائم المنسدلة،
+    والمرسَل منها غير الفعّال يُرفض ("انتق خياراً صحيحاً"). M6 في تقرير الفحص.
+    في الإدارة لا في النموذج (limit_choices_to): ذاك كان سيُخفي الفرع المغلق من فلاتر القوائم أيضًا، فلا تُفلتر
+    سنداته القديمة. بحث الأصناف (autocomplete) يُقصر في catalog/admin.py: ProductAdmin.get_search_results."""
+    active_only_models = ('catalog.Branch', 'catalog.Product')
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        model = db_field.related_model
+        if model._meta.label in self.active_only_models and 'queryset' not in kwargs:
+            kwargs['queryset'] = model._default_manager.filter(is_active=True)
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+
 class BranchScopedAdminMixin(NoHistoryForWarehouseViewerMixin):
     """يقصر القائمة وصفحات التفاصيل على فروع المستخدم إن كان "مشاهد المخزن فقط"، وبقية الأدوار بلا تغيير.
     صفحة تفاصيل سجل من فرع آخر لا تُفتح، لأن Django يجلب السجل عبر get_queryset.
