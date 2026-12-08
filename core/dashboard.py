@@ -75,6 +75,7 @@ def sidebar_navigation(request):
             'title': 'الإعدادات والنظام',
             'collapsible': True,
             'items': [
+                _model_item('بيانات الشركة', 'business', 'core', 'companysettings'),
                 _model_item('الفروع', 'store', 'catalog', 'branch'),
                 _model_item('المستخدمون', 'person', 'auth', 'user'),
                 _model_item('المجموعات والأدوار', 'shield_person', 'auth', 'group'),
@@ -91,7 +92,7 @@ MODEL_ICONS = {
     'sales.sale': 'receipt_long', 'sales.payment': 'payments', 'catalog.customer': 'group',
     'catalog.product': 'inventory_2', 'catalog.branch': 'store', 'inventory.receipt': 'move_to_inbox',
     'inventory.transfer': 'swap_horiz', 'inventory.stockcount': 'fact_check', 'inventory.stockmovement': 'sync_alt', 'auth.user': 'person',
-    'auth.group': 'shield_person', 'core.auditlog': 'history',
+    'auth.group': 'shield_person', 'core.auditlog': 'history', 'core.companysettings': 'business',
 }
 PER_MODEL = 10
 

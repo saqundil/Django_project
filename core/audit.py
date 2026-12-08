@@ -10,9 +10,10 @@ from django.contrib.contenttypes.models import ContentType
 from .models import AuditLog
 
 # حقول لا تدخل في المقارنة: المعرّف، ومن أدخل ومتى، وحقول الإلغاء (للإلغاء سجل خاص به)،
-# ومجموع البند لأنه محسوب من الكمية والسعر، والاسم الموحَّد للبحث لأنه مشتق من الاسم.
+# ومجموع البند لأنه محسوب من الكمية والسعر، والاسم الموحَّد للبحث لأنه مشتق من الاسم،
+# والشعار (بيانات ثنائية؛ اسم ملفه logo_name يُسجَّل)، ووقت آخر تعديل لأنه يتغيّر مع كل حفظ.
 SKIP_FIELDS = {'id', 'created_at', 'created_by', 'status', 'cancelled_at', 'cancelled_by',
-               'cancel_reason', 'line_total', 'search_name'}
+               'cancel_reason', 'line_total', 'search_name', 'logo', 'logo_type', 'updated_at'}
 
 
 def _value(obj, field):

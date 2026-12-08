@@ -14,9 +14,11 @@
   </div>
   <div class="paper">
     <div class="center">
+      {% if company.logo_data_uri %}<img class="logo" src="{{ company.logo_data_uri }}" alt="">{% endif %}
       <h1>{{ company.name }}</h1>
-      <div class="small">{{ company.address }}</div>
-      <div class="small">هاتف: <span class="num">{{ company.phone }}</span></div>
+      {% if company.address %}<div class="small">{{ company.address }}</div>{% endif %}
+      {% if company.phone %}<div class="small">هاتف: <span class="num">{{ company.phone }}</span></div>{% endif %}
+      {% if company.tax_number %}<div class="small">الرقم الضريبي: <span class="num">{{ company.tax_number }}</span></div>{% endif %}
     </div>
     <hr>
     {% if sale.is_cancelled %}<div class="cancelled-stamp">ملغاة</div>{% endif %}
@@ -47,7 +49,7 @@
     <hr>
     <div class="small">أدخلها: {{ sale.created_by|default:"—" }}</div>
     <div class="small">توقيع المستلم: ....................</div>
-    <div class="center small" style="margin-top:2mm;">شكرًا لتعاملكم معنا</div>
+    {% if company.invoice_footer %}<div class="center small" style="margin-top:2mm;">{{ company.invoice_footer|linebreaksbr }}</div>{% endif %}
   </div>
   <script src="{% static 'sales/print.js' %}"></script>
 </body>

@@ -7,7 +7,6 @@ import uuid
 from decimal import Decimal
 from functools import wraps
 
-from django.conf import settings
 from django.contrib import admin, messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import ValidationError
@@ -22,7 +21,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from catalog.models import Branch, Customer, Product, normalize_phone
 from core import audit
-from core.models import AuditLog
+from core.models import AuditLog, CompanySettings
 from core.text import search_words_q
 from inventory.services import stock_balance
 
@@ -385,7 +384,7 @@ def _sale_context(request, pk):
         'is_credit': credit,
         'remaining': sale.total - sale.paid_at_sale if credit else None,
         'balance_after': balance_after_sale(sale),
-        'company': settings.COMPANY_INFO,
+        'company': CompanySettings.load(),
         'admin_url': _admin_url(request.user, sale.pk),
     }
 

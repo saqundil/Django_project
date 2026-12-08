@@ -30,6 +30,7 @@ from django.urls.exceptions import NoReverseMatch
 from django.utils import timezone
 
 from catalog.models import Branch, Customer, Product
+from core.models import CompanySettings
 from inventory.models import Receipt, ReceiptItem, StockMovement, Transfer, TransferItem
 from inventory.services import add_opening_stock, post_receipt, post_transfer
 from sales.models import Payment, Sale, SaleItem
@@ -71,6 +72,7 @@ STAFF_ONLY_MANUAL = {'inventory:stock', 'inventory:stock_print', 'inventory:stoc
 # عمليات لا يجب أن يصل إليها أحد، ولا حتى superuser (سياسة المشروع: سجلات مالية/تدقيق لا تُحذف ولا تُضاف يدويًا)
 NEVER = {
     'core_auditlog_add', 'core_auditlog_delete',
+    'core_companysettings_add', 'core_companysettings_delete',   # سجل واحد يُعدّل فقط
     'inventory_stockmovement_add', 'inventory_stockmovement_delete',
     'inventory_receipt_delete', 'inventory_transfer_delete',
     'sales_sale_delete', 'sales_payment_delete',
@@ -226,6 +228,7 @@ class AuditData(TestCase):
             ('auth', 'group'): self.group,
             ('auth', 'user'): self.users['superuser'],
             ('core', 'auditlog'): self.auditlog,
+            ('core', 'companysettings'): CompanySettings.load(),
             ('catalog', 'branch'): self.b1,
             ('catalog', 'product'): self.product,
             ('catalog', 'customer'): self.customer,
@@ -481,7 +484,8 @@ class AuditGuardTests(AuditData):
             apps.add(opts.app_label)
             with self.subTest(model=opts.label):
                 base = f'admin:{opts.app_label}_{opts.model_name}'
-                self.assertEqual(client.get(reverse(f'{base}_changelist')).status_code, 200)
+                # follow: قائمة بيانات الشركة (سجل واحد) تحوّل إلى صفحة السجل نفسه
+                self.assertEqual(client.get(reverse(f'{base}_changelist'), follow=True).status_code, 200)
                 if model_admin.has_add_permission(request):
                     self.assertEqual(client.get(reverse(f'{base}_add')).status_code, 200)
                 obj = self.object_for(opts.app_label, opts.model_name)

@@ -15,9 +15,13 @@
   <div class="sheet">
     <div class="head">
       <div class="company">
-        <h1>{{ company.name }}</h1>
-        <div>{{ company.address }}</div>
-        <div>هاتف: <span class="num">{{ company.phone }}</span></div>
+        {% if company.logo_data_uri %}<img class="logo" src="{{ company.logo_data_uri }}" alt="">{% endif %}
+        <div>
+          <h1>{{ company.name }}</h1>
+          {% if company.address %}<div>{{ company.address }}</div>{% endif %}
+          {% if company.phone %}<div>هاتف: <span class="num">{{ company.phone }}</span></div>{% endif %}
+          {% if company.tax_number %}<div>الرقم الضريبي: <span class="num">{{ company.tax_number }}</span></div>{% endif %}
+        </div>
       </div>
       <div class="doc-title">
         <h2>فاتورة بيع</h2>
@@ -74,6 +78,7 @@
       <div>توقيع المستلم</div>
       <div>اسم المستلم</div>
     </div>
+    {% if company.invoice_footer %}<div class="footer-note">{{ company.invoice_footer|linebreaksbr }}</div>{% endif %}
   </div>
   <script src="{% static 'sales/print.js' %}"></script>
 </body>

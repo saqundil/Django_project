@@ -1,3 +1,5 @@
+import base64
+
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.core.serializers.json import DjangoJSONEncoder
@@ -59,3 +61,68 @@ class AuditLog(models.Model):
 
     def __str__(self):
         return f'{self.get_action_display()} - {self.object_repr}'
+
+
+# صيغ الشعار المقبولة: (بداية الملف، النوع). يُعرف النوع من محتوى الملف لا من اسمه.
+# SVG مرفوض عمدًا: قد يحتوي سكربتات.
+LOGO_SIGNATURES = (
+    (b'\x89PNG\r\n\x1a\n', 'image/png'),
+    (b'\xff\xd8\xff', 'image/jpeg'),
+    (b'GIF87a', 'image/gif'),
+    (b'GIF89a', 'image/gif'),
+)
+LOGO_MAX_BYTES = 300 * 1024
+
+
+def detect_logo_type(data):
+    """نوع الصورة من أول بايتات الملف، أو None إن لم تكن PNG أو JPEG أو GIF أو WebP."""
+    for signature, content_type in LOGO_SIGNATURES:
+        if data.startswith(signature):
+            return content_type
+    if len(data) >= 12 and data[:4] == b'RIFF' and data[8:12] == b'WEBP':
+        return 'image/webp'
+    return None
+
+
+class CompanySettings(models.Model):
+    """بيانات الشركة في رأس الفواتير المطبوعة (A4 والإيصال 80mm): سجل واحد فقط، يُعدَّل من اللوحة.
+    H4 في تقرير الفحص: كانت قيمًا مؤقتة مكتوبة في config/settings.py.
+
+    الشعار يُحفظ في قاعدة البيانات نفسها (لا ملفًا على القرص): يدخل في النسخة الاحتياطية تلقائيًا، ولا يحتاج
+    إعداد خدمة ملفات مع waitress، ويُطبع داخل iframe الإيصال بلا طلب إضافي (data URI)."""
+    SINGLETON_PK = 1
+
+    name = models.CharField('اسم الشركة', max_length=150)
+    phone = models.CharField('الهاتف', max_length=100, blank=True)
+    address = models.CharField('العنوان', max_length=255, blank=True)
+    tax_number = models.CharField('الرقم الضريبي', max_length=50, blank=True)
+    invoice_footer = models.TextField('نص أسفل الفاتورة', blank=True, default='شكرًا لتعاملكم معنا',
+                                      help_text='يظهر أسفل الفاتورة A4 والإيصال، مثل شروط الإرجاع أو عبارة شكر.')
+    logo = models.BinaryField('الشعار', null=True, blank=True, editable=False)
+    logo_type = models.CharField('نوع الشعار', max_length=20, blank=True, editable=False)
+    logo_name = models.CharField('ملف الشعار', max_length=255, blank=True, editable=False)
+    updated_at = models.DateTimeField('آخر تعديل', auto_now=True)
+
+    class Meta:
+        verbose_name = 'بيانات الشركة'
+        verbose_name_plural = 'بيانات الشركة'
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        self.pk = self.SINGLETON_PK   # سجل واحد دائمًا
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        """السجل الوحيد؛ يُنشأ أول مرة باسم settings.COMPANY_DEFAULT_NAME."""
+        obj, _ = cls.objects.get_or_create(pk=cls.SINGLETON_PK, defaults={'name': settings.COMPANY_DEFAULT_NAME})
+        return obj
+
+    @property
+    def logo_data_uri(self):
+        """الشعار كـ data:image/...;base64 للقوالب، أو '' بلا شعار. النوع من detect_logo_type فقط."""
+        if not self.logo or self.logo_type not in {t for _, t in LOGO_SIGNATURES} | {'image/webp'}:
+            return ''
+        return f'data:{self.logo_type};base64,{base64.b64encode(bytes(self.logo)).decode("ascii")}'

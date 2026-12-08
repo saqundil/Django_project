@@ -39,6 +39,7 @@ from django.urls import Resolver404, URLResolver, get_resolver, resolve, reverse
 from django.utils import timezone
 
 from catalog.models import Branch, Customer, Product
+from core.models import CompanySettings
 from core.services import cancel_document
 from inventory.models import (Receipt, ReceiptItem, StockCount, StockCountItem, StockMovement, Transfer,
                               TransferItem)
@@ -131,6 +132,7 @@ def build_data():
 
     counts = []
     for branch in (b1, b2):
+        CompanySettings.load()   # موجود قبل الزحف، وإلا أنشأته أول صفحة طباعة فـ"تغيّر" عدد السجلات
         c = StockCount.objects.create(branch=branch, date=today, note='جرد', created_by=keeper)
         StockCountItem.objects.create(count=c, product=products[1], counted_qty=Decimal('90'))
         post_stock_count(c)
@@ -370,7 +372,7 @@ class NavData(TestCase):
             'catalog/branch': d['branches'][0], 'catalog/product': d['products'][0],
             'catalog/customer': d['customers'][0], 'inventory/stockmovement': StockMovement.objects.first(),
             'inventory/receipt': d['receipts'][0], 'inventory/transfer': d['transfers'][0],
-            'inventory/stockcount': d['counts'][0],
+            'inventory/stockcount': d['counts'][0], 'core/companysettings': CompanySettings.load(),
             'sales/sale': d['sales'][0], 'sales/payment': d['payments'][0],
         }
         from core.models import AuditLog
@@ -417,6 +419,8 @@ ORPHAN_EXCEPTIONS = [
     ('admin:inventory_stockmovement_delete', f'{FORBIDDEN_REASON}: الحركات لا تُحذف يدويًا (inventory/admin.py)'),
     ('admin:inventory_receipt_delete', f'{FORBIDDEN_REASON}: المستند يُلغى ولا يُحذف (DocumentAdmin)'),
     ('admin:inventory_transfer_delete', f'{FORBIDDEN_REASON}: المستند يُلغى ولا يُحذف (DocumentAdmin)'),
+    ('admin:core_companysettings_add', f'{FORBIDDEN_REASON}: بيانات الشركة سجل واحد يُعدّل فقط (core/admin.py)'),
+    ('admin:core_companysettings_delete', f'{FORBIDDEN_REASON}: بيانات الشركة لا تُحذف (core/admin.py)'),
     ('admin:inventory_stockcount_delete', f'{FORBIDDEN_REASON}: المستند يُلغى ولا يُحذف (DocumentAdmin)'),
     ('admin:sales_sale_delete', f'{FORBIDDEN_REASON}: الفاتورة تُلغى ولا تُحذف (DocumentAdmin)'),
     ('admin:sales_payment_delete', f'{FORBIDDEN_REASON}: الدفعة تُلغى ولا تُحذف (PaymentAdmin)'),

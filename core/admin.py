@@ -1,18 +1,22 @@
+from django import forms
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import GroupAdmin as BaseGroupAdmin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import Group
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import redirect
 from django.urls import NoReverseMatch, reverse
 from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
+from unfold.widgets import UnfoldAdminFileFieldWidget, UnfoldBooleanWidget
 
 from . import audit
 from catalog.models import Branch
 
-from .admin_mixins import PlainReadonlyRelationsMixin
-from .models import AuditLog
+from .admin_mixins import AuditAdminMixin, PlainReadonlyRelationsMixin
+from .models import LOGO_MAX_BYTES, AuditLog, CompanySettings, detect_logo_type
 
 
 @admin.register(AuditLog)
@@ -115,3 +119,67 @@ class UserAdmin(ArabicPermissionLabelsMixin, BaseUserAdmin, ModelAdmin):
 @admin.register(Group)
 class GroupAdmin(ArabicPermissionLabelsMixin, BaseGroupAdmin, ModelAdmin):
     pass
+
+
+class CompanySettingsForm(forms.ModelForm):
+    """بيانات الشركة مع رفع الشعار: يُقبل PNG أو JPEG أو WebP أو GIF حتى 300KB، والنوع يُعرف من محتوى الملف."""
+    logo_upload = forms.FileField(
+        label='شعار جديد', required=False, widget=UnfoldAdminFileFieldWidget,
+        help_text='PNG أو JPEG أو WebP أو GIF، حتى 300 كيلوبايت. يُفضَّل بخلفية بيضاء، فالإيصال الحراري يطبع بالأبيض والأسود.')
+    remove_logo = forms.BooleanField(label='حذف الشعار الحالي', required=False, widget=UnfoldBooleanWidget)
+
+    class Meta:
+        model = CompanySettings
+        fields = ['name', 'phone', 'address', 'tax_number', 'invoice_footer']
+
+    def clean_logo_upload(self):
+        upload = self.cleaned_data.get('logo_upload')
+        if not upload:
+            return None
+        if upload.size > LOGO_MAX_BYTES:
+            raise forms.ValidationError(f'حجم الشعار {upload.size // 1024} كيلوبايت، والحد 300 كيلوبايت. صغّر الصورة.')
+        data = upload.read()
+        content_type = detect_logo_type(data)
+        if content_type is None:
+            raise forms.ValidationError('الملف ليس صورة PNG أو JPEG أو WebP أو GIF.')
+        return {'data': data, 'type': content_type, 'name': upload.name[:255]}
+
+    def save(self, commit=True):
+        obj = super().save(commit=False)
+        logo = self.cleaned_data.get('logo_upload')
+        if logo:
+            obj.logo, obj.logo_type, obj.logo_name = logo['data'], logo['type'], logo['name']
+        elif self.cleaned_data.get('remove_logo'):
+            obj.logo, obj.logo_type, obj.logo_name = None, '', ''
+        if commit:
+            obj.save()
+        return obj
+
+
+@admin.register(CompanySettings)
+class CompanySettingsAdmin(AuditAdminMixin, ModelAdmin):
+    """سجل واحد: القائمة تفتح صفحته مباشرة، ولا إضافة ولا حذف. التعديلات في سجل التعديلات."""
+    form = CompanySettingsForm
+    fields = ['name', 'phone', 'address', 'tax_number', 'invoice_footer', 'logo_preview', 'logo_upload',
+              'remove_logo']
+    readonly_fields = ['logo_preview']
+
+    def changelist_view(self, request, extra_context=None):
+        if not self.has_view_or_change_permission(request):
+            raise PermissionDenied
+        obj = CompanySettings.load()
+        return redirect(reverse('admin:core_companysettings_change', args=[obj.pk]))
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description='الشعار الحالي')
+    def logo_preview(self, obj):
+        if obj is None or not obj.logo_data_uri:
+            return 'لا يوجد شعار.'
+        # data URI من بايتات تحققنا من نوعها (detect_logo_type)، لا نص من المستخدم
+        return format_html('<img src="{}" alt="الشعار" style="max-height:80px;max-width:240px;"> <div>{}</div>',
+                           obj.logo_data_uri, obj.logo_name)
