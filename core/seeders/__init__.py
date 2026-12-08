@@ -45,14 +45,13 @@ def clear_seed_data():
     إن أشار سجل حقيقي إلى سجل تجريبي (PROTECT) يُرفع ProtectedError، فيتراجع الحذف كله.
     """
     from django.contrib.auth import get_user_model
-    from django.contrib.auth.models import Group
     from django.contrib.contenttypes.models import ContentType
 
     from core.models import AuditLog
     from inventory.models import Receipt, StockMovement, Transfer
     from sales.models import Payment, Sale
 
-    from .auth import SALES_GROUP, USERS
+    from .auth import USERS
     from .base import MARK
 
     documents = [
@@ -78,11 +77,9 @@ def clear_seed_data():
         deleted.append((label, queryset.count()))
         queryset.delete()
 
-    # 3) المستخدمون والمجموعة؛ عضوياتهم وصلاحياتهم وإسنادهم للفروع تُحذف معهم (CASCADE)
+    # 3) المستخدمون؛ عضوياتهم وصلاحياتهم وإسنادهم للفروع تُحذف معهم (CASCADE).
+    # مجموعات الأدوار لا تُحذف: صارت أدوارًا حقيقية من setup_roles (core/roles.py)، وقد يكون فيها موظفون حقيقيون.
     users = get_user_model().objects.filter(username__in=[u[0] for u in USERS])
     deleted.append(('المستخدمون', users.count()))
     users.delete()
-    groups = Group.objects.filter(name=SALES_GROUP)
-    deleted.append(('المجموعات', groups.count()))
-    groups.delete()
     return deleted

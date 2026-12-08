@@ -3,19 +3,11 @@ from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import Group, Permission
 
 from core.permissions import WAREHOUSE_VIEWER_GROUP
+from core.roles import ROLES, SELLER, apply_role
 
 from .base import Seeder
 
-SALES_GROUP = 'بائع'
-SALES_PERMISSIONS = [
-    ('sales', 'view_sale'), ('sales', 'add_sale'), ('sales', 'view_payment'), ('sales', 'add_payment'),
-    ('catalog', 'view_customer'), ('catalog', 'add_customer'), ('catalog', 'view_product'),
-]
-
-MANAGERS_GROUP = 'مدير'
-# المدير: كل صلاحيات المبيعات والبيانات الأساسية والمخزون، وسجل التعديلات للقراءة، وأرقام كل الفروع في الرئيسية
-MANAGER_APPS = ('sales', 'catalog', 'inventory')
-MANAGER_EXTRA_PERMISSIONS = [('core', 'view_auditlog'), ('catalog', 'view_all_branches')]
+SALES_GROUP = SELLER
 
 # (اسم الدخول، الاسم الأول، اسم العائلة، البريد)
 USERS = [
@@ -31,19 +23,13 @@ def seed_users():
 
 
 class GroupSeeder(Seeder):
-    """auth_group: مجموعة warehouse_viewer موجودة من الـ migration، ونضيف مجموعتي البائع والمدير
-    مع صلاحياتهما (auth_group_permissions). البائع يرى في الرئيسية أرقام فروعه المسندة فقط،
-    والمدير (view_all_branches) يرى كل الفروع."""
+    """auth_group: مجموعة warehouse_viewer موجودة من الـ migration، ومجموعات الأدوار (مدير، محاسب، بائع)
+    كما يُنشئها الأمر setup_roles (core/roles.py)، بلا حذف أي صلاحية."""
 
     def run(self):
         Group.objects.get_or_create(name=WAREHOUSE_VIEWER_GROUP)
-        sales, _ = Group.objects.get_or_create(name=SALES_GROUP)
-        sales.permissions.add(*[Permission.objects.get(content_type__app_label=app, codename=code)
-                                for app, code in SALES_PERMISSIONS])
-        managers, _ = Group.objects.get_or_create(name=MANAGERS_GROUP)
-        managers.permissions.add(*Permission.objects.filter(content_type__app_label__in=MANAGER_APPS))
-        managers.permissions.add(*[Permission.objects.get(content_type__app_label=app, codename=code)
-                                   for app, code in MANAGER_EXTRA_PERMISSIONS])
+        for name in ROLES:
+            apply_role(name)
 
 
 class UserSeeder(Seeder):

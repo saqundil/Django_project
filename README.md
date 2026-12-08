@@ -54,10 +54,27 @@ venv\Scripts\python.exe -m pip install -r requirements.txt
 ```powershell
 venv\Scripts\python.exe manage.py migrate
 venv\Scripts\python.exe manage.py createsuperuser
+venv\Scripts\python.exe manage.py setup_roles
 venv\Scripts\python.exe manage.py collectstatic --noinput
 venv\Scripts\python.exe manage.py check --deploy
 ```
 الأمر الأخير يجب أن ينتهي بـ `System check identified no issues`.
+
+ثم من اللوحة: **الإعدادات والنظام ← بيانات الشركة** (الاسم والشعار والهاتف والعنوان والرقم الضريبي ونص أسفل
+الفاتورة). تظهر في الفاتورة A4 والإيصال.
+
+### 6. الأدوار والموظفون
+`setup_roles` ينشئ ثلاث مجموعات (الصلاحيات بالتفصيل في `core/roles.py`):
+
+| المجموعة | ما يستطيع |
+|---|---|
+| مدير | كل المبيعات والأصناف والمخزون، والإلغاء، والفاتورة بتاريخ قديم بلا حد، وأرقام كل الفروع، وبيانات الشركة، وسجل التعديلات |
+| محاسب | يرى الفواتير والمخزون في كل الفروع، ويسجّل الدفعات ويلغيها، ويدير العملاء. لا يبيع ولا يلغي فاتورة ولا يغيّر الأسعار |
+| بائع | شاشة البيع، وقبض الدفعات، وإضافة عميل. التاريخ حتى 3 أيام للخلف، ولا إلغاء |
+
+لكل موظف: أنشئه من **المستخدمون**، وفعّل **حالة الموظف**، واختر مجموعته، وأسند له فرعه.
+الأمر آمن للتكرار ولا يحذف صلاحية أضفتها يدويًا؛ `setup_roles --reset` يعيد كل مجموعة لصلاحيات دورها تمامًا.
+إدارة المستخدمين للمدير العام (superuser) وحده.
 
 ---
 
@@ -172,6 +189,7 @@ $bin = 'C:\Program Files\PostgreSQL\17\bin'
    ```powershell
    venv\Scripts\python.exe -m pip install -r requirements.txt
    venv\Scripts\python.exe manage.py migrate
+   venv\Scripts\python.exe manage.py setup_roles
    venv\Scripts\python.exe manage.py collectstatic --noinput
    venv\Scripts\python.exe manage.py check --deploy
    ```
