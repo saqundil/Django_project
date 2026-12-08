@@ -98,17 +98,20 @@ def _customer_sum(queryset, field_name, group_by='customer'):
     return Coalesce(Subquery(totals, output_field=MONEY), ZERO, output_field=MONEY)
 
 
-def customers_with_balance():
-    """كل زبون مع رصيده في نفس الاستعلام، بمعادلة customer_balance: افتتاحي + فواتير الحساب النشطة
-    − المدفوع عند البيع − الدفعات النشطة − مرتجعات فواتير الحساب النشطة."""
+def balance_expression():
+    """رصيد الزبون كتعبير SQL داخل نفس الاستعلام، بمعادلة customer_balance: افتتاحي + فواتير الحساب النشطة
+    − المدفوع عند البيع − الدفعات النشطة − مرتجعات فواتير الحساب النشطة. يُستعمل في annotate(balance=...)."""
     credit = Sale.objects.filter(customer=OuterRef('pk'), kind=Sale.Kind.CREDIT, status=Sale.Status.ACTIVE)
     payments = Payment.objects.filter(customer=OuterRef('pk'), status=Payment.Status.ACTIVE)
     returns = SaleReturn.objects.filter(sale__customer=OuterRef('pk'), sale__kind=Sale.Kind.CREDIT,
                                         status=SaleReturn.Status.ACTIVE)
-    return Customer.objects.annotate(balance=(
-        F('opening_balance') + _customer_sum(credit, 'total') - _customer_sum(credit, 'paid_at_sale')
-        - _customer_sum(payments, 'amount') - _customer_sum(returns, 'total', group_by='sale__customer')
-    ))
+    return (F('opening_balance') + _customer_sum(credit, 'total') - _customer_sum(credit, 'paid_at_sale')
+            - _customer_sum(payments, 'amount') - _customer_sum(returns, 'total', group_by='sale__customer'))
+
+
+def customers_with_balance(queryset=None):
+    """الزبائن (أو queryset معطى) مع رصيد كل منهم في استعلام واحد، بلا استعلام لكل زبون."""
+    return (Customer.objects.all() if queryset is None else queryset).annotate(balance=balance_expression())
 
 
 def cash_returns_today(scope, today=None):

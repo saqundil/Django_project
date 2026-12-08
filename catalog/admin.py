@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.contrib import admin
 from django.contrib.admin.utils import unquote
 from django.core.exceptions import PermissionDenied
@@ -106,12 +108,21 @@ class CustomerAdmin(ArabicSearchMixin, AuditAdminMixin, ModelAdmin):
             fields.insert(0, 'opening_balance')
         return fields
 
-    @admin.display(description='الرصيد الحالي')
+    def get_queryset(self, request):
+        """الرصيد محسوب داخل استعلام القائمة نفسه (core/kpis.py: customers_with_balance)، لا استعلام لكل
+        زبون (M2 في تقرير الفحص). ويصير عمود الرصيد قابلًا للترتيب."""
+        from core.kpis import customers_with_balance   # تجنّب استيراد دائري catalog ↔ core
+        return customers_with_balance(super().get_queryset(request))
+
+    @admin.display(description='الرصيد الحالي', ordering='balance')
     def current_balance(self, obj):
         if obj is None or obj.pk is None:
             return '-'
+        balance = getattr(obj, 'balance', None)
+        if balance is None:   # كائن لم يأتِ من get_queryset
+            balance = customer_balance(obj)
         # localize صراحةً: صفحة التعديل تعرض الحقول المحسوبة كنص خام بلا تنسيق، بخلاف القائمة.
-        return localize(customer_balance(obj))
+        return localize(Decimal(balance).quantize(Decimal('0.001')))
 
     @staticmethod
     def _statement_description(row):
