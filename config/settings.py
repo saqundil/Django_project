@@ -15,23 +15,44 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from .env import env_bool, env_list, env_required
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# الأسرار (كلمة مرور قاعدة البيانات...) في ملف .env بجانب manage.py، وهو خارج git. انظر .env.example
+# الأسرار (كلمة مرور قاعدة البيانات، المفتاح السري...) في ملف .env بجانب manage.py، وهو خارج git.
+# انظر .env.example و README.md
 load_dotenv(BASE_DIR / '.env')
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+# ---------------------------------------------------------------- الأمان والتشغيل (من .env)
+# https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-9+l21ww*b5yk3#u3q(53&t+o9x#9r@1-9%6t2di-urv!ahj86^'
+# إلزامي: بدونه لا يعمل النظام. يُولَّد مرة لكل تثبيت (README.md) ولا يوضع في git أبدًا.
+SECRET_KEY = env_required('SECRET_KEY')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# الافتراضي 0 (إنتاج): صفحات الخطأ لا تكشف الكود ولا الإعدادات. DEBUG=1 على جهاز التطوير فقط.
+DEBUG = env_bool('DEBUG', default=False)
 
-ALLOWED_HOSTS = []
+# أسماء أو عناوين الخادم التي يُفتح بها النظام، مفصولة بفواصل. مثال: 192.168.1.10,ocean-server,localhost
+# فارغ مع DEBUG=1 يعني localhost فقط (سلوك Django). فارغ مع DEBUG=0 يرفض كل الطلبات (400).
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS')
+
+# النظام يعمل اليوم على شبكة محلية عبر http بلا HTTPS، فإعدادات HTTPS كلها مطفأة افتراضيًا.
+# USE_HTTPS=1 فقط بعد تركيب شهادة: الكوكيز لا تُرسل إلا عبر https، وكل طلب http يُحوَّل إلى https، و HSTS.
+# تفعيلها والنظام على http يمنع الدخول نهائيًا (المتصفح لا يرسل كوكي الجلسة).
+USE_HTTPS = env_bool('USE_HTTPS', default=False)
+SESSION_COOKIE_SECURE = USE_HTTPS
+CSRF_COOKIE_SECURE = USE_HTTPS
+SECURE_SSL_REDIRECT = USE_HTTPS
+SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30 if USE_HTTPS else 0
+if not USE_HTTPS:
+    # تحذيرات check --deploy عن HTTPS مقصودة على شبكة محلية بلا شهادة، فلا تظهر في كل فحص.
+    # W004: HSTS، W008: التحويل إلى https، W012/W016: كوكي الجلسة و CSRF عبر https فقط.
+    SILENCED_SYSTEM_CHECKS = ['security.W004', 'security.W008', 'security.W012', 'security.W016']
+
+# الجلسة تنتهي بعد 10 ساعات (دوام يوم) بدل أسبوعين، فالجهاز المنسي مفتوحًا لا يبقى مسجّلًا أيامًا
+SESSION_COOKIE_AGE = 60 * 60 * 10
 
 
 # Application definition
@@ -151,11 +172,14 @@ STATIC_URL = 'static/'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# النظام لا يرسل بريدًا. في التطوير تُطبع أي رسالة في الطرفية؛ وفي الإنتاج لا إعداد بريد،
+# فـ check --deploy لا يعترض (mail.E001)، وإن حاول شيء إرسال بريد يفشل ويظهر في السجل بدل أن يضيع بصمت.
+if DEBUG:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
 
 
 # مخرجات اختبارات التدقيق (core/tests_url_audit.py و core/tests_nav_audit.py): تقارير ولقطات تُعاد مع كل تشغيل.
