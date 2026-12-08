@@ -16,7 +16,7 @@ from django.utils import timezone
 
 from catalog.models import Branch, Customer
 from inventory.models import StockMovement
-from sales.models import Payment, Sale
+from sales.models import Payment, Sale, SaleReturn
 
 ALL_BRANCHES_PERM = 'catalog.view_all_branches'
 CHART_DAYS = 30
@@ -93,20 +93,29 @@ def payments_today(scope, today=None):
     )
 
 
-def _customer_sum(queryset, field_name):
-    totals = queryset.values('customer').annotate(s=Sum(field_name)).values('s')[:1]
+def _customer_sum(queryset, field_name, group_by='customer'):
+    totals = queryset.values(group_by).annotate(s=Sum(field_name)).values('s')[:1]
     return Coalesce(Subquery(totals, output_field=MONEY), ZERO, output_field=MONEY)
 
 
 def customers_with_balance():
     """كل زبون مع رصيده في نفس الاستعلام، بمعادلة customer_balance: افتتاحي + فواتير الحساب النشطة
-    − المدفوع عند البيع − الدفعات النشطة."""
+    − المدفوع عند البيع − الدفعات النشطة − مرتجعات فواتير الحساب النشطة."""
     credit = Sale.objects.filter(customer=OuterRef('pk'), kind=Sale.Kind.CREDIT, status=Sale.Status.ACTIVE)
     payments = Payment.objects.filter(customer=OuterRef('pk'), status=Payment.Status.ACTIVE)
+    returns = SaleReturn.objects.filter(sale__customer=OuterRef('pk'), sale__kind=Sale.Kind.CREDIT,
+                                        status=SaleReturn.Status.ACTIVE)
     return Customer.objects.annotate(balance=(
         F('opening_balance') + _customer_sum(credit, 'total') - _customer_sum(credit, 'paid_at_sale')
-        - _customer_sum(payments, 'amount')
+        - _customer_sum(payments, 'amount') - _customer_sum(returns, 'total', group_by='sale__customer')
     ))
+
+
+def cash_returns_today(scope, today=None):
+    """النقد المُعاد للزبائن اليوم: مرتجعات الفواتير الكاش النشطة بتاريخ اليوم، في فرع الفاتورة."""
+    today = today or timezone.localdate()
+    return SaleReturn.objects.filter(scope.q(), status=SaleReturn.Status.ACTIVE, date=today,
+                                     sale__kind=Sale.Kind.CASH).aggregate(total=_sum('total'))['total']
 
 
 def receivables():

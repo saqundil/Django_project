@@ -1,0 +1,80 @@
+{% load static pos_extras %}<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ ret }} — A4</title>
+  <link rel="stylesheet" href="{% static 'sales/print.css' %}">
+</head>
+<body class="a4">
+  <div class="print-toolbar no-print">
+    <button type="button" id="print-now" class="primary">طباعة</button>
+    <button type="button" id="print-close">إغلاق</button>
+    <a href="{% url 'admin:sales_salereturn_change' ret.pk %}" class="back-link">رجوع إلى المرتجع</a>
+  </div>
+  <div class="sheet">
+    <div class="head">
+      <div class="company">
+        {% if company.logo_data_uri %}<img class="logo" src="{{ company.logo_data_uri }}" alt="">{% endif %}
+        <div>
+          <h1>{{ company.name }}</h1>
+          {% if company.address %}<div>{{ company.address }}</div>{% endif %}
+          {% if company.phone %}<div>هاتف: <span class="num">{{ company.phone }}</span></div>{% endif %}
+          {% if company.tax_number %}<div>الرقم الضريبي: <span class="num">{{ company.tax_number }}</span></div>{% endif %}
+        </div>
+      </div>
+      <div class="doc-title">
+        <h2>مرتجع مبيعات</h2>
+        <div class="no">رقم <span class="num">{{ ret.pk }}</span></div>
+      </div>
+    </div>
+
+    {% if ret.is_cancelled %}
+      <div class="cancelled-stamp">ملغى<small>السبب: {{ ret.cancel_reason }}</small></div>
+    {% endif %}
+
+    <div class="meta">
+      <div><span>التاريخ:</span> <b class="num">{{ ret.date }}</b></div>
+      <div><span>الفاتورة الأصلية:</span> <b class="num">{{ sale.pk }}</b> <span class="num">({{ sale.date }})</span></div>
+      <div><span>الفرع:</span> <b>{{ ret.branch }}</b></div>
+      <div><span>الزبون:</span> <b>{% if sale.customer %}<bdi>{{ sale.customer }}</bdi>{% else %}—{% endif %}</b></div>
+      <div><span>طريقة الإرجاع:</span> <b>{{ ret.refund_label }}</b></div>
+      <div><span>أدخله:</span> <b>{{ ret.created_by|default:"—" }}</b></div>
+      <div><span>السبب:</span> <b>{{ ret.reason }}</b></div>
+    </div>
+
+    <table class="lines">
+      <thead><tr><th>#</th><th>الصنف</th><th>الوحدة</th><th class="num">الكمية</th><th class="num">سعر البيع</th><th class="num">القيمة بعد الخصم</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td><bdi>{{ item.product }}</bdi></td>
+            <td>{{ item.product.unit }}</td>
+            <td class="num">{{ item.qty|qty }}</td>
+            <td class="num">{{ item.unit_price|money }}</td>
+            <td class="num">{{ item.line_total|money }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="bottom">
+      <div></div>
+      <table class="sums">
+        <tr class="grand"><td>قيمة المرتجع</td><td class="num">{{ ret.total|money }}</td></tr>
+        {% if balance_after is not None %}
+          <tr><td>رصيد الزبون الآن</td><td class="num">{{ balance_after|money }}</td></tr>
+        {% endif %}
+      </table>
+    </div>
+
+    <div class="sign">
+      <div>توقيع الزبون</div>
+      <div>توقيع الموظف</div>
+    </div>
+    {% if company.invoice_footer %}<div class="footer-note">{{ company.invoice_footer|linebreaksbr }}</div>{% endif %}
+  </div>
+  <script src="{% static 'sales/print.js' %}"></script>
+</body>
+</html>

@@ -1,13 +1,14 @@
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Sum
+from django.utils import timezone
 
 from inventory.models import StockMovement
 from inventory.services import clear_movements, post_movements, stock_balance
 
-from .models import Payment, Sale, SaleItem
+from .models import Payment, Sale, SaleItem, SaleReturn, SaleReturnItem
 
 ZERO = Decimal('0')
 THREE_PLACES = Decimal('0.001')
@@ -71,19 +72,21 @@ def post_sale(sale):
 
 
 def customer_balance(customer):
-    """الرصيد المستحق على الزبون = افتتاحي + فواتير الحساب − المدفوع عند البيع − الدفعات.
-    الفواتير والدفعات الملغاة لا تدخل في الرصيد."""
+    """الرصيد المستحق على الزبون = افتتاحي + فواتير الحساب − المدفوع عند البيع − الدفعات − مرتجعات الحساب.
+    الفواتير والدفعات والمرتجعات الملغاة لا تدخل في الرصيد. (نفس المعادلة في core/kpis.py: customers_with_balance.)"""
     credit_sales = Sale.objects.filter(customer=customer, kind=Sale.Kind.CREDIT,
                                        status=Sale.Status.ACTIVE).aggregate(
         total=Sum('total'), paid=Sum('paid_at_sale'),
     )
     payments = Payment.objects.filter(customer=customer, status=Payment.Status.ACTIVE).aggregate(
         total=Sum('amount'))
+    returns = credit_returns(customer).aggregate(total=Sum('total'))
     balance = (
         customer.opening_balance
         + (credit_sales['total'] or ZERO)
         - (credit_sales['paid'] or ZERO)
         - (payments['total'] or ZERO)
+        - (returns['total'] or ZERO)
     )
     return Decimal(balance).quantize(THREE_PLACES)
 
@@ -124,6 +127,17 @@ def customer_statement(customer):
         entries.append(((payment.date, payment.created_at, 0), payment.date,
                         description, ZERO, credit, {}))
 
+    returns = (SaleReturn.objects.filter(sale__customer=customer, sale__kind=Sale.Kind.CREDIT)
+               .prefetch_related('items__product'))
+    for ret in returns:
+        lines = [(str(item.product), _num(item.qty), _num(item.unit_price)) for item in ret.items.all()]
+        description = f'مرتجع #{ret.pk} من فاتورة #{ret.sale_id}: ' + '، '.join(
+            f'{name} × {qty}' for name, qty, _ in lines)
+        if ret.is_cancelled:
+            description += ' (ملغى)'
+        credit = ZERO if ret.is_cancelled else ret.total
+        entries.append(((ret.date, ret.created_at, 2), ret.date, description, ZERO, credit, {}))
+
     entries.sort(key=lambda entry: entry[0])
 
     balance = customer.opening_balance
@@ -145,3 +159,106 @@ def suggest_price(customer, product):
                   .order_by('-sale__date', '-id')
                   .values_list('unit_price', flat=True).first())
     return product.default_price if last_price is None else last_price
+
+
+# ---------------------------------------------------------------- مرتجع المبيعات (H5)
+
+def credit_returns(customer):
+    """مرتجعات فواتير الحساب النشطة للزبون: كل منها يُنقص رصيده بقيمته."""
+    return SaleReturn.objects.filter(sale__customer=customer, sale__kind=Sale.Kind.CREDIT,
+                                     status=SaleReturn.Status.ACTIVE)
+
+
+def returnable_lines(sale):
+    """بنود الفاتورة مع: الكمية المباعة، والمرتجع منها في مرتجعات نشطة، والمتبقي القابل للإرجاع."""
+    items = list(sale.items.select_related('product').order_by('id'))
+    returned = dict(SaleReturnItem.objects
+                    .filter(sale_item__sale=sale, sale_return__status=SaleReturn.Status.ACTIVE)
+                    .values('sale_item').annotate(q=Sum('qty')).values_list('sale_item', 'q'))
+    return [{'item': item, 'sold': item.qty, 'returned': returned.get(item.pk, ZERO),
+             'available': item.qty - returned.get(item.pk, ZERO)} for item in items]
+
+
+def returned_total(sale):
+    """مجموع قيم المرتجعات النشطة للفاتورة."""
+    return sale.returns.filter(status=SaleReturn.Status.ACTIVE).aggregate(t=Sum('total'))['t'] or ZERO
+
+
+def _refund_value(qty, unit_price, sale_total, subtotal):
+    """قيمة إرجاع كمية من بند: سعر البيع × الكمية، بعد حصة البند من خصم الفاتورة (إجمالي ÷ مجموع البنود)."""
+    if not subtotal:
+        return ZERO
+    return (qty * unit_price * sale_total / subtotal).quantize(THREE_PLACES, rounding=ROUND_HALF_UP)
+
+
+@transaction.atomic
+def create_sale_return(sale, quantities, user, date, reason):
+    """ينشئ مرتجعًا من الفاتورة ويرجع المرتجع. quantities: {رقم بند الفاتورة: الكمية المرتجعة}.
+    يقفل سطر الفاتورة أولًا (select_for_update)، فمرتجعان متزامنان لنفس الفاتورة يُفحصان واحدًا بعد الآخر،
+    ولا يتجاوز مجموعهما المباع. أي خطأ يرفع ValidationError بمفاتيح: date و reason و qty_<رقم البند> و __all__.
+    القيود: الفاتورة نشطة، والتاريخ بين تاريخ الفاتورة واليوم، والسبب مطلوب، وكمية واحدة على الأقل،
+    ولا تتجاوز كمية أي بند المتبقي منه بعد المرتجعات السابقة."""
+    sale = Sale.objects.select_for_update().select_related('branch').get(pk=sale.pk)
+    errors = {}
+    if sale.is_cancelled:
+        raise ValidationError('هذه الفاتورة ملغاة، فلا يمكن الإرجاع منها.')
+    today = timezone.localdate()
+    if date is None:
+        errors['date'] = 'تاريخ الإرجاع مطلوب.'
+    elif date > today:
+        errors['date'] = 'لا يمكن أن يكون تاريخ الإرجاع في المستقبل.'
+    elif date < sale.date:
+        errors['date'] = f'تاريخ الإرجاع قبل تاريخ الفاتورة ({sale.date}).'
+    reason = (reason or '').strip()
+    if not reason:
+        errors['reason'] = 'سبب الإرجاع مطلوب.'
+
+    lines = returnable_lines(sale)
+    subtotal = sum((line['item'].line_total for line in lines), ZERO)
+    chosen = []
+    for line in lines:
+        item = line['item']
+        qty = quantities.get(item.pk) or ZERO
+        if qty < 0:
+            errors[f'qty_{item.pk}'] = 'الكمية لا يمكن أن تكون سالبة.'
+        elif qty > line['available']:
+            errors[f'qty_{item.pk}'] = (
+                f'لا يمكن إرجاع {_num(qty)} {item.product.unit} من "{item.product}": بيع منه {_num(line["sold"])}'
+                + (f' وأُرجع {_num(line["returned"])}' if line['returned'] else '')
+                + f'، فالمتبقي {_num(line["available"])}.')
+        elif qty > 0:
+            chosen.append((item, qty))
+    unknown = set(quantities) - {line['item'].pk for line in lines}
+    if unknown:
+        errors['__all__'] = 'بند لا ينتمي لهذه الفاتورة.'
+    elif not chosen and not errors:
+        errors['__all__'] = 'اكتب كمية مرتجعة لبند واحد على الأقل.'
+    if errors:
+        raise ValidationError(errors)
+
+    values = [_refund_value(qty, item.unit_price, sale.total, subtotal) for item, qty in chosen]
+    # فروق التقريب: مجموع المرتجعات لا يتجاوز إجمالي الفاتورة، والمرتجع الذي يُكمل إرجاع كل البضاعة
+    # يأخذ الباقي بالضبط، فيستعيد الزبون إجمالي الفاتورة كاملًا لا ناقصًا 0.001. الفرق يُضبط في آخر بند.
+    remaining = sale.total - returned_total(sale)
+    chosen_qty = {item.pk: qty for item, qty in chosen}
+    completes_sale = all(line['available'] == chosen_qty.get(line['item'].pk, ZERO) for line in lines)
+    difference = sum(values, ZERO) - remaining
+    if difference > 0 or (completes_sale and difference):
+        values[-1] = max(values[-1] - difference, ZERO)
+
+    sale_return = SaleReturn.objects.create(sale=sale, branch=sale.branch, date=date, reason=reason,
+                                            total=sum(values, ZERO), created_by=user)
+    SaleReturnItem.objects.bulk_create([
+        SaleReturnItem(sale_return=sale_return, sale_item=item, product=item.product, qty=qty,
+                       unit_price=item.unit_price, line_total=value)
+        for (item, qty), value in zip(chosen, values)])
+    post_movements(sale_return, [
+        {'branch': sale.branch, 'product': item.product, 'qty': qty,
+         'kind': StockMovement.Kind.SALE_RETURN, 'date': date}
+        for item, qty in chosen])
+
+    from core import audit
+    from core.models import AuditLog
+    audit.record(user, AuditLog.Action.CREATE, sale_return,
+                 audit.diff(sale_return, None, audit.snapshot(sale_return, 'items')))
+    return sale_return

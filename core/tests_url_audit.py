@@ -59,6 +59,9 @@ MANUAL_PERMS = {
     'sales:detail': ('sales.view_sale',),
     'sales:print_a4': ('sales.view_sale',),
     'sales:print_receipt': ('sales.view_sale',),
+    'sales:new_return': ('sales.view_sale', 'sales.add_salereturn'),
+    'sales:print_return_a4': ('sales.view_salereturn',),
+    'sales:print_return_receipt': ('sales.view_salereturn',),
     'sales:api_products': ('sales.add_sale',),
     'sales:api_customers': ('sales.add_sale',),
     'sales:api_add_customer': ('sales.add_sale', 'catalog.add_customer'),
@@ -76,6 +79,7 @@ NEVER = {
     'inventory_stockmovement_add', 'inventory_stockmovement_delete',
     'inventory_receipt_delete', 'inventory_transfer_delete',
     'sales_sale_delete', 'sales_payment_delete',
+    'sales_salereturn_add', 'sales_salereturn_delete',   # المرتجع من صفحة الفاتورة، ويُلغى ولا يُحذف
     'sales_sale_add',   # الفاتورة تُنشأ من شاشة البيع فقط (docs/FIXES.md البند 5)
 }
 
@@ -196,6 +200,10 @@ class AuditData(TestCase):
         cls.stockcount = StockCount.objects.create(branch=cls.b1, date=today, created_by=su)
         StockCountItem.objects.create(count=cls.stockcount, product=cls.product, counted_qty=Decimal('100'))
         post_stock_count(cls.stockcount)
+        from sales.services import create_sale_return
+        returned_sale = cls._sale(cls.b1, su, today)   # فاتورة مستقلة: فاتورة لها مرتجع نشط لا تُلغى
+        cls.salereturn = create_sale_return(returned_sale, {returned_sale.items.get().pk: Decimal('1')}, su,
+                                            today, 'تجربة')
         cls.payment = Payment.objects.create(customer=cls.customer, branch=cls.b1, date=today,
                                              amount=Decimal('5'), created_by=su)
         from core.models import AuditLog
@@ -238,6 +246,7 @@ class AuditData(TestCase):
             ('inventory', 'stockcount'): self.stockcount,
             ('sales', 'sale'): self.sale1,
             ('sales', 'payment'): self.payment,
+            ('sales', 'salereturn'): self.salereturn,
         }[(app_label, model_name)]
 
     def concrete_path(self, entry):
@@ -261,6 +270,8 @@ class AuditData(TestCase):
                 obj = None
             if obj is not None:
                 path = path.replace('<path:object_id>', str(obj.pk)).replace('<id>', str(obj.pk))
+        if route.startswith('dashboard/sales/returns/'):
+            path = path.replace('<int:pk>', str(self.salereturn.pk))
         path = path.replace('<int:pk>', str(self.sale1.pk))
         return path + QUERY.get(name, '')
 

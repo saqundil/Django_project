@@ -8,7 +8,7 @@ from core.admin_mixins import (AuditAdminMixin, CancellableAdminMixin, LockedAft
                                PlainReadonlyRelationsMixin)
 from inventory.admin import DocumentAdmin, RelatedIconsMixin
 
-from .models import Payment, Sale, SaleItem
+from .models import Payment, Sale, SaleItem, SaleReturn, SaleReturnItem
 from .services import post_sale
 
 
@@ -94,3 +94,39 @@ class PaymentAdmin(PlainReadonlyRelationsMixin, CancellableAdminMixin, AuditAdmi
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+class SaleReturnItemInline(PlainReadonlyRelationsMixin, LockedAfterSaveInlineMixin, TabularInline):
+    model = SaleReturnItem
+    extra = 0
+    fields = ['product', 'qty', 'unit_price', 'line_total']
+    readonly_fields = ['product', 'unit_price', 'line_total']
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(SaleReturn)
+class SaleReturnAdmin(DocumentAdmin):
+    """مرتجع المبيعات (H5): يُنشأ من صفحة الفاتورة فقط (زر "مرتجع")، وهنا للعرض والإلغاء والطباعة.
+    للقراءة فقط بعد الحفظ؛ التصحيح بإلغاء المرتجع ثم مرتجع جديد."""
+    read_only_after_save = True
+    inlines = [SaleReturnItemInline]
+    fields = ['sale', 'branch', 'date', 'reason', 'total', 'refund']
+    readonly_fields = ['branch', 'total', 'refund']
+    list_display = ['number', 'date', 'sale', 'branch', 'customer', 'total', 'refund', 'status_badge', 'created_by']
+    list_filter = ['status', 'branch', 'date']
+    search_fields = ['sale__customer__name', 'reason', 'sale__id']
+    list_select_related = ['sale__customer', 'branch', 'created_by']
+    change_form_template = 'admin/sales/salereturn/change_form.html'
+
+    def has_add_permission(self, request):
+        return False   # من صفحة الفاتورة (sales:new_return): البنود والكميات من الفاتورة نفسها
+
+    @admin.display(description='الزبون')
+    def customer(self, obj):
+        return obj.sale.customer or '—'
+
+    @admin.display(description='طريقة الإرجاع')
+    def refund(self, obj):
+        return obj.refund_label

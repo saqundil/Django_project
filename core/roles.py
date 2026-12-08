@@ -34,6 +34,7 @@ ROLES = {
         'permissions': (
             ('sales', 'view_sale'), ('sales', 'view_saleitem'),
             ('sales', 'view_payment'), ('sales', 'add_payment'), ('sales', 'cancel_payment'),
+            ('sales', 'view_salereturn'), ('sales', 'view_salereturnitem'),   # يرى المرتجعات ولا ينشئها
             ('catalog', 'view_customer'), ('catalog', 'add_customer'), ('catalog', 'change_customer'),
             ('catalog', 'view_product'), ('catalog', 'view_branch'), ('catalog', 'view_all_branches'),
             ('inventory', 'view_stockmovement'), ('inventory', 'export_stock_report'),

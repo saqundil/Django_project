@@ -113,6 +113,9 @@ def build_data():
     sales = [sale(b1, Sale.Kind.CASH), sale(b1, Sale.Kind.CREDIT, customers[0], '10'),
              sale(b2, Sale.Kind.CASH), sale(b2, Sale.Kind.CREDIT, customers[2])]
     cancel_document(sales[2], users['superuser'], 'خطأ في الإدخال')
+    from sales.services import create_sale_return
+    returns = [create_sale_return(sales[1], {sales[1].items.order_by('id')[0].pk: Decimal('1')},
+                                  users['superuser'], today, 'لوح مكسور')]
 
     receipts = []
     for branch in (b1, b2):
@@ -143,7 +146,8 @@ def build_data():
                                        created_by=cashier) for a in ('20', '30')]
     cancel_document(payments[1], users['superuser'], 'شيك مرتجع')
     return {'users': users, 'branches': [b1, b2], 'products': products, 'customers': customers,
-            'sales': sales, 'receipts': receipts, 'transfers': transfers, 'payments': payments, 'counts': counts}
+            'sales': sales, 'receipts': receipts, 'transfers': transfers, 'payments': payments, 'counts': counts,
+            'returns': returns}
 
 
 def table_counts():
@@ -373,7 +377,7 @@ class NavData(TestCase):
             'catalog/customer': d['customers'][0], 'inventory/stockmovement': StockMovement.objects.first(),
             'inventory/receipt': d['receipts'][0], 'inventory/transfer': d['transfers'][0],
             'inventory/stockcount': d['counts'][0], 'core/companysettings': CompanySettings.load(),
-            'sales/sale': d['sales'][0], 'sales/payment': d['payments'][0],
+            'sales/sale': d['sales'][0], 'sales/payment': d['payments'][0], 'sales/salereturn': d['returns'][0],
         }
         from core.models import AuditLog
         from django.contrib.auth.models import Group
@@ -392,6 +396,8 @@ class NavData(TestCase):
         if m and objects.get(f'{m.group(1)}/{m.group(2)}') is not None:
             pk = str(objects[f'{m.group(1)}/{m.group(2)}'].pk)
             path = path.replace('<path:object_id>', pk).replace('<id>', pk)
+        if route.startswith('dashboard/sales/returns/'):
+            return path.replace('<int:pk>', str(d['returns'][0].pk))
         return path.replace('<int:pk>', str(d['sales'][0].pk))
 
 
@@ -422,6 +428,8 @@ ORPHAN_EXCEPTIONS = [
     ('admin:core_companysettings_add', f'{FORBIDDEN_REASON}: بيانات الشركة سجل واحد يُعدّل فقط (core/admin.py)'),
     ('admin:core_companysettings_delete', f'{FORBIDDEN_REASON}: بيانات الشركة لا تُحذف (core/admin.py)'),
     ('admin:inventory_stockcount_delete', f'{FORBIDDEN_REASON}: المستند يُلغى ولا يُحذف (DocumentAdmin)'),
+    ('admin:sales_salereturn_add', f'{FORBIDDEN_REASON}: المرتجع يُنشأ من صفحة الفاتورة (زر "مرتجع")'),
+    ('admin:sales_salereturn_delete', f'{FORBIDDEN_REASON}: المرتجع يُلغى ولا يُحذف (DocumentAdmin)'),
     ('admin:sales_sale_delete', f'{FORBIDDEN_REASON}: الفاتورة تُلغى ولا تُحذف (DocumentAdmin)'),
     ('admin:sales_payment_delete', f'{FORBIDDEN_REASON}: الدفعة تُلغى ولا تُحذف (PaymentAdmin)'),
     ('admin:sales_sale_add', f'{FORBIDDEN_REASON}: الفاتورة تُنشأ من شاشة البيع فقط (SaleAdmin.has_add_permission)'),
@@ -735,7 +743,8 @@ def render_results(report):
 
 PAGE_NAMES = {   # عناوين عربية للصفحات التي لم يفتحها الزاحف (فلا <title> لها)
     'sales:detail': 'صفحة الفاتورة', 'sales:print_a4': 'طباعة الفاتورة A4',
-    'sales:print_receipt': 'طباعة إيصال 80mm', 'admin:password_change_done': 'تم تغيير كلمة المرور',
+    'sales:print_receipt': 'طباعة إيصال 80mm', 'sales:new_return': 'مرتجع من فاتورة',
+    'sales:print_return_a4': 'طباعة المرتجع A4', 'sales:print_return_receipt': 'إيصال المرتجع 80mm', 'admin:password_change_done': 'تم تغيير كلمة المرور',
 }
 
 

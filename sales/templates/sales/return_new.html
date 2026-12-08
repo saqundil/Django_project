@@ -1,0 +1,77 @@
+{% extends "admin/base_site.html" %}
+{% load static unfold dashboard pos_extras %}
+{% comment %}
+  مرتجع من فاتورة (sales/views.py: new_return). الكميات فقط من المتصفح؛ القيمة والتحقق في
+  sales/services.py: create_sale_return.
+{% endcomment %}
+
+{% block nav-global %}
+  {% url 'sales:detail' sale.pk as sale_url %}
+  {% dashboard_action "رجوع إلى الفاتورة" sale_url icon="arrow_forward" %}
+{% endblock %}
+
+{% block content %}
+<div id="content-main" class="sale-page">
+  {% if general_errors %}
+    <div class="dash-alert dash-alert-danger" role="alert" id="return-errors">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <div>{% for message in general_errors %}<div>{{ message }}</div>{% endfor %}</div>
+    </div>
+  {% endif %}
+  <div class="dash-alert dash-alert-info" role="note">
+    <span class="material-symbols-outlined" aria-hidden="true">info</span>
+    <div>
+      البضاعة تعود إلى <strong>{{ sale.branch }}</strong>.
+      {% if is_credit %}قيمة المرتجع تُخصم من رصيد الزبون <bdi>{{ sale.customer }}</bdi>.{% else %}قيمة المرتجع تُعاد للزبون نقدًا.{% endif %}
+      القيمة بسعر البيع بعد حصة البند من خصم الفاتورة.
+      {% if returned_total %}مرتجع سابقًا من هذه الفاتورة: <span class="num">{{ returned_total|money }}</span>.{% endif %}
+    </div>
+  </div>
+
+  <form method="post" id="return-form" novalidate>
+    {% csrf_token %}
+    {% component "unfold/components/card.html" with title="البنود" class="dash-card-flush" %}
+      <div class="dash-table-wrap">
+        <table class="dash-table lines">
+          <thead><tr><th>الصنف</th><th class="num">المباع</th><th class="num">سعر الوحدة</th><th class="num">أُرجع سابقًا</th><th class="num">المتبقي</th><th class="num">الكمية المرتجعة</th></tr></thead>
+          <tbody>
+            {% for line in lines %}
+              <tr>
+                <td><bdi>{{ line.item.product }}</bdi> <small class="dash-muted">{{ line.item.product.unit }}</small></td>
+                <td class="num">{{ line.sold|qty }}</td>
+                <td class="num">{{ line.item.unit_price|money }}</td>
+                <td class="num">{{ line.returned|qty }}</td>
+                <td class="num">{{ line.available|qty }}</td>
+                <td class="num">
+                  {% if line.available > 0 %}
+                    <input type="text" inputmode="decimal" name="{{ line.key }}" value="{{ line.value }}" dir="ltr"
+                           class="border rounded px-2 py-1 w-28" aria-label="الكمية المرتجعة من {{ line.item.product }}">
+                  {% else %}—{% endif %}
+                  {% for message in line.errors %}<div class="errorlist text-red-600" data-error-for="{{ line.key }}">{{ message }}</div>{% endfor %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endcomponent %}
+
+    {% component "unfold/components/card.html" %}
+      <div class="flex flex-col gap-4 md:flex-row">
+        <label class="flex flex-col gap-1">تاريخ الإرجاع
+          <input type="date" name="date" value="{{ values.date }}" min="{{ sale.date|date:'Y-m-d' }}" max="{{ date_max }}"
+                 class="border rounded px-2 py-1" required>
+          {% for message in errors.date %}<span class="errorlist text-red-600" data-error-for="date">{{ message }}</span>{% endfor %}
+        </label>
+        <label class="flex flex-col gap-1 grow">سبب الإرجاع
+          <input type="text" name="reason" value="{{ values.reason }}" maxlength="255" class="border rounded px-2 py-1" required>
+          {% for message in errors.reason %}<span class="errorlist text-red-600" data-error-for="reason">{{ message }}</span>{% endfor %}
+        </label>
+      </div>
+      <div class="mt-4">
+        <button type="submit" class="bg-primary-600 text-white rounded px-4 py-2" id="save-return">حفظ المرتجع</button>
+      </div>
+    {% endcomponent %}
+  </form>
+</div>
+{% endblock %}

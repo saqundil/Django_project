@@ -48,6 +48,9 @@ def cancel_document(document, user, reason):
     doc = type(document)._default_manager.select_for_update().get(pk=document.pk)
     if doc.is_cancelled:
         raise ValidationError('هذا المستند ملغى أصلًا.')
+    blocker = doc.cancel_blocker()
+    if blocker:
+        raise ValidationError(blocker)
 
     doc.status = doc.Status.CANCELLED
     doc.cancelled_at = timezone.now()

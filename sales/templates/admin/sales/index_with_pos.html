@@ -62,6 +62,7 @@
           {% if kpi.sales %}
             <div><dt>كاش المبيعات</dt><dd class="num">{{ kpi.sales.cash|money }}</dd></div>
             <div><dt title="فاتورة الحساب لا تسجّل طريقة دفع، فيُحتسب المدفوع عند البيع نقدًا">المدفوع عند البيع</dt><dd class="num">{{ kpi.sales.paid_at_sale|money }}</dd></div>
+            {% if kpi.sales.cash_returns %}<div id="kpi-cash-returns"><dt>نقد مرتجعات (يُطرح)</dt><dd class="num" dir="ltr">-{{ kpi.sales.cash_returns|money }}</dd></div>{% endif %}
           {% endif %}
           {% if kpi.payments %}
             <div><dt>دفعات نقدية</dt><dd class="num">{{ kpi.payments.cash|money }}</dd></div>

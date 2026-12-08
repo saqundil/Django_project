@@ -55,6 +55,7 @@ def sidebar_navigation(request):
                  'permission': _has_perm('sales.add_sale')},
                 _model_item('فواتير البيع', 'receipt_long', 'sales', 'sale', active=_sales_active),
                 _model_item('الدفعات', 'payments', 'sales', 'payment'),
+                _model_item('مرتجعات المبيعات', 'assignment_return', 'sales', 'salereturn'),
                 _model_item('الزبائن', 'group', 'catalog', 'customer'),
             ],
         },
@@ -89,7 +90,7 @@ def sidebar_navigation(request):
 
 # أيقونة كل نموذج في نتائج البحث، كما في القائمة الجانبية
 MODEL_ICONS = {
-    'sales.sale': 'receipt_long', 'sales.payment': 'payments', 'catalog.customer': 'group',
+    'sales.sale': 'receipt_long', 'sales.payment': 'payments', 'sales.salereturn': 'assignment_return', 'catalog.customer': 'group',
     'catalog.product': 'inventory_2', 'catalog.branch': 'store', 'inventory.receipt': 'move_to_inbox',
     'inventory.transfer': 'swap_horiz', 'inventory.stockcount': 'fact_check', 'inventory.stockmovement': 'sync_alt', 'auth.user': 'person',
     'auth.group': 'shield_person', 'core.auditlog': 'history', 'core.companysettings': 'business',
@@ -177,9 +178,12 @@ def dashboard_callback(request, context):
         if can['sales'] or can['payments']:
             # "نقدًا في الصندوق": كاش المبيعات + المدفوع عند البيع (لا طريقة دفع له في الفاتورة، فيُحتسب نقدًا)
             # + الدفعات النقدية. الشيكات والتحويلات بنود منفصلة. كل جزء فقط لمن يملك صلاحيته.
+            # − نقد مرتجعات الفواتير الكاش اليوم (يظهر لمن يرى المبيعات).
             sales, payments = data.get('sales'), data.get('payments')
-            data['cash_in_drawer'] = ((sales['cash'] + sales['paid_at_sale']) if sales else 0) + \
-                (payments['cash'] if payments else 0)
+            if sales:
+                sales['cash_returns'] = kpis.cash_returns_today(scope, today)
+            data['cash_in_drawer'] = ((sales['cash'] + sales['paid_at_sale'] - sales['cash_returns'])
+                                      if sales else 0) + (payments['cash'] if payments else 0)
         if can['stock']:
             data['stock'] = kpis.stock_alerts(scope)
     if can['receivables']:

@@ -3,6 +3,7 @@
 الخادم لا يثق بأي رقم محسوب في المتصفح: يستقبل الفرع والنوع والزبون والتاريخ والخصم والمدفوع
 والبنود (صنف وكمية وسعر) فقط، ثم يحسب كل شيء بنفسه عبر SaleItem.save و post_sale.
 """
+import datetime
 import uuid
 from decimal import Decimal
 from functools import wraps
@@ -26,8 +27,9 @@ from core.text import search_words_q
 from inventory.services import stock_balance
 
 from .forms import PosItemForm, PosSaleForm, QuickCustomerForm, sale_date_limits
-from .models import PosSubmission, Sale
-from .services import customer_balance, customer_statement, post_sale, suggest_price
+from .models import PosSubmission, Sale, SaleReturn
+from .services import (create_sale_return, customer_balance, customer_statement, post_sale, returnable_lines,
+                       returned_total, suggest_price)
 
 SEARCH_LIMIT = 15
 MAX_ITEMS = 200
@@ -400,6 +402,10 @@ def sale_detail(request, pk):
         'can_add_sale': request.user.has_perm('sales.add_sale'),
         'can_change_sale': request.user.has_perm('sales.change_sale'),
         'statement_url': _statement_url(request.user, sale.customer),
+        'returns': list(sale.returns.select_related('created_by').order_by('id')),
+        'can_view_returns': request.user.has_perm('sales.view_salereturn'),
+        'can_add_return': (request.user.has_perm('sales.add_salereturn') and not sale.is_cancelled
+                           and any(line['available'] > 0 for line in returnable_lines(sale))),
     })
     # مسار العنوان في الرأس (templates/unfold/helpers/header_title.html): الرئيسية › المبيعات والحسابات › فواتير البيع › فاتورة رقم N
     request.dashboard_breadcrumbs = [
@@ -431,3 +437,100 @@ def print_receipt(request, pk):
     من نفس الموقع فقط؛ بقية الصفحات تبقى DENY (XFrameOptionsMiddleware)."""
     return render(request, 'sales/print_receipt.html', _sale_context(request, pk))
 
+
+
+# ---------------------------------------------------------------- مرتجع المبيعات (H5)
+
+def _parse_qty(value):
+    """نص الكمية من النموذج → Decimal، أو None إن لم يكن رقمًا. الفارغ صفر."""
+    value = (value or '').strip()
+    if not value:
+        return Decimal('0')
+    try:
+        number = Decimal(value)
+    except ArithmeticError:
+        return None
+    return number if number.is_finite() else None
+
+
+@pos_permission('sales.view_sale', 'sales.add_salereturn')
+def new_return(request, pk):
+    """إرجاع بضاعة من فاتورة: لكل بند المباع والمرتجع سابقًا والمتبقي، وحقل الكمية المرتجعة.
+    الحساب والتحقق كله في create_sale_return (الخادم لا يثق بأي رقم من المتصفح)."""
+    sale = get_object_or_404(Sale.objects.select_related('branch', 'customer'), pk=pk)
+    if sale.is_cancelled:
+        messages.error(request, 'هذه الفاتورة ملغاة، فلا يمكن الإرجاع منها.')
+        return redirect('sales:detail', pk=sale.pk)
+    errors, values = {}, {'date': timezone.localdate().isoformat(), 'reason': ''}
+    if request.method == 'POST':
+        values = {'date': request.POST.get('date', ''), 'reason': request.POST.get('reason', '')}
+        quantities = {}
+        for key, raw in request.POST.items():
+            if key.startswith('qty_') and _int_or_none(key[4:]) is not None:
+                qty = _parse_qty(raw)
+                values[key] = raw
+                if qty is None:
+                    errors[key] = ['أدخل رقمًا صحيحًا.']
+                else:
+                    quantities[int(key[4:])] = qty
+        try:
+            date = datetime.date.fromisoformat(values['date'])
+        except ValueError:
+            date = None
+        if not errors:
+            try:
+                sale_return = create_sale_return(sale, quantities, request.user, date, values['reason'])
+            except ValidationError as error:
+                errors = error.message_dict if hasattr(error, 'error_dict') else {'__all__': error.messages}
+            else:
+                messages.success(request, f'تم حفظ {sale_return} من {sale}: {sale_return.refund_label} '
+                                          f'بقيمة {sale_return.total:.3f}.')
+                return redirect('admin:sales_salereturn_change', sale_return.pk)
+
+    lines = returnable_lines(sale)
+    for line in lines:
+        key = f'qty_{line["item"].pk}'
+        line.update(key=key, value=values.get(key, ''), errors=errors.get(key, []))
+    context = {
+        **admin.site.each_context(request),
+        'title': f'مرتجع من فاتورة رقم {sale.pk}',
+        'opts': SaleReturn._meta,
+        'sale': sale,
+        'lines': lines,
+        'values': values,
+        'errors': errors,
+        'general_errors': errors.get('__all__', []),
+        'date_max': timezone.localdate().isoformat(),
+        'returned_total': returned_total(sale),
+        'is_credit': sale.kind == Sale.Kind.CREDIT,
+    }
+    request.dashboard_breadcrumbs = [
+        (Sale._meta.verbose_name_plural, reverse('admin:sales_sale_changelist')),
+        (f'فاتورة رقم {sale.pk}', reverse('sales:detail', args=[sale.pk])),
+        ('مرتجع', None),
+    ]
+    return render(request, 'sales/return_new.html', context, status=400 if errors else 200)
+
+
+def _return_context(pk):
+    sale_return = get_object_or_404(
+        SaleReturn.objects.select_related('sale__customer', 'branch', 'created_by'), pk=pk)
+    return {
+        'ret': sale_return,
+        'sale': sale_return.sale,
+        'items': list(sale_return.items.select_related('product').order_by('id')),
+        'company': CompanySettings.load(),
+        'balance_after': (customer_balance(sale_return.sale.customer)
+                          if sale_return.is_credit and sale_return.sale.customer_id else None),
+    }
+
+
+@pos_permission('sales.view_salereturn')
+def print_return_a4(request, pk):
+    return render(request, 'sales/print_return_a4.html', _return_context(pk))
+
+
+@xframe_options_sameorigin
+@pos_permission('sales.view_salereturn')
+def print_return_receipt(request, pk):
+    return render(request, 'sales/print_return_receipt.html', _return_context(pk))

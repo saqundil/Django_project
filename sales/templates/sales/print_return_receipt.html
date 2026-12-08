@@ -1,0 +1,50 @@
+{% load static pos_extras %}<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ ret }} — إيصال</title>
+  <link rel="stylesheet" href="{% static 'sales/print.css' %}">
+</head>
+<body class="receipt">
+  <div class="print-toolbar no-print">
+    <button type="button" id="print-now" class="primary">طباعة</button>
+    <button type="button" id="print-close">إغلاق</button>
+    <a href="{% url 'admin:sales_salereturn_change' ret.pk %}" class="back-link">رجوع إلى المرتجع</a>
+  </div>
+  <div class="paper">
+    <div class="center">
+      {% if company.logo_data_uri %}<img class="logo" src="{{ company.logo_data_uri }}" alt="">{% endif %}
+      <h1>{{ company.name }}</h1>
+      {% if company.address %}<div class="small">{{ company.address }}</div>{% endif %}
+      {% if company.phone %}<div class="small">هاتف: <span class="num">{{ company.phone }}</span></div>{% endif %}
+      {% if company.tax_number %}<div class="small">الرقم الضريبي: <span class="num">{{ company.tax_number }}</span></div>{% endif %}
+    </div>
+    <hr>
+    <div class="center"><b>مرتجع مبيعات</b></div>
+    {% if ret.is_cancelled %}<div class="cancelled-stamp">ملغى</div>{% endif %}
+    <div class="row"><span>مرتجع رقم</span><b class="num">{{ ret.pk }}</b></div>
+    <div class="row"><span>من فاتورة</span><span class="num">{{ sale.pk }}</span></div>
+    <div class="row"><span>التاريخ</span><span class="num">{{ ret.date }}</span></div>
+    <div class="row"><span>الفرع</span><b>{{ ret.branch }}</b></div>
+    {% if sale.customer %}<div class="row"><span>الزبون</span><b><bdi>{{ sale.customer }}</bdi></b></div>{% endif %}
+    <hr>
+    {% for item in items %}
+      <div class="item">
+        <div class="name"><bdi>{{ item.product }}</bdi></div>
+        <div class="row"><span><bdi class="num">{{ item.qty|qty }}</bdi> {{ item.product.unit }}</span><b class="num">{{ item.line_total|money }}</b></div>
+      </div>
+    {% endfor %}
+    <hr>
+    <div class="row grand"><span>قيمة المرتجع</span><span class="num">{{ ret.total|money }}</span></div>
+    <div class="row"><span>{{ ret.refund_label }}</span></div>
+    {% if balance_after is not None %}<div class="row"><span>رصيدك الآن</span><b class="num">{{ balance_after|money }}</b></div>{% endif %}
+    <hr>
+    <div class="small">السبب: {{ ret.reason }}</div>
+    <div class="small">أدخله: {{ ret.created_by|default:"—" }}</div>
+    <div class="small">توقيع الزبون: ....................</div>
+    {% if company.invoice_footer %}<div class="center small" style="margin-top:2mm;">{{ company.invoice_footer|linebreaksbr }}</div>{% endif %}
+  </div>
+  <script src="{% static 'sales/print.js' %}"></script>
+</body>
+</html>

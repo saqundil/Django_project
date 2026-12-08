@@ -30,6 +30,11 @@ class Cancellable(models.Model):
     def is_cancelled(self):
         return self.status == self.Status.CANCELLED
 
+    def cancel_blocker(self):
+        """سبب يمنع إلغاء المستند الآن، أو None. cancel_document يفحصه بعد قفل السطر.
+        مثال: فاتورة لها مرتجعات نشطة (sales.models.Sale)."""
+        return None
+
 
 def item_label(item):
     """نص بند المستند: اسم الصنف والكمية بلا أصفار زائدة، مثل "خشب زان × 5"."""

@@ -22,6 +22,7 @@ class StockMovement(models.Model):
         TRANSFER_OUT = 'transfer_out', 'تحويل صادر'
         SALE = 'sale', 'بيع'
         ADJUSTMENT = 'adjustment', 'تسوية جرد'
+        SALE_RETURN = 'sale_return', 'مرتجع مبيعات'
 
     branch = models.ForeignKey(Branch, on_delete=models.PROTECT, verbose_name='الفرع')
     product = models.ForeignKey(Product, on_delete=models.PROTECT, verbose_name='الصنف')

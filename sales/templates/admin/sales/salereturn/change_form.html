@@ -1,0 +1,18 @@
+{% extends "admin/core/document_change_form.html" %}
+{% load dashboard %}
+{% comment %}
+  المرتجع في اللوحة: فتح الفاتورة الأصلية وطباعة المرتجع، ثم أزرار المستند (الإلغاء والتاريخ).
+{% endcomment %}
+{% block object-tools-items %}
+  {% if original.pk %}
+    {% if perms.sales.view_sale %}
+      {% url 'sales:detail' original.sale_id as sale_url %}
+      {% dashboard_action "الفاتورة الأصلية" sale_url icon="receipt_long" css_class="return-sale-link" %}
+    {% endif %}
+    {% url 'sales:print_return_a4' original.pk as a4_url %}
+    {% url 'sales:print_return_receipt' original.pk as receipt_url %}
+    {% dashboard_action "طباعة A4" a4_url icon="print" css_class="return-print-a4-link" blank=True %}
+    {% dashboard_action "إيصال 80mm" receipt_url icon="receipt" css_class="return-print-receipt-link" blank=True %}
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

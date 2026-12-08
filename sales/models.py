@@ -73,6 +73,14 @@ class Sale(Cancellable):
         """صفحة الفاتورة في شاشة البيع (مع الطباعة)، لا صفحتها في لوحة الإدارة."""
         return reverse('sales:detail', args=[self.pk])
 
+    def cancel_blocker(self):
+        """الفاتورة التي لها مرتجع نشط لا تُلغى: إلغاؤها كان سيُبقي المرتجع يُعيد بضاعة ومالًا لفاتورة لا أثر لها."""
+        numbers = list(self.returns.filter(status=self.Status.ACTIVE).values_list('pk', flat=True))
+        if numbers:
+            listed = '، '.join(f'#{n}' for n in numbers)
+            return f'لا يمكن إلغاء هذه الفاتورة: لها مرتجعات نشطة ({listed}). ألغِ المرتجعات أولًا.'
+        return None
+
     def clean(self):
         if self.kind == self.Kind.CREDIT and not self.customer_id:
             raise ValidationError({'customer': 'بيع الحساب يحتاج زبونًا.'})
@@ -138,6 +146,71 @@ class Payment(Cancellable):
 
     def __str__(self):
         return f'دفعة #{self.pk} - {self.customer} - {self.amount}'
+
+
+class SaleReturn(Cancellable):
+    """مرتجع مبيعات جزئي أو كامل من فاتورة واحدة (H5 في تقرير الفحص). يُنشأ من صفحة الفاتورة فقط
+    (sales/views.py: new_return) عبر sales/services.py: create_sale_return، ويُلغى ولا يُحذف.
+      - البضاعة تعود لفرع الفاتورة نفسه (حركة مخزون موجبة).
+      - فاتورة الحساب: قيمة المرتجع تُنقص رصيد الزبون. الفاتورة الكاش: قيمته نقد يُعاد للزبون.
+      - القيمة بسعر البيع بعد حصة البند من خصم الفاتورة، ولا يتجاوز مجموع المرتجعات إجمالي الفاتورة."""
+    has_stock_movements = True
+
+    sale = models.ForeignKey(Sale, on_delete=models.PROTECT, related_name='returns', verbose_name='الفاتورة')
+    branch = models.ForeignKey(Branch, on_delete=models.PROTECT, editable=False, verbose_name='الفرع')
+    date = models.DateField('تاريخ الإرجاع', default=timezone.localdate)
+    reason = models.CharField('سبب الإرجاع', max_length=255)
+    total = models.DecimalField('قيمة المرتجع', max_digits=12, decimal_places=3, default=0, editable=False)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+                                   null=True, editable=False, verbose_name='أدخله')
+    created_at = models.DateTimeField('وقت الإدخال', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'مرتجع مبيعات'
+        verbose_name_plural = 'مرتجعات المبيعات'
+        ordering = ['-date', '-id']
+        permissions = [('cancel_salereturn', 'يمكنه إلغاء مرتجع المبيعات')]
+        indexes = [models.Index(fields=['date'], name='salereturn_date_idx')]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(total__gte=0), name='salereturn_total_not_negative',
+                                   violation_error_message='قيمة المرتجع لا يمكن أن تكون سالبة.'),
+        ]
+
+    def __str__(self):
+        return f'مرتجع #{self.pk}'
+
+    @property
+    def is_credit(self):
+        return self.sale.kind == Sale.Kind.CREDIT
+
+    @property
+    def refund_label(self):
+        return 'يُخصم من رصيد الزبون' if self.is_credit else 'نقدًا للزبون'
+
+
+class SaleReturnItem(models.Model):
+    sale_return = models.ForeignKey(SaleReturn, on_delete=models.CASCADE, related_name='items')
+    sale_item = models.ForeignKey(SaleItem, on_delete=models.PROTECT, related_name='return_items',
+                                  verbose_name='بند الفاتورة')
+    product = models.ForeignKey(Product, on_delete=models.PROTECT, editable=False, verbose_name='الصنف')
+    qty = models.DecimalField('الكمية المرتجعة', max_digits=12, decimal_places=3, validators=[positive])
+    unit_price = models.DecimalField('سعر البيع', max_digits=12, decimal_places=3, editable=False)
+    line_total = models.DecimalField('القيمة بعد الخصم', max_digits=12, decimal_places=3, default=0,
+                                     editable=False)
+
+    class Meta:
+        verbose_name = 'بند مرتجع'
+        verbose_name_plural = 'بنود المرتجع'
+        constraints = [
+            models.CheckConstraint(condition=models.Q(qty__gt=0), name='salereturnitem_qty_positive',
+                                   violation_error_message='الكمية يجب أن تكون أكبر من صفر.'),
+            models.CheckConstraint(condition=models.Q(line_total__gte=0), name='salereturnitem_total_not_negative',
+                                   violation_error_message='قيمة البند لا يمكن أن تكون سالبة.'),
+            models.UniqueConstraint(fields=['sale_return', 'sale_item'], name='salereturn_item_once'),
+        ]
+
+    def __str__(self):
+        return item_label(self)
 
 
 class PosSubmission(models.Model):

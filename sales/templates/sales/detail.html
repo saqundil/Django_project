@@ -19,6 +19,10 @@
       {% dashboard_action "فاتورة جديدة" same_branch_url icon="add" html_id="new-same-branch" %}
     {% endwith %}{% endwith %}
   {% endif %}
+  {% if can_add_return %}
+    {% url 'sales:new_return' sale.pk as return_url %}
+    {% dashboard_action "مرتجع" return_url icon="assignment_return" html_id="new-return" %}
+  {% endif %}
   {% if admin_url %}
     {% if can_change_sale and not sale.is_cancelled %}
       {% dashboard_action "تعديل" admin_url icon="edit" html_id="admin-link" %}
@@ -99,6 +103,27 @@
           </table>
         </div>
       {% endcomponent %}
+
+      {% if returns and can_view_returns %}
+        {% component "unfold/components/card.html" with title="المرتجعات من هذه الفاتورة" class="dash-card-flush" %}
+          <div class="dash-table-wrap">
+            <table class="dash-table" id="sale-returns">
+              <thead><tr><th>المرتجع</th><th>التاريخ</th><th>السبب</th><th class="num">القيمة</th><th>الحالة</th></tr></thead>
+              <tbody>
+                {% for ret in returns %}
+                  <tr>
+                    <td><a href="{% url 'admin:sales_salereturn_change' ret.pk %}" class="num">#{{ ret.pk }}</a></td>
+                    <td class="num">{{ ret.date }}</td>
+                    <td>{{ ret.reason }}</td>
+                    <td class="num">{{ ret.total|money }}</td>
+                    <td><span class="dash-badge {% if ret.is_cancelled %}dash-badge-danger{% else %}dash-badge-success{% endif %}">{{ ret.get_status_display }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endcomponent %}
+      {% endif %}
     </div>
 
     <aside class="dash-invoice-side">
