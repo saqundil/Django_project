@@ -138,15 +138,15 @@ class SaleWarningTests(SalesTestBase):
         self.assertEqual(len(pine_warnings), 1)
 
     # 6
-    def test_discount_larger_than_subtotal_warns(self):
+    def test_discount_larger_than_subtotal_is_rejected(self):
+        """كان تحذيرًا بعد الحفظ وإجماليًا سالبًا؛ الآن يُرفض (sales/services.py: validate_sale_amounts).
+        التفاصيل في sales/tests_amounts.py."""
         self.stock(self.pine, '10')
         sale = self.make_sale([(self.pine, '1', '12')], discount='20')
-        warnings = post_sale(sale)
-
-        sale.refresh_from_db()
-        self.assertEqual(sale.total, Decimal('-8'))
-        self.assertEqual(len(warnings), 1)
-        self.assertIn('الخصم', warnings[0])
+        with self.assertRaises(ValidationError) as ctx:
+            post_sale(sale)
+        self.assertIn('discount', ctx.exception.message_dict)
+        self.assertEqual(self.movements_of(sale).count(), 0)
 
 
 class SaleValidationTests(SalesTestBase):

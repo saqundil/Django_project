@@ -47,6 +47,20 @@ class Sale(Cancellable):
         ordering = ['-date', '-id']
         permissions = [('cancel_sale', 'يمكنه إلغاء فاتورة البيع')]
         indexes = [models.Index(fields=['date'], name='sale_date_idx')]   # مؤشرات الرئيسية بالتاريخ
+        # حزام أمان في قاعدة البيانات نفسها، خلف التحقق في sales/services.py: validate_sale_amounts.
+        # "المدفوع ≤ الإجمالي" ليس هنا عمدًا: الفاتورة تُحفظ أولًا بإجمالي 0 ثم تُضاف بنودها ثم يُحسب الإجمالي،
+        # فالقيد كان سيرفض كل فاتورة حساب فيها مدفوع. هذه القاعدة في validate_sale_amounts وحدها.
+        constraints = [
+            models.CheckConstraint(condition=models.Q(discount__gte=0), name='sale_discount_not_negative',
+                                   violation_error_message='الخصم لا يمكن أن يكون سالبًا.'),
+            models.CheckConstraint(condition=models.Q(paid_at_sale__gte=0), name='sale_paid_not_negative',
+                                   violation_error_message='المدفوع عند البيع لا يمكن أن يكون سالبًا.'),
+            models.CheckConstraint(condition=models.Q(total__gte=0), name='sale_total_not_negative',
+                                   violation_error_message='إجمالي الفاتورة لا يمكن أن يكون سالبًا.'),
+            models.CheckConstraint(condition=models.Q(kind='credit') | models.Q(paid_at_sale=0),
+                                   name='sale_cash_has_no_paid_at_sale',
+                                   violation_error_message='المدفوع عند البيع لبيع الحساب فقط.'),
+        ]
 
     def __str__(self):
         return f'فاتورة #{self.pk}'
@@ -74,6 +88,14 @@ class SaleItem(models.Model):
     class Meta:
         verbose_name = 'بند'
         verbose_name_plural = 'البنود'
+        constraints = [
+            models.CheckConstraint(condition=models.Q(qty__gt=0), name='saleitem_qty_positive',
+                                   violation_error_message='الكمية يجب أن تكون أكبر من صفر.'),
+            models.CheckConstraint(condition=models.Q(unit_price__gte=0), name='saleitem_price_not_negative',
+                                   violation_error_message='السعر لا يمكن أن يكون سالبًا.'),
+            models.CheckConstraint(condition=models.Q(line_total__gte=0), name='saleitem_total_not_negative',
+                                   violation_error_message='مجموع البند لا يمكن أن يكون سالبًا.'),
+        ]
 
     def __str__(self):
         return item_label(self)
@@ -105,6 +127,10 @@ class Payment(Cancellable):
         ordering = ['-date', '-id']
         permissions = [('cancel_payment', 'يمكنه إلغاء الدفعة')]
         indexes = [models.Index(fields=['date'], name='payment_date_idx')]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name='payment_amount_positive',
+                                   violation_error_message='مبلغ الدفعة يجب أن يكون أكبر من صفر.'),
+        ]
 
     def __str__(self):
         return f'دفعة #{self.pk} - {self.customer} - {self.amount}'

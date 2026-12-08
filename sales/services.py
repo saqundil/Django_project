@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Sum
 
@@ -11,10 +12,34 @@ from .models import Payment, Sale, SaleItem
 ZERO = Decimal('0')
 THREE_PLACES = Decimal('0.001')
 
+def _num_text(value):
+    """مبلغ للرسائل بثلاث خانات: 10 → 10.000."""
+    return f'{Decimal(value).quantize(THREE_PLACES)}'
+
+
+def validate_sale_amounts(sale, subtotal):
+    """المكان الوحيد لقواعد مبالغ الفاتورة (تستدعيه post_sale، ولا يُكرَّر في الـ view أو الـ form):
+      - الخصم لا يتجاوز مجموع البنود، فلا إجمالي سالب.
+      - المدفوع عند البيع (لبيع الحساب) لا يتجاوز الإجمالي. المبلغ الزائد يُسجَّل دفعةً مستقلة.
+    يرفع ValidationError باسم الحقل، فتظهر الرسالة تحته في شاشة البيع."""
+    discount = sale.discount or ZERO
+    if discount > subtotal:
+        raise ValidationError({'discount': (
+            f'الخصم ({_num_text(discount)}) أكبر من مجموع البنود ({_num_text(subtotal)}). '
+            'صحّح الخصم أو البنود.')})
+    total = subtotal - discount
+    if sale.kind == Sale.Kind.CREDIT and (sale.paid_at_sale or ZERO) > total:
+        raise ValidationError({'paid_at_sale': (
+            f'المدفوع ({_num_text(sale.paid_at_sale)}) أكبر من إجمالي الفاتورة ({_num_text(total)}). '
+            'سجّل المبلغ الزائد دفعةً مستقلة من صفحة الدفعات.')})
+    return total
+
+
 @transaction.atomic
 def post_sale(sale):
-    """يحسب إجمالي الفاتورة، ويسجّل خروج البضاعة من الفرع، ويرجع قائمة تحذيرات.
-    الفاتورة الملغاة لا حركات لها ولا تحذيرات."""
+    """يتحقق من المبالغ (validate_sale_amounts)، ويحسب إجمالي الفاتورة، ويسجّل خروج البضاعة من الفرع،
+    ويرجع قائمة تحذيرات. إن رُفضت المبالغ يُرفع ValidationError، وتُلغى العملية كلها (transaction):
+    لا فاتورة ولا بنود ولا حركات. الفاتورة الملغاة لا حركات لها ولا تحذيرات."""
     if sale.is_cancelled:
         clear_movements(sale)
         return []
@@ -22,7 +47,7 @@ def post_sale(sale):
     items = list(sale.items.select_related('product'))
 
     subtotal = sum((item.line_total for item in items), Decimal('0'))
-    sale.total = subtotal - sale.discount
+    sale.total = validate_sale_amounts(sale, subtotal)
     sale.save(update_fields=['total'])
 
     clear_movements(sale)
@@ -38,8 +63,6 @@ def post_sale(sale):
     ])
 
     warnings = []
-    if sale.total < 0:
-        warnings.append(f'تنبيه: الخصم أكبر من مجموع البنود، وإجمالي الفاتورة أصبح {sale.total}.')
     for product in {item.product for item in items}:
         balance = stock_balance(sale.branch, product)
         if balance < 0:

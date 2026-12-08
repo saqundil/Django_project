@@ -10,6 +10,7 @@ from functools import wraps
 from django.conf import settings
 from django.contrib import admin, messages
 from django.contrib.auth.decorators import login_required, permission_required
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.http import JsonResponse
@@ -314,6 +315,13 @@ def new_sale(request):
             warnings = post_sale_and_audit(request.user, sale)
             submission.sale = sale
             submission.save(update_fields=['sale'])
+    except ValidationError as error:
+        # رفض post_sale المبالغ (الخصم أو المدفوع): أُلغي الحفظ كله، فتعود الشاشة بما أدخله الموظف
+        # والرسالة تحت الحقل المعني. الرمز نفسه صالح لإعادة المحاولة لأن الرمز المحفوظ أُلغي مع الفاتورة.
+        for field, field_messages in error.message_dict.items():
+            sale_form.add_error(field if field in sale_form.fields else None, field_messages)
+        state = _state_from_post(request.POST, sale_form, item_forms, rows, [])
+        return _render_new(request, state, token, status=400)
     except IntegrityError:
         existing = _existing_submission(token)
         if existing is None:
