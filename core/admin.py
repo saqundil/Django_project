@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import GroupAdmin as BaseGroupAdmin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
@@ -7,6 +7,7 @@ from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect
 from django.urls import NoReverseMatch, reverse
+from django.utils import timezone
 from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
@@ -16,7 +17,7 @@ from . import audit
 from catalog.models import Branch
 
 from .admin_mixins import AuditAdminMixin, PlainReadonlyRelationsMixin
-from .models import LOGO_MAX_BYTES, AuditLog, CompanySettings, detect_logo_type
+from .models import LOGO_MAX_BYTES, AuditLog, CompanySettings, LoginLock, detect_logo_type
 
 
 @admin.register(AuditLog)
@@ -183,3 +184,48 @@ class CompanySettingsAdmin(AuditAdminMixin, ModelAdmin):
         # data URI من بايتات تحققنا من نوعها (detect_logo_type)، لا نص من المستخدم
         return format_html('<img src="{}" alt="الشعار" style="max-height:80px;max-width:240px;"> <div>{}</div>',
                            obj.logo_data_uri, obj.logo_name)
+
+
+@admin.register(LoginLock)
+class LoginLockAdmin(ModelAdmin):
+    """الحسابات المقفولة بعد محاولات دخول خاطئة (django-axes، H7). المدير يفك القفل بتحديد السطر واختيار
+    "فك القفل"، فيُحذف سجل المحاولات ويُسجَّل ذلك في سجل التعديلات. لا إضافة ولا تعديل."""
+    list_display = ['username', 'ip_address', 'failures_since_start', 'attempt_time', 'lock_status']
+    list_display_links = None
+    search_fields = ['username', 'ip_address']
+    ordering = ['-attempt_time']
+    actions = ['unlock']
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).only(
+            'username', 'ip_address', 'failures_since_start', 'attempt_time')
+
+    @admin.display(description='الحالة')
+    def lock_status(self, obj):
+        until = obj.locked_until
+        if until:
+            return format_html('<span class="dash-badge dash-badge-danger">مقفول حتى {}</span>',
+                               timezone.localtime(until).strftime('%H:%M'))
+        return format_html('<span class="dash-badge dash-badge-neutral">غير مقفول</span>')
+
+    @admin.action(description='فك القفل عن الحسابات المحددة', permissions=['delete'])
+    def unlock(self, request, queryset):
+        count = 0
+        for lock in queryset:
+            audit.record(request.user, AuditLog.Action.DELETE, lock,
+                         {'unlock': {'username': lock.username, 'ip': lock.ip_address,
+                                     'failures': lock.failures_since_start}})
+            lock.delete()
+            count += 1
+        self.message_user(request, f'فُكّ القفل عن {count} حساب.', messages.SUCCESS)
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        actions.pop('delete_selected', None)   # "فك القفل" بدلها، مع سجل التعديلات
+        return actions
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

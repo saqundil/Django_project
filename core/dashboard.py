@@ -81,6 +81,7 @@ def sidebar_navigation(request):
                 _model_item('المستخدمون', 'person', 'auth', 'user'),
                 _model_item('المجموعات والأدوار', 'shield_person', 'auth', 'group'),
                 _model_item('سجل التعديلات', 'history', 'core', 'auditlog'),
+                _model_item('الحسابات المقفولة', 'lock_person', 'core', 'loginlock'),
             ],
         },
     ]
@@ -93,7 +94,7 @@ MODEL_ICONS = {
     'sales.sale': 'receipt_long', 'sales.payment': 'payments', 'sales.salereturn': 'assignment_return', 'catalog.customer': 'group',
     'catalog.product': 'inventory_2', 'catalog.branch': 'store', 'inventory.receipt': 'move_to_inbox',
     'inventory.transfer': 'swap_horiz', 'inventory.stockcount': 'fact_check', 'inventory.stockmovement': 'sync_alt', 'auth.user': 'person',
-    'auth.group': 'shield_person', 'core.auditlog': 'history', 'core.companysettings': 'business',
+    'auth.group': 'shield_person', 'core.auditlog': 'history', 'core.companysettings': 'business', 'core.loginlock': 'lock_person',
 }
 PER_MODEL = 10
 

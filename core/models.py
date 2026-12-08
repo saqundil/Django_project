@@ -4,6 +4,9 @@ from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
+from django.utils import timezone
+
+from axes.models import AccessAttempt
 
 
 class Cancellable(models.Model):
@@ -131,3 +134,25 @@ class CompanySettings(models.Model):
         if not self.logo or self.logo_type not in {t for _, t in LOGO_SIGNATURES} | {'image/webp'}:
             return ''
         return f'data:{self.logo_type};base64,{base64.b64encode(bytes(self.logo)).decode("ascii")}'
+
+
+class LoginLock(AccessAttempt):
+    """محاولات الدخول الخاطئة (جدول django-axes نفسه، بلا جدول جديد) باسم وصلاحيات عربية للوحة:
+    "الحسابات المقفولة". حذف السجل = فك القفل. الصلاحيات core.view_loginlock و core.delete_loginlock للمدير
+    (core/roles.py). H7 في تقرير الفحص."""
+
+    class Meta:
+        proxy = True
+        verbose_name = 'حساب مقفول'
+        verbose_name_plural = 'الحسابات المقفولة'
+
+    def __str__(self):
+        return f'{self.username or "-"} من {self.ip_address or "-"}'
+
+    @property
+    def locked_until(self):
+        """وقت انتهاء القفل إن كان الحساب مقفولًا الآن، وإلا None."""
+        if self.failures_since_start < settings.AXES_FAILURE_LIMIT:
+            return None
+        until = self.attempt_time + settings.AXES_COOLOFF_TIME
+        return until if until > timezone.now() else None

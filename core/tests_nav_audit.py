@@ -39,7 +39,7 @@ from django.urls import Resolver404, URLResolver, get_resolver, resolve, reverse
 from django.utils import timezone
 
 from catalog.models import Branch, Customer, Product
-from core.models import CompanySettings
+from core.models import CompanySettings, LoginLock
 from core.services import cancel_document
 from inventory.models import (Receipt, ReceiptItem, StockCount, StockCountItem, StockMovement, Transfer,
                               TransferItem)
@@ -133,6 +133,8 @@ def build_data():
         transfers.append(t)
     cancel_document(transfers[1], users['superuser'], 'تحويل خاطئ')
 
+    LoginLock.objects.create(username='locked.user', ip_address='10.0.0.9', user_agent='test', http_accept='',
+                             path_info='/dashboard/login/', get_data='', post_data='', failures_since_start=5)
     counts = []
     for branch in (b1, b2):
         CompanySettings.load()   # موجود قبل الزحف، وإلا أنشأته أول صفحة طباعة فـ"تغيّر" عدد السجلات
@@ -377,6 +379,7 @@ class NavData(TestCase):
             'catalog/customer': d['customers'][0], 'inventory/stockmovement': StockMovement.objects.first(),
             'inventory/receipt': d['receipts'][0], 'inventory/transfer': d['transfers'][0],
             'inventory/stockcount': d['counts'][0], 'core/companysettings': CompanySettings.load(),
+            'core/loginlock': LoginLock.objects.first(),
             'sales/sale': d['sales'][0], 'sales/payment': d['payments'][0], 'sales/salereturn': d['returns'][0],
         }
         from core.models import AuditLog
@@ -425,6 +428,10 @@ ORPHAN_EXCEPTIONS = [
     ('admin:inventory_stockmovement_delete', f'{FORBIDDEN_REASON}: الحركات لا تُحذف يدويًا (inventory/admin.py)'),
     ('admin:inventory_receipt_delete', f'{FORBIDDEN_REASON}: المستند يُلغى ولا يُحذف (DocumentAdmin)'),
     ('admin:inventory_transfer_delete', f'{FORBIDDEN_REASON}: المستند يُلغى ولا يُحذف (DocumentAdmin)'),
+    ('admin:core_loginlock_add', f'{FORBIDDEN_REASON}: محاولات الدخول يسجّلها النظام (django-axes)'),
+    ('admin:core_loginlock_change', 'تفاصيل محاولة الدخول للعرض فقط؛ القائمة فيها كل الأعمدة، ولا رابط إليها عمدًا'),
+    ('admin:core_loginlock_history', 'سجل Django لصفحة التفاصيل، وصفحة التفاصيل نفسها بلا رابط (أعلاه)'),
+    ('admin:core_loginlock_delete', 'فك القفل من القائمة بإجراء "فك القفل" (يسجّل في سجل التعديلات)، لا من صفحة الحذف'),
     ('admin:core_companysettings_add', f'{FORBIDDEN_REASON}: بيانات الشركة سجل واحد يُعدّل فقط (core/admin.py)'),
     ('admin:core_companysettings_delete', f'{FORBIDDEN_REASON}: بيانات الشركة لا تُحذف (core/admin.py)'),
     ('admin:inventory_stockcount_delete', f'{FORBIDDEN_REASON}: المستند يُلغى ولا يُحذف (DocumentAdmin)'),

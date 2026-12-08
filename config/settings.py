@@ -68,6 +68,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'axes',   # قفل الدخول بعد محاولات خاطئة (H7). الإعدادات AXES_* أسفل الملف
     'core',
     'catalog',
     'inventory',
@@ -84,6 +85,14 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # آخر القائمة كما تطلب django-axes: يحوّل رفض الدخول (حساب مقفول) إلى صفحة errors/lockout.html
+    'axes.middleware.AxesMiddleware',
+]
+
+# AxesStandaloneBackend أولًا: يرفض الدخول للحساب المقفول قبل فحص كلمة المرور
+AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
+    'django.contrib.auth.backends.ModelBackend',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -293,3 +302,24 @@ UNFOLD = {
         'navigation': 'core.dashboard.sidebar_navigation',
     },
 }
+
+
+# ---------------------------------------------------------------- قفل الدخول (django-axes، H7 في تقرير الفحص)
+# 5 محاولات خاطئة لنفس اسم المستخدم من نفس الجهاز ← قفل هذا الاسم من هذا الجهاز 30 دقيقة.
+# القفل على (اسم المستخدم + عنوان الجهاز) معًا: موظف يخطئ لا يقفل حساب زميله، ولا يستطيع أحد قفل حساب
+# المدير من جهاز آخر. فك القفل قبل انتهاء المدة: اللوحة ← الإعدادات والنظام ← "الحسابات المقفولة"،
+# أو الأمر: python manage.py axes_reset_username <اسم المستخدم>  (README: قفل الدخول).
+from datetime import timedelta  # noqa: E402
+
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(minutes=30)
+AXES_LOCKOUT_PARAMETERS = [['username', 'ip_address']]
+AXES_RESET_ON_SUCCESS = True   # دخول صحيح يصفّر عدّاد الأخطاء
+AXES_RESET_COOL_OFF_ON_FAILURE_DURING_LOCKOUT = False   # القفل 30 دقيقة من آخر محاولة قبله، لا يتمدد
+AXES_LOCKOUT_TEMPLATE = 'errors/lockout.html'
+AXES_HTTP_RESPONSE_CODE = 429
+AXES_ENABLE_ADMIN = False   # صفحة عربية بدلها: core/admin.py: LoginLockAdmin ("الحسابات المقفولة")
+# waitress يستقبل الأجهزة مباشرة بلا proxy: العنوان من الاتصال نفسه فقط، لا من ترويسة X-Forwarded-For التي
+# يكتبها أي جهاز (تغييرها في كل محاولة كان سيتجاوز القفل). هذا هو الافتراضي في django-axes 9 أصلًا؛ مكتوب هنا
+# صراحةً حتى لا يتغيّر لو ثُبّتت مكتبة django-ipware لاحقًا (اختبار: core/tests_login_lock.py).
+AXES_IPWARE_META_PRECEDENCE_ORDER = ['REMOTE_ADDR']

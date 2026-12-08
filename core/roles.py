@@ -25,6 +25,7 @@ ROLES = {
         'permissions': (
             ('core', 'view_auditlog'),
             ('core', 'view_companysettings'), ('core', 'change_companysettings'),
+            ('core', 'view_loginlock'), ('core', 'delete_loginlock'),   # فك قفل الدخول (H7)
         ),
     },
     ACCOUNTANT: {

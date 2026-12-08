@@ -1,0 +1,13 @@
+{% extends "errors/base.html" %}
+{% comment %}
+  صفحة الحساب المقفول (django-axes: AXES_LOCKOUT_TEMPLATE في config/settings.py). Axes يعطيها failure_limit
+  و cooloff_timedelta. widthratio: الثواني ÷ 60 = الدقائق.
+{% endcomment %}
+{% block title %}الدخول موقوف مؤقتًا{% endblock %}
+{% block code %}429{% endblock %}
+{% block heading %}الدخول موقوف مؤقتًا{% endblock %}
+{% block message %}
+  أُدخلت كلمة مرور خاطئة {{ failure_limit }} مرات لهذا الحساب من هذا الجهاز، فأُوقف الدخول به
+  {% if cooloff_timedelta %}{% widthratio cooloff_timedelta.total_seconds 60 1 %} دقيقة{% else %}مؤقتًا{% endif %}.
+  حاول مجددًا بعد انتهاء المدة، أو اطلب من المدير فك القفل.
+{% endblock %}
