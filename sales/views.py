@@ -321,9 +321,11 @@ def new_sale(request):
             submission.sale = sale
             submission.save(update_fields=['sale'])
     except ValidationError as error:
-        # رفض post_sale المبالغ (الخصم أو المدفوع): أُلغي الحفظ كله، فتعود الشاشة بما أدخله الموظف
-        # والرسالة تحت الحقل المعني. الرمز نفسه صالح لإعادة المحاولة لأن الرمز المحفوظ أُلغي مع الفاتورة.
-        for field, field_messages in error.message_dict.items():
+        # رفض post_sale المبالغ (الخصم أو المدفوع، تحت الحقل المعني) أو الرصيد (H2، رسالة فوق الفاتورة بلا حقل):
+        # أُلغي الحفظ كله، فتعود الشاشة بما أدخله الموظف. الرمز نفسه صالح لإعادة المحاولة لأن الرمز المحفوظ
+        # أُلغي مع الفاتورة.
+        errors = error.message_dict if hasattr(error, 'error_dict') else {None: error.messages}
+        for field, field_messages in errors.items():
             sale_form.add_error(field if field in sale_form.fields else None, field_messages)
         state = _state_from_post(request.POST, sale_form, item_forms, rows, [])
         return _render_new(request, state, token, status=400)

@@ -6,7 +6,9 @@ from django.db.models import Sum
 from django.utils import timezone
 
 from inventory.models import StockMovement
-from inventory.services import clear_movements, post_movements, stock_balance
+from inventory.services import clear_movements, post_movements, stock_balance, stock_shortages
+
+NEGATIVE_STOCK_PERM = 'sales.allow_negative_stock'
 
 from .models import Payment, Sale, SaleItem, SaleReturn, SaleReturnItem
 
@@ -36,11 +38,20 @@ def validate_sale_amounts(sale, subtotal):
     return total
 
 
+def may_sell_without_stock(user):
+    """من أدخل الفاتورة يملك sales.allow_negative_stock (المدير في setup_roles). فاتورة بلا مُدخِل لا تملكها."""
+    return user is not None and user.is_active and user.has_perm(NEGATIVE_STOCK_PERM)
+
+
 @transaction.atomic
 def post_sale(sale):
-    """يتحقق من المبالغ (validate_sale_amounts)، ويحسب إجمالي الفاتورة، ويسجّل خروج البضاعة من الفرع،
-    ويرجع قائمة تحذيرات. إن رُفضت المبالغ يُرفع ValidationError، وتُلغى العملية كلها (transaction):
-    لا فاتورة ولا بنود ولا حركات. الفاتورة الملغاة لا حركات لها ولا تحذيرات."""
+    """يتحقق من المبالغ (validate_sale_amounts) ومن الرصيد، ويحسب إجمالي الفاتورة، ويسجّل خروج البضاعة من الفرع،
+    ويرجع قائمة تحذيرات. إن رُفض شيء يُرفع ValidationError، وتُلغى العملية كلها (transaction):
+    لا فاتورة ولا بنود ولا حركات. الفاتورة الملغاة لا حركات لها ولا تحذيرات.
+
+    الرصيد (H2): لا بيع بأكثر من المتوفر في الفرع إلا لمن أدخل الفاتورة وله sales.allow_negative_stock،
+    وعندها يُرجع تحذير بالرصيد السالب. stock_shortages تقفل سجل الفرع حتى نهاية الـ transaction، فبيعان
+    متزامنان من نفس الفرع يُفحصان واحدًا بعد الآخر ولا يبيعان نفس الكمية مرتين."""
     if sale.is_cancelled:
         clear_movements(sale)
         return []
@@ -52,6 +63,9 @@ def post_sale(sale):
     sale.save(update_fields=['total'])
 
     clear_movements(sale)
+    shortages = stock_shortages(sale.branch, [(item.product, item.qty) for item in items], 'بيع')
+    if shortages and not may_sell_without_stock(sale.created_by):
+        raise ValidationError(shortages)
     post_movements(sale, [
         {
             'branch': sale.branch,

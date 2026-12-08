@@ -44,7 +44,8 @@ class Base(TestCase):
 
     def credit_sale(self, items, paid='0', date=None):
         sale = Sale.objects.create(branch=self.shop, kind=Sale.Kind.CREDIT, customer=self.customer,
-                                   date=date or self.today, paid_at_sale=Decimal(paid))
+                                   date=date or self.today, paid_at_sale=Decimal(paid),
+                                   created_by=self.admin_user)   # المدير: يبيع بلا رصيد (H2)
         for product, qty, price in items:
             SaleItem.objects.create(sale=sale, product=product, qty=Decimal(qty), unit_price=Decimal(price))
         post_sale(sale)
@@ -412,7 +413,7 @@ class CancelStockWarningTests(Base):
         return receipt
 
     def sell(self, branch, product, qty):
-        sale = Sale.objects.create(branch=branch, date=self.today)
+        sale = Sale.objects.create(branch=branch, date=self.today, created_by=self.admin_user)
         SaleItem.objects.create(sale=sale, product=product, qty=Decimal(qty), unit_price=Decimal('10'))
         post_sale(sale)
         return sale

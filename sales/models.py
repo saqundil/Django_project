@@ -49,6 +49,8 @@ class Sale(Cancellable):
             ('cancel_sale', 'يمكنه إلغاء فاتورة البيع'),
             # بدونها: تاريخ الفاتورة بين اليوم و settings.SALES_BACKDATE_DAYS يومًا قبله (sales/forms.py)
             ('backdate_sale', 'يمكنه إدخال فاتورة بتاريخ قديم بلا حد'),
+            # بدونها: لا بيع بأكثر من رصيد الفرع (sales/services.py: post_sale، H2 في تقرير الفحص)
+            ('allow_negative_stock', 'يمكنه البيع بكمية أكبر من رصيد الفرع'),
         ]
         indexes = [models.Index(fields=['date'], name='sale_date_idx')]   # مؤشرات الرئيسية بالتاريخ
         # حزام أمان في قاعدة البيانات نفسها، خلف التحقق في sales/services.py: validate_sale_amounts.

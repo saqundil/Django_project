@@ -26,6 +26,9 @@ class SalesTestBase(TestCase):
         cls.mdf = Product.objects.create(name='لوح MDF', default_price=Decimal('8'))
         cls.customer = Customer.objects.create(name='أبو أحمد')
         cls.today = timezone.localdate()
+        # مُدخِل الفواتير في هذه الاختبارات: مدير يملك البيع بلا رصيد (H2)، فتبقى اختبارات تحذير الرصيد السالب
+        # والأرصدة كما هي. قاعدة المنع نفسها في sales/tests_negative_stock.py.
+        cls.manager = get_user_model().objects.create_superuser('sales_manager', password='x')
 
     def movements_of(self, doc):
         ct = ContentType.objects.get_for_model(doc)
@@ -36,7 +39,7 @@ class SalesTestBase(TestCase):
 
     def make_sale(self, items, discount='0', kind=Sale.Kind.CASH, customer=None):
         sale = Sale.objects.create(branch=self.shop, kind=kind, customer=customer,
-                                   date=self.today, discount=Decimal(discount))
+                                   date=self.today, discount=Decimal(discount), created_by=self.manager)
         for product, qty, price in items:
             SaleItem.objects.create(sale=sale, product=product,
                                     qty=Decimal(qty), unit_price=Decimal(price))
@@ -252,7 +255,7 @@ class CustomerAccountTestBase(SalesTestBase):
     def credit_sale(self, items, paid='0', date=None, customer=None):
         sale = Sale.objects.create(branch=self.shop, kind=Sale.Kind.CREDIT,
                                    customer=customer or self.customer, date=date or self.today,
-                                   paid_at_sale=Decimal(paid))
+                                   paid_at_sale=Decimal(paid), created_by=self.manager)
         for product, qty, price in items:
             SaleItem.objects.create(sale=sale, product=product,
                                     qty=Decimal(qty), unit_price=Decimal(price))

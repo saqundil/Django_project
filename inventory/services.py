@@ -67,14 +67,14 @@ def _qty_text(value):
     return format(Decimal(value).normalize(), 'f')
 
 
-def transfer_shortages(from_branch, lines):
-    """المكان الوحيد لقاعدة "لا تحويل بأكثر من المتوفر في الفرع المرسِل" (H1 في تقرير الفحص).
-    lines: أزواج (صنف، كمية). الصنف المكرر في أكثر من سطر تُجمع كمياته.
-    يرجع قائمة رسائل، فارغة = التحويل ممكن.
+def stock_shortages(branch, lines, action):
+    """المكان الوحيد لقاعدة "لا إخراج بأكثر من المتوفر في الفرع": التحويل (H1) والبيع (H2 في تقرير الفحص).
+    lines: أزواج (صنف، كمية). الصنف المكرر في أكثر من سطر تُجمع كمياته. action: "تحويل" أو "بيع" للرسالة.
+    يرجع قائمة رسائل، فارغة = العملية ممكنة.
 
-    يقفل سجل الفرع المرسِل (select_for_update) حتى نهاية الـ transaction: تحويلان متزامنان من نفس الفرع
-    ينتظر أحدهما الآخر، فلا يمرّان معًا على نفس الكمية. لذلك تُستدعى داخل transaction (نموذج الإدارة
-    و post_transfer كلاهما داخل واحدة)."""
+    يقفل سجل الفرع (select_for_update) حتى نهاية الـ transaction: عمليتان متزامنتان من نفس الفرع (بيعان،
+    أو بيع وتحويل) تنتظر إحداهما الأخرى، فلا تمرّان معًا على نفس الكمية. لذلك تُستدعى داخل transaction."""
+    from_branch = branch
     Branch.objects.select_for_update().filter(pk=from_branch.pk).exists()
     needed = defaultdict(lambda: Decimal('0'))
     products = {}
@@ -87,9 +87,14 @@ def transfer_shortages(from_branch, lines):
         available = stock_balance(from_branch, product)
         if qty > available:
             messages.append(
-                f'لا يمكن تحويل {_qty_text(qty)} {product.unit} من "{product}": المتوفر في {from_branch} '
+                f'لا يمكن {action} {_qty_text(qty)} {product.unit} من "{product}": المتوفر في {from_branch} '
                 f'{_qty_text(available)} فقط.')
     return messages
+
+
+def transfer_shortages(from_branch, lines):
+    """H1: لا تحويل بأكثر من المتوفر في الفرع المرسِل (نموذج الإدارة و post_transfer)."""
+    return stock_shortages(from_branch, lines, 'تحويل')
 
 
 @transaction.atomic

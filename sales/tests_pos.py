@@ -265,30 +265,27 @@ class PosSaveTests(PosBase):
 
     def test_save_creates_movements_created_by_and_audit(self):
         response = self.post_sale_form(
-            [(self.pine, '4', '12'), (self.mdf, '5', '8')], kind='credit',
+            [(self.pine, '4', '12'), (self.mdf, '3', '8')], kind='credit',
             customer=self.customer.pk, paid_at_sale='10', discount='2',
         )
         sale = Sale.objects.get()
         self.assertRedirects(response, reverse('sales:detail', args=[sale.pk]), fetch_redirect_response=False)
         self.assertEqual(sale.created_by, self.cashier)
-        self.assertEqual(sale.total, Decimal('86'))
+        self.assertEqual(sale.total, Decimal('70'))
         self.assertEqual(sale.paid_at_sale, Decimal('10'))
         ct = ContentType.objects.get_for_model(Sale)
         movements = StockMovement.objects.filter(content_type=ct, object_id=sale.pk)
-        self.assertEqual({m.product_id: m.qty for m in movements}, {self.pine.pk: Decimal('-4'), self.mdf.pk: Decimal('-5')})
-        self.assertEqual(stock_balance(self.shop, self.mdf), Decimal('-2'))
+        self.assertEqual({m.product_id: m.qty for m in movements}, {self.pine.pk: Decimal('-4'), self.mdf.pk: Decimal('-3')})
+        self.assertEqual(stock_balance(self.shop, self.mdf), Decimal('0'))   # كل المتوفر؛ أكثر منه يُرفض (H2)
 
         log = AuditLog.objects.get(content_type=ct, object_id=sale.pk)
         self.assertEqual(log.action, AuditLog.Action.CREATE)
         self.assertEqual(log.user, self.cashier)
         self.assertEqual(log.changes['fields']['kind']['new'], 'على الحساب')
-        self.assertEqual(log.changes['fields']['total']['new'], '86.000')
+        self.assertEqual(log.changes['fields']['total']['new'], '70.000')
         self.assertEqual(len(log.changes['items']['new']), 2)
-        self.assertEqual(customer_balance(self.customer), Decimal('176'))   # 100 + 86 − 10
-
-        # تحذير المخزون السالب يظهر في صفحة الفاتورة
-        page = self.client.get(response['Location'])
-        self.assertContains(page, 'أصبح -2')
+        self.assertEqual(customer_balance(self.customer), Decimal('160'))   # 100 + 70 − 10
+        # البيع بلا رصيد ورسالته في الشاشة: sales/tests_negative_stock.py (H2)
 
     def test_audit_log_has_same_shape_as_admin(self):
         """سجل الإنشاء من الشاشة بنفس شكل سجل لوحة الإدارة. كان يُقارَن بفاتورة أُنشئت من الأدمن؛ منذ إغلاق
@@ -398,6 +395,7 @@ class PosPagesTests(PosBase):
         self.assertNotContains(response, 'cancel-banner')
 
     def test_print_pages(self):
+        add_opening_stock(self.shop, self.pine, Decimal('1234'), self.today)
         sale = self.make_sale([(self.pine, '1234', '1')], kind=Sale.Kind.CREDIT, customer=self.customer, paid='34')
         for name in ('sales:print_a4', 'sales:print_receipt'):
             response = self.client.get(reverse(name, args=[sale.pk]))
@@ -436,6 +434,7 @@ class PosPagesTests(PosBase):
     def test_script_in_product_name_is_escaped_everywhere(self):
         evil = Product.objects.create(name='<script>alert(1)</script>', default_price=Decimal('1'))
         bad_customer = Customer.objects.create(name='<img src=x onerror=alert(2)>')
+        add_opening_stock(self.shop, evil, Decimal('1'), self.today)
         sale = self.make_sale([(evil, '1', '1')], kind=Sale.Kind.CREDIT, customer=bad_customer)
         pages = [
             self.client.get(reverse('sales:detail', args=[sale.pk])),
