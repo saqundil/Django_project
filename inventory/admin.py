@@ -6,7 +6,7 @@ from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
 
 from core.admin_mixins import (AuditAdminMixin, BranchScopedAdminMixin, CancellableAdminMixin,
-                               LockedWhenCancelledInlineMixin, PlainReadonlyRelationsMixin)
+                               LockedAfterSaveInlineMixin, PlainReadonlyRelationsMixin)
 
 from .models import Receipt, ReceiptItem, StockMovement, Transfer, TransferItem
 from .services import post_receipt, post_transfer
@@ -105,7 +105,7 @@ class DocumentAdmin(PlainReadonlyRelationsMixin, BranchScopedAdminMixin, Cancell
         return False  # الإلغاء سيأتي في خطوة لاحقة، والحذف يترك حركات يتيمة
 
 
-class ReceiptItemInline(PlainReadonlyRelationsMixin, LockedWhenCancelledInlineMixin, RelatedIconsMixin,
+class ReceiptItemInline(PlainReadonlyRelationsMixin, LockedAfterSaveInlineMixin, RelatedIconsMixin,
                         TabularInline):
     model = ReceiptItem
     extra = 3
@@ -116,12 +116,15 @@ class ReceiptItemInline(PlainReadonlyRelationsMixin, LockedWhenCancelledInlineMi
 @admin.register(Receipt)
 class ReceiptAdmin(DocumentAdmin):
     post_function = post_receipt
+    # السند المحفوظ للقراءة فقط، كالفاتورة: تعديله كان يغيّر تاريخ المخزون كله بأثر رجعي.
+    # التصحيح بإلغاء السند (فتُحذف حركاته) ثم إدخال سند جديد صحيح.
+    read_only_after_save = True
     inlines = [ReceiptItemInline]
     list_display = ['number', 'date', 'branch', 'source_note', 'status_badge', 'created_by']
     list_filter = ['status', 'branch', 'date']
 
 
-class TransferItemInline(PlainReadonlyRelationsMixin, LockedWhenCancelledInlineMixin, RelatedIconsMixin,
+class TransferItemInline(PlainReadonlyRelationsMixin, LockedAfterSaveInlineMixin, RelatedIconsMixin,
                          TabularInline):
     model = TransferItem
     extra = 3
@@ -132,6 +135,8 @@ class TransferItemInline(PlainReadonlyRelationsMixin, LockedWhenCancelledInlineM
 @admin.register(Transfer)
 class TransferAdmin(DocumentAdmin):
     post_function = post_transfer
+    # التحويل المحفوظ للقراءة فقط؛ التصحيح بالإلغاء ثم تحويل جديد (كسند التنزيل والفاتورة)
+    read_only_after_save = True
     branch_fields = ('from_branch', 'to_branch')
     inlines = [TransferItemInline]
     list_display = ['number', 'date', 'from_branch', 'to_branch', 'note', 'status_badge', 'created_by']

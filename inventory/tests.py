@@ -198,7 +198,8 @@ class AdminTests(InventoryTestBase):
         self.assertEqual(self.movements_of(receipt).count(), 2)
         self.assertEqual(stock_balance(self.warehouse, self.pine), Decimal('10'))
 
-        # تعديل كمية البند الأول
+        # منذ H6 السند المحفوظ للقراءة فقط: تعديل الكمية يُرفض (403) والحركات كما هي.
+        # التصحيح بالإلغاء ثم سند جديد (inventory/tests_locked_documents.py).
         pine_item = receipt.items.get(product=self.pine)
         mdf_item = receipt.items.get(product=self.mdf)
         change_url = reverse('admin:inventory_receipt_change', args=[receipt.pk])
@@ -217,12 +218,12 @@ class AdminTests(InventoryTestBase):
             'items-1-qty': '4',
         }
         response = self.client.post(change_url, data)
-        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.status_code, 403)
 
         movements = self.movements_of(receipt)
         self.assertEqual(movements.count(), 2)
-        self.assertEqual(movements.get(product=self.pine).qty, Decimal('15'))
-        self.assertEqual(stock_balance(self.warehouse, self.pine), Decimal('15'))
+        self.assertEqual(movements.get(product=self.pine).qty, Decimal('10'))
+        self.assertEqual(stock_balance(self.warehouse, self.pine), Decimal('10'))
         self.assertEqual(stock_balance(self.warehouse, self.mdf), Decimal('4'))
 
     # 9
@@ -262,13 +263,11 @@ class AdminTests(InventoryTestBase):
         self.assertEqual(response.status_code, 403)
 
     # 11
-    def test_admin_delete_receipt_item_removes_its_movement(self):
+    def test_admin_cannot_delete_item_of_saved_receipt(self):
+        """منذ H6: حذف بند من سند محفوظ يُرفض (403)، والبند وحركته باقيان."""
         add_opening_stock(self.warehouse, self.mdf, Decimal('3'), self.today)
-        mdf_before = stock_balance(self.warehouse, self.mdf)
-
         receipt = self.make_receipt(self.warehouse, [(self.pine, '10'), (self.mdf, '5')])
         post_receipt(receipt)
-        self.assertEqual(stock_balance(self.warehouse, self.mdf), mdf_before + Decimal('5'))
         pine_item = receipt.items.get(product=self.pine)
         mdf_item = receipt.items.get(product=self.mdf)
 
@@ -289,23 +288,10 @@ class AdminTests(InventoryTestBase):
             'items-1-DELETE': 'on',
         }
         response = self.client.post(change_url, data)
-        self.assertEqual(response.status_code, 302)
-
-        # البند المحذوف وحركته اختفيا، ورصيد صنفه عاد
-        self.assertFalse(ReceiptItem.objects.filter(pk=mdf_item.pk).exists())
-        movements = self.movements_of(receipt)
-        self.assertFalse(movements.filter(product=self.mdf).exists())
-        self.assertEqual(stock_balance(self.warehouse, self.mdf), mdf_before)
-
-        # البند الآخر وحركته كما هما (الكمية والفرع والنوع)
-        pine_item.refresh_from_db()
-        self.assertEqual(pine_item.qty, Decimal('10'))
-        self.assertEqual(movements.count(), 1)
-        pine_movement = movements.get(product=self.pine)
-        self.assertEqual(pine_movement.qty, Decimal('10'))
-        self.assertEqual(pine_movement.branch, self.warehouse)
-        self.assertEqual(pine_movement.kind, StockMovement.Kind.RECEIPT)
-        self.assertEqual(stock_balance(self.warehouse, self.pine), Decimal('10'))
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(ReceiptItem.objects.filter(pk=mdf_item.pk).exists())
+        self.assertEqual(self.movements_of(receipt).count(), 2)
+        self.assertEqual(stock_balance(self.warehouse, self.mdf), Decimal('8'))
 
     # 12
     def test_admin_add_receipt_redirects_to_its_change_page(self):

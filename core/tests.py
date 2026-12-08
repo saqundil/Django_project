@@ -323,21 +323,16 @@ class AuditAdminTests(Base):
         self.assertEqual(create.user, self.admin_user)
         self.assertEqual(create.changes['items']['new'][0]['qty'], '2.000')
 
+        self.assertIsInstance(create.changes['items']['new'][0]['qty'], str)   # نص لا float
+
+        # منذ H6 السند المحفوظ للقراءة فقط: محاولة التعديل 403، فلا سجل "تعديل" ولا تغيير
         item = receipt.items.get()
         change_url = reverse('admin:inventory_receipt_change', args=[receipt.pk])
         response = self.client.post(change_url, self.receipt_data(receipt, [(item.pk, self.pine, '5')]))
-        self.assertEqual(response.status_code, 302)
-
-        updates = self.logs_of(receipt, AuditLog.Action.UPDATE)
-        self.assertEqual(updates.count(), 1)
-        changes = updates.get().changes
-        self.assertEqual(changes['items']['old'][0]['qty'], '2.000')
-        self.assertEqual(changes['items']['new'][0]['qty'], '5.000')
-        self.assertIsInstance(changes['items']['new'][0]['qty'], str)   # نص لا float
-
-        # حفظ بلا أي تغيير: لا سجل جديد
-        self.client.post(change_url, self.receipt_data(receipt, [(item.pk, self.pine, '5')]))
-        self.assertEqual(self.logs_of(receipt, AuditLog.Action.UPDATE).count(), 1)
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(self.logs_of(receipt, AuditLog.Action.UPDATE).exists())
+        item.refresh_from_db()
+        self.assertEqual(item.qty, Decimal('2'))
 
         page = self.client.get(change_url)
         self.assertContains(page, 'سجل التعديلات')

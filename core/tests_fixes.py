@@ -267,14 +267,16 @@ class Fix06ReadOnlyAfterSaveTests(FixData):
         self.assertNotContains(page, cancel_url)
         self.assertEqual(self.client.post(cancel_url, {'reason': 'x'}).status_code, 403)
 
-    def test_receipts_stay_editable(self):
-        """القرار يخص الفاتورة والدفعة فقط."""
+    def test_receipts_are_read_only_after_save_too(self):
+        """كان القرار للفاتورة والدفعة فقط؛ منذ H6 (تقرير الفحص) سند التنزيل والتحويل مثلهما.
+        التفاصيل في inventory/tests_locked_documents.py."""
         from inventory.models import Receipt, ReceiptItem
         receipt = Receipt.objects.create(branch=self.branch, date=self.today, created_by=self.manager)
         ReceiptItem.objects.create(receipt=receipt, product=self.product, qty=Decimal('1'))
         self.login(self.manager)
         page = self.client.get(reverse('admin:inventory_receipt_change', args=[receipt.pk]))
-        self.assertContains(page, 'name="_save"')
+        self.assertEqual(page.status_code, 200)
+        self.assertNotContains(page, 'name="_save"')
 
 
 class Fix07ReadonlyLinksTests(FixData):
