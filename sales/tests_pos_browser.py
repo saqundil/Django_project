@@ -115,6 +115,42 @@ class PosBrowserTests(StaticLiveServerTestCase):
         self.assertTrue(self.page.url.endswith(reverse('sales:detail', args=[sale.pk])))
         self.assertEqual(sale.total, Decimal('10.000'))
 
+    def test_save_and_print_receipt_button(self):
+        """زر "حفظ وطباعة إيصال": يحفظ الفاتورة، ثم تحمّل صفحتها الإيصال 80mm في iframe مخفي، ويستدعي الإيصال
+        نافذة الطباعة. يفشل إن رفض المتصفح عرض الإيصال داخل iframe (X-Frame-Options: DENY بدل SAMEORIGIN،
+        أي إن ضاع xframe_options_sameorigin عن print_receipt في sales/views.py)."""
+        page = self.page
+        # window.print يُستبدل في كل إطار بعدّاد في الصفحة الأم، فلا تُفتح نافذة طباعة حقيقية
+        self.context.add_init_script(
+            'window.print = () => { window.top.__printCalls = (window.top.__printCalls || 0) + 1; };')
+        page.reload()
+        page.wait_for_load_state('networkidle')
+        receipts = []
+        page.on('response', lambda r: receipts.append(r) if '/print/receipt/' in r.url else None)
+
+        self.fill_one_line()
+        page.click('#save-print-btn')
+        page.wait_for_selector('#confirm-dialog[open]')
+        self.assertIn('الطباعة', page.inner_text('#cf-confirm'))
+        page.click('#cf-confirm')
+        page.wait_for_url(re.compile(r'/dashboard/sales/\d+/$'))
+
+        sale = Sale.objects.get()
+        frame = page.wait_for_selector('iframe[title="إيصال للطباعة"]', state='attached')
+        self.assertTrue(frame.get_attribute('src').endswith(reverse('sales:print_receipt', args=[sale.pk])))
+        page.wait_for_function('window.top.__printCalls >= 1', timeout=10000)
+        self.assertEqual(len(receipts), 1)
+        self.assertEqual(receipts[0].status, 200)
+        self.assertEqual(receipts[0].headers.get('x-frame-options'), 'SAMEORIGIN')
+        receipt = frame.content_frame()
+        self.assertIn(f'فاتورة رقم', receipt.inner_text('.paper'))
+        self.assertIn(str(sale.pk), receipt.inner_text('.paper'))
+        self.assertFalse(page.is_hidden('#print-notice'))
+        # العلامة تُقرأ مرة واحدة: إعادة فتح الفاتورة لا تطبع من جديد
+        page.reload()
+        page.wait_for_load_state('networkidle')
+        self.assertEqual(page.query_selector_all('iframe[title="إيصال للطباعة"]'), [])
+
     def test_bracket_key_does_nothing_inside_form_fields(self):
         page = self.page
         page.keyboard.press('F2')            # سطر بند فارغ، لحقل الصنف
