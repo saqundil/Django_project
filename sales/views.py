@@ -26,7 +26,7 @@ from core.models import AuditLog
 from core.text import search_words_q
 from inventory.services import stock_balance
 
-from .forms import PosItemForm, PosSaleForm, QuickCustomerForm
+from .forms import PosItemForm, PosSaleForm, QuickCustomerForm, sale_date_limits
 from .models import PosSubmission, Sale
 from .services import customer_balance, customer_statement, post_sale, suggest_price
 
@@ -236,8 +236,12 @@ def _initial_branch(request):
 
 def _render_new(request, state, token, status=200):
     # each_context: الشاشة داخل هيكل اللوحة (الرأس والقائمة والثيم)؛ عرض فقط، لا أثر على الحفظ
+    date_min, date_max = sale_date_limits(request.user)
     context = {
         **admin.site.each_context(request),
+        # حدود حقل التاريخ في المتصفح للعرض فقط؛ التحقق الفعلي في PosSaleForm.clean_date
+        'date_min': date_min.isoformat() if date_min else '',
+        'date_max': date_max.isoformat(),
         'title': 'شاشة البيع',
         'branches': Branch.objects.filter(is_active=True),
         'state': state,
@@ -286,7 +290,7 @@ def new_sale(request):
             messages.info(request, f'{existing.sale} محفوظة من قبل، ولم تُنشأ فاتورة ثانية.')
             return redirect('sales:detail', pk=existing.sale_id)
 
-    sale_form = PosSaleForm(request.POST)
+    sale_form = PosSaleForm(request.POST, user=request.user)
     rows = _parse_items(request.POST)
     item_forms = [PosItemForm({'product': r['product'], 'qty': r['qty'], 'unit_price': r['unit_price']})
                   for r in rows]

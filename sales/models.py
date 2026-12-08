@@ -45,7 +45,11 @@ class Sale(Cancellable):
         verbose_name = 'فاتورة بيع'
         verbose_name_plural = 'فواتير البيع'
         ordering = ['-date', '-id']
-        permissions = [('cancel_sale', 'يمكنه إلغاء فاتورة البيع')]
+        permissions = [
+            ('cancel_sale', 'يمكنه إلغاء فاتورة البيع'),
+            # بدونها: تاريخ الفاتورة بين اليوم و settings.SALES_BACKDATE_DAYS يومًا قبله (sales/forms.py)
+            ('backdate_sale', 'يمكنه إدخال فاتورة بتاريخ قديم بلا حد'),
+        ]
         indexes = [models.Index(fields=['date'], name='sale_date_idx')]   # مؤشرات الرئيسية بالتاريخ
         # حزام أمان في قاعدة البيانات نفسها، خلف التحقق في sales/services.py: validate_sale_amounts.
         # "المدفوع ≤ الإجمالي" ليس هنا عمدًا: الفاتورة تُحفظ أولًا بإجمالي 0 ثم تُضاف بنودها ثم يُحسب الإجمالي،

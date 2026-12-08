@@ -70,7 +70,7 @@
 
         <div class="field date-field">
           <label for="sale-date">التاريخ</label>
-          <input id="sale-date" type="date" class="{{ form_classes.text_input }}">
+          <input id="sale-date" type="date" class="{{ form_classes.text_input }}" max="{{ date_max }}"{% if date_min %} min="{{ date_min }}"{% endif %}>
           <div class="error" data-error-for="date"></div>
         </div>
       </section>

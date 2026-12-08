@@ -182,6 +182,12 @@ if DEBUG:
     }
 
 
+# ---------------------------------------------------------------- قواعد البيع
+# كم يومًا يرجع البائع بتاريخ الفاتورة (0 = اليوم فقط). المستقبل ممنوع دائمًا.
+# من يملك صلاحية sales.backdate_sale بلا حد. sales/forms.py: sale_date_limits
+SALES_BACKDATE_DAYS = 3
+
+
 # مخرجات اختبارات التدقيق (core/tests_url_audit.py و core/tests_nav_audit.py): تقارير ولقطات تُعاد مع كل تشغيل.
 # خارج docs/ (السجل الثابت المتتبَّع في git) وداخل var/ المتجاهَل في .gitignore، فالاختبارات لا تعدّل ملفًا متتبَّعًا.
 TEST_REPORTS_DIR = Path(os.environ.get('TEST_REPORTS_DIR', BASE_DIR / 'var' / 'test-reports'))
