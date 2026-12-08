@@ -121,3 +121,28 @@ def post_transfer(transfer):
             'date': transfer.date,
         })
     post_movements(transfer, lines)
+
+@transaction.atomic
+def post_stock_count(count):
+    """يسجّل حركات سند الجرد: لكل صنف الفرق بين الكمية المعدودة ورصيد النظام في تاريخ السند.
+    الرصيد الافتتاحي حركاته من نوع OPENING، وتسوية الجرد من نوع ADJUSTMENT. الصنف بلا فرق لا حركة له.
+    يحفظ في كل بند رصيد النظام والفرق كما كانا لحظة الحفظ. السند الملغى لا حركات له.
+
+    رصيد النظام = كل حركات الفرع والصنف حتى تاريخ السند (شاملًا)، بعد حذف حركات السند نفسه.
+    يقفل سجل الفرع كما في transfer_shortages، فلا يدخل بيع أو تحويل متزامن بين الحساب والتسجيل."""
+    clear_movements(count)
+    if count.is_cancelled:
+        return []
+    Branch.objects.select_for_update().filter(pk=count.branch_id).exists()
+    kind = (StockMovement.Kind.OPENING if count.kind == count.Kind.OPENING
+            else StockMovement.Kind.ADJUSTMENT)
+    lines = []
+    for item in count.items.select_related('product'):
+        item.system_qty = stock_balance(count.branch, item.product, until=count.date)
+        item.difference = item.counted_qty - item.system_qty
+        item.save(update_fields=['system_qty', 'difference'])
+        if item.difference:
+            lines.append({'branch': count.branch, 'product': item.product, 'qty': item.difference,
+                          'kind': kind, 'date': count.date})
+    post_movements(count, lines)
+    return []

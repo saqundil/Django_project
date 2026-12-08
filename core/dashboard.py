@@ -67,6 +67,7 @@ def sidebar_navigation(request):
                 _model_item('الأصناف', 'inventory_2', 'catalog', 'product'),
                 _model_item('سندات التنزيل', 'move_to_inbox', 'inventory', 'receipt'),
                 _model_item('التحويلات بين الفروع', 'swap_horiz', 'inventory', 'transfer'),
+                _model_item('الجرد والرصيد الافتتاحي', 'fact_check', 'inventory', 'stockcount'),
                 _model_item('حركات المخزون', 'sync_alt', 'inventory', 'stockmovement'),
             ],
         },
@@ -89,7 +90,7 @@ def sidebar_navigation(request):
 MODEL_ICONS = {
     'sales.sale': 'receipt_long', 'sales.payment': 'payments', 'catalog.customer': 'group',
     'catalog.product': 'inventory_2', 'catalog.branch': 'store', 'inventory.receipt': 'move_to_inbox',
-    'inventory.transfer': 'swap_horiz', 'inventory.stockmovement': 'sync_alt', 'auth.user': 'person',
+    'inventory.transfer': 'swap_horiz', 'inventory.stockcount': 'fact_check', 'inventory.stockmovement': 'sync_alt', 'auth.user': 'person',
     'auth.group': 'shield_person', 'core.auditlog': 'history',
 }
 PER_MODEL = 10

@@ -127,3 +127,67 @@ class TransferItem(models.Model):
 
     def __str__(self):
         return item_label(self)
+
+
+class StockCount(Cancellable):
+    """سند جرد: الرصيد الافتتاحي عند بدء العمل على النظام، أو تسوية بعد الجرد الدوري (C2 في تقرير الفحص).
+
+    الموظف يكتب لكل صنف الكمية الموجودة فعلًا في الفرع في تاريخ السند. عند الحفظ يحسب النظام رصيده في ذلك
+    التاريخ (رصيد النظام) ويسجّل الفرق وحده حركةَ مخزون: موجبة إن وُجد أكثر، وسالبة إن نقص.
+    رصيد النظام والفرق يُحفظان في البند وقت الحفظ ولا يتغيّران بعدها. inventory/services.py: post_stock_count.
+    السند للقراءة فقط بعد الحفظ؛ التصحيح بالإلغاء (تُحذف حركاته) ثم سند جديد."""
+    has_stock_movements = True
+
+    class Kind(models.TextChoices):
+        OPENING = 'opening', 'رصيد افتتاحي'
+        COUNT = 'count', 'تسوية جرد'
+
+    kind = models.CharField('نوع السند', max_length=10, choices=Kind.choices, default=Kind.COUNT)
+    branch = models.ForeignKey(Branch, on_delete=models.PROTECT, verbose_name='الفرع')
+    date = models.DateField('تاريخ الجرد', default=timezone.localdate)
+    note = models.CharField('ملاحظة', max_length=255, blank=True, help_text='مثل: جرد نهاية السنة، أو من قام بالعدّ')
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+                                   null=True, editable=False, verbose_name='أدخله')
+    created_at = models.DateTimeField('وقت الإدخال', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'سند جرد'
+        verbose_name_plural = 'الجرد والرصيد الافتتاحي'
+        ordering = ['-date', '-id']
+        permissions = [('cancel_stockcount', 'يمكنه إلغاء سند الجرد')]
+
+    def __str__(self):
+        return f'{self.get_kind_display()} #{self.pk} - {self.branch}'
+
+    def clean(self):
+        if self.date and self.date > timezone.localdate():
+            raise ValidationError({'date': 'لا يمكن أن يكون تاريخ الجرد في المستقبل.'})
+
+
+class StockCountItem(models.Model):
+    count = models.ForeignKey(StockCount, on_delete=models.CASCADE, related_name='items')
+    product = models.ForeignKey(Product, on_delete=models.PROTECT, verbose_name='الصنف')
+    counted_qty = models.DecimalField(
+        'الكمية الموجودة فعلًا', max_digits=12, decimal_places=3,
+        validators=[MinValueValidator(Decimal('0'), 'الكمية لا يمكن أن تكون سالبة.')],
+        help_text='ما عُدّ في الفرع. صفر = الصنف غير موجود.')
+    system_qty = models.DecimalField('رصيد النظام', max_digits=12, decimal_places=3, null=True, editable=False)
+    difference = models.DecimalField('الفرق', max_digits=12, decimal_places=3, null=True, editable=False)
+
+    class Meta:
+        verbose_name = 'بند'
+        verbose_name_plural = 'البنود'
+        constraints = [
+            models.UniqueConstraint(fields=['count', 'product'], name='stockcount_product_once',
+                                    violation_error_message='الصنف مكرر في نفس سند الجرد.'),
+            models.CheckConstraint(condition=models.Q(counted_qty__gte=0), name='stockcount_qty_not_negative',
+                                   violation_error_message='الكمية لا يمكن أن تكون سالبة.'),
+        ]
+
+    @property
+    def qty(self):
+        """الكمية المعدودة باسم qty، كبقية البنود (item_label وسجل التعديلات)."""
+        return self.counted_qty
+
+    def __str__(self):
+        return item_label(self)

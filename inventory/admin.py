@@ -10,8 +10,8 @@ from unfold.admin import ModelAdmin, TabularInline
 from core.admin_mixins import (AuditAdminMixin, BranchScopedAdminMixin, CancellableAdminMixin,
                                LockedAfterSaveInlineMixin, PlainReadonlyRelationsMixin)
 
-from .models import Receipt, ReceiptItem, StockMovement, Transfer, TransferItem
-from .services import post_receipt, post_transfer, transfer_shortages
+from .models import Receipt, ReceiptItem, StockCount, StockCountItem, StockMovement, Transfer, TransferItem
+from .services import post_receipt, post_stock_count, post_transfer, transfer_shortages
 
 
 class RelatedIconsMixin:
@@ -160,3 +160,53 @@ class TransferAdmin(DocumentAdmin):
     inlines = [TransferItemInline]
     list_display = ['number', 'date', 'from_branch', 'to_branch', 'note', 'status_badge', 'created_by']
     list_filter = ['status', 'from_branch', 'to_branch', 'date']
+
+
+class StockCountItemFormSet(BaseInlineFormSet):
+    """الصنف مرة واحدة في السند: سطران لنفس الصنف كانا سيسجّلان الفرق مرتين.
+    (قيد stockcount_product_once في القاعدة خلفه.)"""
+
+    def clean(self):
+        # قبل super().clean(): فحص Django للتكرار (validate_unique) يرفع رسالة عامة باسم الحقل بالإنجليزية،
+        # وهنا الرسالة بالعربية تحت السطر المكرر نفسه. إن وُجد تكرار لا داعي لفحص Django.
+        seen, duplicated = set(), False
+        for form in self.forms:
+            data = getattr(form, 'cleaned_data', None) or {}
+            product = data.get('product')
+            if not product or data.get('DELETE'):
+                continue
+            if product.pk in seen:
+                form.add_error('product', f'"{product}" مكرر في هذا السند. اكتب كميته في سطر واحد.')
+                duplicated = True
+            seen.add(product.pk)
+        if not duplicated:
+            super().clean()
+
+
+class StockCountItemInline(PlainReadonlyRelationsMixin, LockedAfterSaveInlineMixin, RelatedIconsMixin,
+                           TabularInline):
+    model = StockCountItem
+    formset = StockCountItemFormSet
+    extra = 5
+    min_num = 1
+    autocomplete_fields = ['product']
+    fields = ['product', 'counted_qty', 'system_qty', 'difference']
+    readonly_fields = ['system_qty', 'difference']
+
+
+@admin.register(StockCount)
+class StockCountAdmin(DocumentAdmin):
+    """الرصيد الافتتاحي وتسوية الجرد (inventory/models.py: StockCount). للقراءة فقط بعد الحفظ،
+    والتصحيح بالإلغاء ثم سند جديد، كبقية المستندات."""
+    post_function = post_stock_count
+    read_only_after_save = True
+    inlines = [StockCountItemInline]
+    fields = ['kind', 'branch', 'date', 'note']
+    list_display = ['number', 'date', 'kind', 'branch', 'note', 'status_badge', 'created_by']
+    list_filter = ['status', 'kind', 'branch', 'date']
+    search_fields = ['note']
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == 'branch':
+            kwargs['queryset'] = db_field.related_model.objects.filter(is_active=True)
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)

@@ -40,8 +40,9 @@ from django.utils import timezone
 
 from catalog.models import Branch, Customer, Product
 from core.services import cancel_document
-from inventory.models import Receipt, ReceiptItem, StockMovement, Transfer, TransferItem
-from inventory.services import add_opening_stock, post_receipt, post_transfer
+from inventory.models import (Receipt, ReceiptItem, StockCount, StockCountItem, StockMovement, Transfer,
+                              TransferItem)
+from inventory.services import add_opening_stock, post_receipt, post_stock_count, post_transfer
 from sales.models import Payment, Sale, SaleItem
 from sales.services import post_sale
 
@@ -128,11 +129,19 @@ def build_data():
         transfers.append(t)
     cancel_document(transfers[1], users['superuser'], 'تحويل خاطئ')
 
+    counts = []
+    for branch in (b1, b2):
+        c = StockCount.objects.create(branch=branch, date=today, note='جرد', created_by=keeper)
+        StockCountItem.objects.create(count=c, product=products[1], counted_qty=Decimal('90'))
+        post_stock_count(c)
+        counts.append(c)
+    cancel_document(counts[1], users['superuser'], 'عدّ خاطئ')
+
     payments = [Payment.objects.create(customer=customers[0], branch=b1, date=today, amount=Decimal(a),
                                        created_by=cashier) for a in ('20', '30')]
     cancel_document(payments[1], users['superuser'], 'شيك مرتجع')
     return {'users': users, 'branches': [b1, b2], 'products': products, 'customers': customers,
-            'sales': sales, 'receipts': receipts, 'transfers': transfers, 'payments': payments}
+            'sales': sales, 'receipts': receipts, 'transfers': transfers, 'payments': payments, 'counts': counts}
 
 
 def table_counts():
@@ -361,6 +370,7 @@ class NavData(TestCase):
             'catalog/branch': d['branches'][0], 'catalog/product': d['products'][0],
             'catalog/customer': d['customers'][0], 'inventory/stockmovement': StockMovement.objects.first(),
             'inventory/receipt': d['receipts'][0], 'inventory/transfer': d['transfers'][0],
+            'inventory/stockcount': d['counts'][0],
             'sales/sale': d['sales'][0], 'sales/payment': d['payments'][0],
         }
         from core.models import AuditLog
@@ -407,6 +417,7 @@ ORPHAN_EXCEPTIONS = [
     ('admin:inventory_stockmovement_delete', f'{FORBIDDEN_REASON}: الحركات لا تُحذف يدويًا (inventory/admin.py)'),
     ('admin:inventory_receipt_delete', f'{FORBIDDEN_REASON}: المستند يُلغى ولا يُحذف (DocumentAdmin)'),
     ('admin:inventory_transfer_delete', f'{FORBIDDEN_REASON}: المستند يُلغى ولا يُحذف (DocumentAdmin)'),
+    ('admin:inventory_stockcount_delete', f'{FORBIDDEN_REASON}: المستند يُلغى ولا يُحذف (DocumentAdmin)'),
     ('admin:sales_sale_delete', f'{FORBIDDEN_REASON}: الفاتورة تُلغى ولا تُحذف (DocumentAdmin)'),
     ('admin:sales_payment_delete', f'{FORBIDDEN_REASON}: الدفعة تُلغى ولا تُحذف (PaymentAdmin)'),
     ('admin:sales_sale_add', f'{FORBIDDEN_REASON}: الفاتورة تُنشأ من شاشة البيع فقط (SaleAdmin.has_add_permission)'),

@@ -189,6 +189,11 @@ class AuditData(TestCase):
         cls.transfer = Transfer.objects.create(from_branch=cls.b1, to_branch=cls.b2, date=today, created_by=su)
         TransferItem.objects.create(transfer=cls.transfer, product=cls.product, qty=Decimal('2'))
         post_transfer(cls.transfer)
+        from inventory.models import StockCount, StockCountItem
+        from inventory.services import post_stock_count
+        cls.stockcount = StockCount.objects.create(branch=cls.b1, date=today, created_by=su)
+        StockCountItem.objects.create(count=cls.stockcount, product=cls.product, counted_qty=Decimal('100'))
+        post_stock_count(cls.stockcount)
         cls.payment = Payment.objects.create(customer=cls.customer, branch=cls.b1, date=today,
                                              amount=Decimal('5'), created_by=su)
         from core.models import AuditLog
@@ -227,6 +232,7 @@ class AuditData(TestCase):
             ('inventory', 'stockmovement'): self.movement,
             ('inventory', 'receipt'): self.receipt,
             ('inventory', 'transfer'): self.transfer,
+            ('inventory', 'stockcount'): self.stockcount,
             ('sales', 'sale'): self.sale1,
             ('sales', 'payment'): self.payment,
         }[(app_label, model_name)]
