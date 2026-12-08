@@ -1,8 +1,12 @@
+from collections import defaultdict
 from decimal import Decimal
 
 from django.contrib.contenttypes.models import ContentType
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Sum
+
+from catalog.models import Branch
 
 from .models import StockMovement
 
@@ -58,14 +62,50 @@ def post_receipt(receipt):
     ])
 
 
+def _qty_text(value):
+    """كمية للرسائل بلا أصفار زائدة: 4.000 → 4 و 2.500 → 2.5."""
+    return format(Decimal(value).normalize(), 'f')
+
+
+def transfer_shortages(from_branch, lines):
+    """المكان الوحيد لقاعدة "لا تحويل بأكثر من المتوفر في الفرع المرسِل" (H1 في تقرير الفحص).
+    lines: أزواج (صنف، كمية). الصنف المكرر في أكثر من سطر تُجمع كمياته.
+    يرجع قائمة رسائل، فارغة = التحويل ممكن.
+
+    يقفل سجل الفرع المرسِل (select_for_update) حتى نهاية الـ transaction: تحويلان متزامنان من نفس الفرع
+    ينتظر أحدهما الآخر، فلا يمرّان معًا على نفس الكمية. لذلك تُستدعى داخل transaction (نموذج الإدارة
+    و post_transfer كلاهما داخل واحدة)."""
+    Branch.objects.select_for_update().filter(pk=from_branch.pk).exists()
+    needed = defaultdict(lambda: Decimal('0'))
+    products = {}
+    for product, qty in lines:
+        needed[product.pk] += qty
+        products[product.pk] = product
+    messages = []
+    for product_id, qty in needed.items():
+        product = products[product_id]
+        available = stock_balance(from_branch, product)
+        if qty > available:
+            messages.append(
+                f'لا يمكن تحويل {_qty_text(qty)} {product.unit} من "{product}": المتوفر في {from_branch} '
+                f'{_qty_text(available)} فقط.')
+    return messages
+
+
 @transaction.atomic
 def post_transfer(transfer):
-    """يسجّل حركتين لكل بند: سالبة في الفرع المرسِل، وموجبة في المستقبِل. التحويل الملغى لا حركات له."""
+    """يسجّل حركتين لكل بند: سالبة في الفرع المرسِل، وموجبة في المستقبِل. التحويل الملغى لا حركات له.
+    يرفع ValidationError إن كانت الكمية أكبر من المتوفر في الفرع المرسِل (transfer_shortages)، فلا تُسجَّل حركة.
+    حركات التحويل نفسه تُحذف قبل الفحص، فلا تُحسب عليه."""
     clear_movements(transfer)
     if transfer.is_cancelled:
         return
+    items = list(transfer.items.select_related('product'))
+    shortages = transfer_shortages(transfer.from_branch, [(item.product, item.qty) for item in items])
+    if shortages:
+        raise ValidationError(shortages)
     lines = []
-    for item in transfer.items.all():
+    for item in items:
         lines.append({
             'branch': transfer.from_branch,
             'product': item.product,

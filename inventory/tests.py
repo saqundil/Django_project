@@ -96,6 +96,8 @@ class TransferServiceTests(InventoryTestBase):
     def test_post_transfer_creates_out_and_in_movements(self):
         add_opening_stock(self.warehouse, self.pine, Decimal('50'), self.today)
         add_opening_stock(self.shop, self.pine, Decimal('4'), self.today)
+        # منذ H1 لا تحويل بأكثر من المتوفر: الـ MDF يحتاج رصيدًا في المستودع
+        add_opening_stock(self.warehouse, self.mdf, Decimal('2.5'), self.today)
         total_before = stock_balance(self.warehouse, self.pine) + stock_balance(self.shop, self.pine)
 
         transfer = Transfer.objects.create(from_branch=self.warehouse, to_branch=self.shop, date=self.today)

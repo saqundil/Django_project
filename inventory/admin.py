@@ -1,5 +1,7 @@
 from django.contrib import admin, messages
 from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
+from django.core.exceptions import ValidationError
+from django.forms.models import BaseInlineFormSet
 from django.urls import NoReverseMatch, reverse
 from django.utils.formats import localize
 from django.utils.html import format_html
@@ -9,7 +11,7 @@ from core.admin_mixins import (AuditAdminMixin, BranchScopedAdminMixin, Cancella
                                LockedAfterSaveInlineMixin, PlainReadonlyRelationsMixin)
 
 from .models import Receipt, ReceiptItem, StockMovement, Transfer, TransferItem
-from .services import post_receipt, post_transfer
+from .services import post_receipt, post_transfer, transfer_shortages
 
 
 class RelatedIconsMixin:
@@ -124,9 +126,26 @@ class ReceiptAdmin(DocumentAdmin):
     list_filter = ['status', 'branch', 'date']
 
 
+class TransferItemFormSet(BaseInlineFormSet):
+    """بنود التحويل: الكمية لا تتجاوز المتوفر في الفرع المرسِل. القاعدة نفسها في transfer_shortages،
+    وهنا تُعرض رسالتها فوق البنود بدل خطأ عند الحفظ. post_transfer يفحص من جديد (حزام أمان)."""
+
+    def clean(self):
+        super().clean()
+        if any(self.errors) or not self.instance.from_branch_id:
+            return   # أخطاء البنود أو الفرع تظهر أولًا
+        lines = [(form.cleaned_data['product'], form.cleaned_data['qty']) for form in self.forms
+                 if form.cleaned_data and not form.cleaned_data.get('DELETE')
+                 and form.cleaned_data.get('product') and form.cleaned_data.get('qty')]
+        shortages = transfer_shortages(self.instance.from_branch, lines)
+        if shortages:
+            raise ValidationError(shortages)
+
+
 class TransferItemInline(PlainReadonlyRelationsMixin, LockedAfterSaveInlineMixin, RelatedIconsMixin,
                          TabularInline):
     model = TransferItem
+    formset = TransferItemFormSet
     extra = 3
     min_num = 1
     autocomplete_fields = ['product']
