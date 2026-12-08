@@ -1,6 +1,9 @@
 from django.contrib import admin
 from django.urls import include, path, re_path
 
+from core.views import home, legacy_redirect
+from inventory.views import admin_login
+
 admin.site.site_header = 'عبر المحيط للأخشاب'
 admin.site.site_title = 'عبر المحيط للأخشاب'
 admin.site.index_title = 'لوحة الإدارة'
@@ -8,9 +11,6 @@ admin.site.index_title = 'لوحة الإدارة'
 admin.site.site_url = None
 # الصفحة الرئيسية للوحة مع رابط شاشة البيع
 admin.site.index_template = 'admin/sales/index_with_pos.html'
-
-from core.views import home, legacy_redirect
-from inventory.views import admin_login
 
 # النظام كله تحت بادئة واحدة /dashboard/:
 #   /dashboard/            لوحة الإدارة (admin.site)

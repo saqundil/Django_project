@@ -143,7 +143,7 @@ class PosBrowserTests(StaticLiveServerTestCase):
         self.assertEqual(receipts[0].status, 200)
         self.assertEqual(receipts[0].headers.get('x-frame-options'), 'SAMEORIGIN')
         receipt = frame.content_frame()
-        self.assertIn(f'فاتورة رقم', receipt.inner_text('.paper'))
+        self.assertIn('فاتورة رقم', receipt.inner_text('.paper'))
         self.assertIn(str(sale.pk), receipt.inner_text('.paper'))
         self.assertFalse(page.is_hidden('#print-notice'))
         # العلامة تُقرأ مرة واحدة: إعادة فتح الفاتورة لا تطبع من جديد

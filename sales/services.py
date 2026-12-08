@@ -8,10 +8,9 @@ from django.utils import timezone
 from inventory.models import StockMovement
 from inventory.services import clear_movements, post_movements, stock_balance, stock_shortages
 
-NEGATIVE_STOCK_PERM = 'sales.allow_negative_stock'
-
 from .models import Payment, Sale, SaleItem, SaleReturn, SaleReturnItem
 
+NEGATIVE_STOCK_PERM = 'sales.allow_negative_stock'
 ZERO = Decimal('0')
 THREE_PLACES = Decimal('0.001')
 

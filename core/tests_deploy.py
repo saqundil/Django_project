@@ -150,3 +150,38 @@ class BackupScriptTests(SimpleTestCase):
         readme = (BASE / 'README.md').read_text(encoding='utf-8')
         for text in ('pgpass.conf', 'Register-ScheduledTask', 'pg_restore', 'waitress-serve', 'collectstatic'):
             self.assertIn(text, readme)
+
+
+class RepoHygieneTests(SimpleTestCase):
+    """M5 و L2 في تقرير الفحص: لا قواعد بيانات أو سكربتات مراجعة محلية في git، ولا أخطاء ruff،
+    ولا مرجع لإعدادات الشركة القديمة (COMPANY_INFO) بعد نقلها إلى CompanySettings."""
+
+    def tracked_files(self):
+        git = shutil.which('git')
+        if git is None:
+            self.skipTest('git غير مثبت')
+        result = subprocess.run([git, 'ls-files'], cwd=BASE, capture_output=True, text=True, check=True)
+        return result.stdout.splitlines()
+
+    def test_no_local_databases_or_review_scripts_in_git(self):
+        tracked = self.tracked_files()
+        bad = [f for f in tracked if f.endswith(('.sqlite3', '.sqlite3-journal')) or f in ('review_seed.py', '.env')]
+        self.assertEqual(bad, [])
+
+    def test_gitignore_covers_them(self):
+        ignore = (BASE / '.gitignore').read_text(encoding='utf-8').splitlines()
+        for pattern in ('*.sqlite3', 'review_seed.py', '.env', 'logs/', 'staticfiles/'):
+            self.assertIn(pattern, ignore)
+
+    def test_no_company_info_left(self):
+        for rel in ('config/settings.py', 'sales/views.py', 'docs/request-flow/build_flow.py'):
+            self.assertNotIn('COMPANY_INFO', (BASE / rel).read_text(encoding='utf-8'), rel)
+
+    def test_ruff_finds_no_errors(self):
+        import importlib.util
+        if importlib.util.find_spec('ruff') is None:
+            self.skipTest('ruff غير مثبت (requirements-dev.txt)')
+        import sys
+        result = subprocess.run([sys.executable, '-m', 'ruff', 'check', '.', '--no-cache'], cwd=BASE,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

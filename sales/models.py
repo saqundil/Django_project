@@ -1,11 +1,9 @@
-from django.db import models
-
-# Create your models here.
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
+from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 

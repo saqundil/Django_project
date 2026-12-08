@@ -1,7 +1,9 @@
-db_review.sqlite3
+# قواعد SQLite المحلية القديمة (النظام يعمل على PostgreSQL)، وأدوات المراجعة المحلية
+*.sqlite3
+*.sqlite3-journal
+review_seed.py
 config/settings_review.py
 review_screenshots/
-db_review_before_constraint.sqlite3
 .env
 __pycache__/
 *.pyc

@@ -314,17 +314,18 @@ def route_customer():
     A = 'catalog/admin.py'
     O = 'django/contrib/admin/options.py'
     not_exists('catalog/urls.py', 'catalog/templates/admin/catalog/customer/change_form.html')
-    absent([A], r'inlines\s*=|change_form_template')
+    # صنف CustomerAdmin وحده (حتى class التالي) بلا inlines ولا قالب خاص؛ ProductAdmin في نفس الملف له قالب
+    absent([A], r'class CustomerAdmin\((?:(?!\nclass )[\s\S])*?(?:inlines\s*=|change_form_template)')
     return {
         'slug': 'admin-customer',
         'title': 'فتح صفحة زبون في لوحة الإدارة',
         'method': 'GET',
-        'url': '/admin/catalog/customer/5/change/',
+        'url': '/dashboard/catalog/customer/5/change/',
         'sub': 'صفحة تعديل يولّدها الأدمن تلقائياً. كشف الحساب والرصيد حقلان محسوبان للقراءة فقط.',
         'laravel_head': 'لارافيل مع Filament: المكافئ للمقارنة',
         'stages': request_common(
             dj('infra', 'المتصفح يطلب الصفحة', [
-                'GET /admin/catalog/customer/5/change/',
+                'GET /dashboard/catalog/customer/5/change/',
                 'Cookie: sessionid=...; csrftoken=...   (link from the customers changelist)',
             ]),
             lv('المتصفح يطلب الصفحة', ['GET /admin/customers/5/edit']),
@@ -334,7 +335,7 @@ def route_customer():
         ) + [
             (dj('conf', 'الروابط الرئيسية', [
                 ref('config/settings.py', "ROOT_URLCONF = 'config.urls'"),
-                ref('config/urls.py', "path('admin/', admin.site.urls)"),
+                ref('config/urls.py', "path('dashboard/', admin.site.urls)"),
                 ref('django/core/handlers/base.py', 'resolver_match = resolver.resolve(request.path_info)'),
             ]),
              lv('الروابط الرئيسية', ['AdminPanelProvider.php',
@@ -355,7 +356,9 @@ def route_customer():
              lv('التحقق من الدخول والصلاحية', ['User::canAccessPanel(Panel $panel)',
                                               'CustomerPolicy::view()'])),
             (dj('app', 'الـ View: كلاس الـ ModelAdmin', [
-                ref(A, 'class CustomerAdmin(ArabicSearchMixin, AuditAdminMixin, admin.ModelAdmin)'),
+                ref(A, 'class CustomerAdmin(ArabicSearchMixin, AuditAdminMixin, ModelAdmin)'),
+                ref(A, 'return customers_with_balance(super().get_queryset(request))',
+                    'get_queryset() → customers_with_balance()   # balance annotated in one query'),
                 ref(O, 'def change_view(self, request, object_id', 'ModelAdmin.change_view() → changeform_view()'),
                 ref(O, 'def changeform_view(self, request', 'changeform_view(): GET → no transaction.atomic'),
                 ref(O, 'obj = self.get_object(request, unquote(object_id), to_field)'),
@@ -428,7 +431,7 @@ def route_sale():
         'slug': 'create-sale',
         'title': 'إنشاء فاتورة بيع من شاشة البيع',
         'method': 'POST',
-        'url': '/sales/new/',
+        'url': '/dashboard/sales/new/',
         'sub': 'المسار نفسه من الأدمن: SaleAdmin يستدعي post_sale عبر DocumentAdmin.after_related_saved',
         'laravel_head': 'لارافيل: المكافئ للمقارنة',
         'stages': request_common(
@@ -443,12 +446,12 @@ def route_sale():
                  'CsrfViewMiddleware.process_view → _check_token()   # bad token → 403')],
         ) + [
             (dj('conf', 'الروابط الرئيسية', [
-                ref('config/urls.py', "path('sales/', include('sales.urls'))"),
+                ref('config/urls.py', "path('dashboard/sales/', include('sales.urls'))"),
             ]),
              lv('الروابط الرئيسية', ["routes/web.php → Route::prefix('sales')"])),
             (dj('conf', 'روابط التطبيق', [
                 ref('sales/urls.py', "app_name = 'sales'"),
-                ref('sales/urls.py', "path('new/', views.new_sale, name='new')"),
+                ref('sales/urls.py', "path('new/', dashboard(views.new_sale), name='new')"),
             ]),
              lv('روابط التطبيق', ["Route::post('/', [SaleController::class, 'store'])"])),
             (dj('conf', 'التحقق من الدخول والصلاحية', [
@@ -481,7 +484,10 @@ def route_sale():
                 ref(V, 'warnings = post_sale_and_audit(request.user, sale)'),
                 ref('sales/services.py', '@transaction.atomic\ndef post_sale(sale)',
                     '@transaction.atomic post_sale(sale)   # nested → savepoint'),
-                ref('sales/services.py', 'sale.total = subtotal - sale.discount'),
+                ref('sales/services.py', 'sale.total = validate_sale_amounts(sale, subtotal)',
+                    'sale.total = validate_sale_amounts(sale, subtotal)   # discount ≤ subtotal, paid ≤ total'),
+                ref('sales/services.py', "shortages = stock_shortages(sale.branch",
+                    "stock_shortages(branch, ...)   # SELECT ... FOR UPDATE on the branch row"),
             ]),
              lv('Service', ['app/Services/SaleService.php → post(Sale $sale)'])),
             (dj('app', 'تحديث المخزون في inventory', [
@@ -519,14 +525,14 @@ def route_sale():
                 'success: no template in this request → redirect',
                 ref(V, "return redirect('sales:detail', pk=sale.pk)"),
                 ref(V, 'return render(request, \'sales/new.html\', context, status=status)',
-                    "error only: render('sales/new.html', status=400) extends sales/base.html"),
-                ref('sales/templates/sales/detail.html', '{% extends "sales/base.html" %}',
-                    'next GET /sales/<pk>/ renders sales/detail.html'),
+                    "error only: render('sales/new.html', status=400) extends admin/base_site.html"),
+                ref('sales/templates/sales/detail.html', '{% extends "admin/base_site.html" %}',
+                    'next GET /dashboard/sales/<pk>/ renders sales/detail.html'),
             ]),
              lv('القالب', ["redirect()->route('sales.show', $sale)"])),
             mw_back(['MessageMiddleware stores messages.success/warning for the next page',
                      'SessionMiddleware saves pos_branch_id and sets the session cookie']),
-            (dj('infra', 'الرد', ['302 Found   Location: /sales/<pk>/']),
+            (dj('infra', 'الرد', ['302 Found   Location: /dashboard/sales/<pk>/']),
              lv('الرد', ['302 RedirectResponse'])),
         ],
     }
@@ -540,24 +546,24 @@ def route_print():
         'slug': 'print-a4',
         'title': 'طباعة فاتورة A4',
         'method': 'GET',
-        'url': '/sales/42/print/a4/',
+        'url': '/dashboard/sales/42/print/a4/',
         'sub': 'إيصال 80mm يمر بنفس المراحل: print_receipt ثم القالب sales/print_receipt.html',
         'laravel_head': 'لارافيل: المكافئ للمقارنة',
         'stages': request_common(
             dj('infra', 'المتصفح يفتح صفحة الطباعة', [
-                'GET /sales/42/print/a4/   target="_blank"',
-                ref('sales/templates/sales/detail.html', "{% url 'sales:print_a4' sale.pk %}"),
+                'GET /dashboard/sales/42/print/a4/   target="_blank"',
+                ref('sales/templates/sales/detail.html', "{% url 'sales:print_a4' sale.pk as a4_url %}"),
             ]),
             lv('المتصفح يفتح صفحة الطباعة', ["GET /sales/42/print/a4   route('sales.print', $sale)"]),
             ['SessionMiddleware → AuthenticationMiddleware · GET: no CSRF token check'],
         ) + [
             (dj('conf', 'الروابط الرئيسية', [
-                ref('config/urls.py', "path('sales/', include('sales.urls'))"),
+                ref('config/urls.py', "path('dashboard/sales/', include('sales.urls'))"),
             ]),
              lv('الروابط الرئيسية', ["routes/web.php → Route::prefix('sales')"])),
             (dj('conf', 'روابط التطبيق', [
-                ref('sales/urls.py', "path('<int:pk>/print/a4/', views.print_a4, name='print_a4')"),
-                ref('sales/urls.py', "path('<int:pk>/print/receipt/', views.print_receipt, name='print_receipt')"),
+                ref('sales/urls.py', "path('<int:pk>/print/a4/', dashboard(views.print_a4), name='print_a4')"),
+                ref('sales/urls.py', "path('<int:pk>/print/receipt/', dashboard(views.print_receipt), name='print_receipt')"),
             ]),
              lv('روابط التطبيق', ["Route::get('{sale}/print/a4', ...)"])),
             (dj('conf', 'التحقق من الدخول والصلاحية', [
@@ -575,11 +581,13 @@ def route_print():
                 'read-only request without input, so no form is needed',
             ], missing=True),
              lv('لا يلزم Form Request', ['طلب قراءة فقط'])),
-            (dj('conf', 'قراءة COMPANY_INFO من الإعدادات', [
-                ref('config/settings.py', 'COMPANY_INFO = {', "COMPANY_INFO = {'name', 'phone', 'address'}   # placeholders"),
-                ref(V, "'company': settings.COMPANY_INFO"),
+            (dj('app', 'بيانات الشركة من قاعدة البيانات', [
+                ref('core/models.py', 'class CompanySettings(models.Model)',
+                    'CompanySettings   # one row: name, logo, phone, address, tax number, footer'),
+                ref('core/models.py', 'def load(cls)', 'CompanySettings.load() → get_or_create(pk=1)'),
+                ref(V, "'company': CompanySettings.load()"),
             ]),
-             lv('إعدادات الشركة', ["config/company.php → config('company.name')"])),
+             lv('إعدادات الشركة', ['CompanySetting::firstOrCreate([...])'])),
             (dj('app', 'تجهيز بيانات الفاتورة', [
                 ref(V, 'def _sale_context(request, pk)', '_sale_context(request, pk) → get_object_or_404(...)'),
                 ref(V, 'def balance_after_sale(sale)', 'balance_after_sale(sale)   # credit sales only'),
