@@ -1,0 +1,33 @@
+{% load static %}<!doctype html>
+{% comment %}
+صفحات الأخطاء (403 و 404 و 500) حين DEBUG=0. مستقلة عن قوالب اللوحة عمدًا: صفحة 500 تُعرض حين يكون
+شيء ما معطّلًا، فلا تعتمد على قاعدة البيانات ولا على متغيرات السياق (Django يعرضها بلا context).
+{% endcomment %}
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} — عبر المحيط للأخشاب</title>
+  <link rel="stylesheet" href="{% static 'core/fonts/ibm-plex-sans-arabic/fonts.css' %}">
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+           background: #effafb; color: #10404b; font-family: "IBM Plex Sans Arabic", Tahoma, sans-serif; }
+    .box { background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(16, 64, 75, .12);
+           padding: 40px 48px; max-width: 520px; text-align: center; }
+    .code { font-size: 56px; font-weight: 700; color: #0b5c6b; margin: 0; direction: ltr; }
+    h1 { font-size: 22px; margin: 8px 0 12px; }
+    p { line-height: 1.8; margin: 0 0 24px; color: #0e4d59; }
+    a { display: inline-block; background: #0b5c6b; color: #fff; text-decoration: none;
+        padding: 10px 24px; border-radius: 8px; }
+    a:hover { background: #0e4d59; }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <p class="code">{% block code %}{% endblock %}</p>
+    <h1>{% block heading %}{% endblock %}</h1>
+    <p>{% block message %}{% endblock %}</p>
+    <a href="/">العودة إلى الصفحة الرئيسية</a>
+  </main>
+</body>
+</html>

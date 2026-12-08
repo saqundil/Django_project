@@ -11,3 +11,8 @@ docs/nav-audit/crawl.json
 
 # مخرجات الاختبارات (settings.TEST_REPORTS_DIR) وملفات وقت التشغيل المحلية
 var/
+
+# ملفات التشغيل: ناتج collectstatic، والسجلات، والنسخ الاحتياطية إن وُضعت داخل المشروع
+staticfiles/
+logs/
+backups/

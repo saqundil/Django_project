@@ -1,10 +1,13 @@
+# مكتبات التشغيل (جهاز الخادم). التثبيت: venv\Scripts\python.exe -m pip install -r requirements.txt
+# أدوات الاختبار في requirements-dev.txt (جهاز المبرمج فقط).
 asgiref==3.13.0
 Django==6.1.3
 django-unfold==0.111.0
-greenlet==3.5.6
-playwright==1.65.2
 psycopg==3.3.9
 psycopg-binary==3.3.9
 python-dotenv==1.2.4
 sqlparse==0.6.1
 tzdata==2026.6
+# خادم الإنتاج على Windows (بدل runserver)، و whitenoise يخدم ملفات CSS/JS معه
+waitress==3.0.2
+whitenoise==6.12.0

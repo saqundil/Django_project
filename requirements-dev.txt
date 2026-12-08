@@ -1,0 +1,6 @@
+# جهاز المبرمج: مكتبات التشغيل + أدوات الاختبار.
+# التثبيت: venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+# ثم مرة واحدة لاختبارات المتصفح: venv\Scripts\playwright.exe install chromium
+-r requirements.txt
+playwright==1.65.2
+greenlet==3.5.6

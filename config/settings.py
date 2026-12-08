@@ -76,6 +76,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # ملفات CSS/JS/الخطوط من STATIC_ROOT تحت waitress (waitress لا يخدمها بنفسه). مكانه بعد SecurityMiddleware مباشرة.
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -167,6 +169,48 @@ USE_THOUSAND_SEPARATOR = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+# يجمعها python manage.py collectstatic هنا (بعد كل تحديث)، ويخدمها whitenoise. خارج git.
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+# على جهاز التطوير (DEBUG=1) تُقرأ الملفات من مجلدات التطبيقات مباشرة بلا collectstatic
+WHITENOISE_USE_FINDERS = DEBUG
+WHITENOISE_AUTOREFRESH = DEBUG
+
+
+# ---------------------------------------------------------------- السجلات (logging)
+# ملف logs/ocean_wood.log يدور كل منتصف ليل: ملف اليوم، وأمس باسم ocean_wood.log.2026-12-07، ويُحتفظ بـ 60 يومًا.
+# فيه: كل خطأ 500 مع تفاصيله الكاملة (ما يراه المبرمج بدل صفحة DEBUG)، وتحذيرات الأمان (CSRF، اسم خادم غير مسموح)،
+# وتحذيرات Django، ورسائل waitress. أخطاء 403 و 404 العادية لا تُسجَّل حتى لا يمتلئ الملف.
+# LOG_DIR في .env لتغيير المكان.
+LOG_DIR = Path(os.environ.get('LOG_DIR') or BASE_DIR / 'logs')
+LOG_DIR.mkdir(parents=True, exist_ok=True)
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'standard': {'format': '{asctime} [{levelname}] {name}: {message}', 'style': '{'},
+    },
+    'handlers': {
+        'file': {
+            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'filename': LOG_DIR / 'ocean_wood.log',
+            'when': 'midnight',
+            'backupCount': 60,
+            'encoding': 'utf-8',
+            'delay': True,      # لا يُفتح الملف حتى أول رسالة
+            'formatter': 'standard',
+        },
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'standard'},
+    },
+    'root': {'handlers': ['console', 'file'], 'level': 'WARNING'},
+    'loggers': {
+        'django': {'handlers': ['console', 'file'], 'level': 'WARNING', 'propagate': False},
+        # 403 و 404 تُسجَّل في Django بمستوى WARNING؛ هنا الأخطاء (500) فقط
+        'django.request': {'handlers': ['console', 'file'], 'level': 'ERROR', 'propagate': False},
+        'django.security': {'handlers': ['console', 'file'], 'level': 'WARNING', 'propagate': False},
+        'waitress': {'handlers': ['console', 'file'], 'level': 'INFO', 'propagate': False},
+    },
+}
 
 
 # Email
