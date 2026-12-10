@@ -204,14 +204,12 @@ def _refund_value(qty, unit_price, sale_total, subtotal):
     return (qty * unit_price * sale_total / subtotal).quantize(THREE_PLACES, rounding=ROUND_HALF_UP)
 
 
-@transaction.atomic
-def create_sale_return(sale, quantities, user, date, reason):
-    """ينشئ مرتجعًا من الفاتورة ويرجع المرتجع. quantities: {رقم بند الفاتورة: الكمية المرتجعة}.
-    يقفل سطر الفاتورة أولًا (select_for_update)، فمرتجعان متزامنان لنفس الفاتورة يُفحصان واحدًا بعد الآخر،
-    ولا يتجاوز مجموعهما المباع. أي خطأ يرفع ValidationError بمفاتيح: date و reason و qty_<رقم البند> و __all__.
+def price_sale_return(sale, quantities, date, reason):
+    """يتحقق من مرتجع ويحسب قيمته دون حفظ شيء. يرجع (البنود المختارة [(بند, كمية)]، قيمها، السبب بعد التنظيف).
+    أي خطأ يرفع ValidationError بمفاتيح: date و reason و qty_<رقم البند> و __all__.
     القيود: الفاتورة نشطة، والتاريخ بين تاريخ الفاتورة واليوم، والسبب مطلوب، وكمية واحدة على الأقل،
-    ولا تتجاوز كمية أي بند المتبقي منه بعد المرتجعات السابقة."""
-    sale = Sale.objects.select_for_update().select_related('branch').get(pk=sale.pk)
+    ولا تتجاوز كمية أي بند المتبقي منه بعد المرتجعات السابقة.
+    تستعمله شاشة المرتجع لتحذير "مرتجع أكبر من دين الزبون" قبل الحفظ، و create_sale_return للحفظ."""
     errors = {}
     if sale.is_cancelled:
         raise ValidationError('هذه الفاتورة ملغاة، فلا يمكن الإرجاع منها.')
@@ -258,6 +256,16 @@ def create_sale_return(sale, quantities, user, date, reason):
     difference = sum(values, ZERO) - remaining
     if difference > 0 or (completes_sale and difference):
         values[-1] = max(values[-1] - difference, ZERO)
+    return chosen, values, reason
+
+
+@transaction.atomic
+def create_sale_return(sale, quantities, user, date, reason):
+    """ينشئ مرتجعًا من الفاتورة ويرجع المرتجع. quantities: {رقم بند الفاتورة: الكمية المرتجعة}.
+    يقفل سطر الفاتورة أولًا (select_for_update)، فمرتجعان متزامنان لنفس الفاتورة يُفحصان واحدًا بعد الآخر،
+    ولا يتجاوز مجموعهما المباع. التحقق والقيمة في price_sale_return (ValidationError بنفس المفاتيح)."""
+    sale = Sale.objects.select_for_update().select_related('branch').get(pk=sale.pk)
+    chosen, values, reason = price_sale_return(sale, quantities, date, reason)
 
     sale_return = SaleReturn.objects.create(sale=sale, branch=sale.branch, date=date, reason=reason,
                                             total=sum(values, ZERO), created_by=user)

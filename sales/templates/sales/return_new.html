@@ -68,8 +68,24 @@
           {% for message in errors.reason %}<span class="errorlist text-red-600" data-error-for="reason">{{ message }}</span>{% endfor %}
         </label>
       </div>
+      {% if overpay %}
+        <div class="dash-alert dash-alert-warning mt-4" role="alert" id="overpay-warning">
+          <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+          <div>
+            <strong>قيمة المرتجع أكبر من دين الزبون <bdi>{{ sale.customer }}</bdi>.</strong>
+            <dl class="kpi-lines">
+              <div><dt>رصيده الآن</dt><dd class="num" dir="ltr">{{ overpay.balance|money }}</dd></div>
+              <div><dt>قيمة المرتجع</dt><dd class="num" dir="ltr">-{{ overpay.total|money }}</dd></div>
+              <div id="overpay-after"><dt>رصيده بعد الحفظ</dt><dd class="num" dir="ltr">{{ overpay.after|money }}</dd></div>
+            </dl>
+            الرصيد السالب يعني أن للزبون مبلغًا عند الشركة. لم يُحفظ شيء بعد: اضغط "تأكيد الحفظ" للمتابعة،
+            أو عدّل الكميات (وعندها يظهر التحذير من جديد بالقيمة الجديدة).
+          </div>
+        </div>
+        <input type="hidden" name="confirm_overpay" value="{{ overpay.token }}">
+      {% endif %}
       <div class="mt-4">
-        <button type="submit" class="bg-primary-600 text-white rounded px-4 py-2" id="save-return">حفظ المرتجع</button>
+        <button type="submit" class="bg-primary-600 text-white rounded px-4 py-2" id="save-return">{% if overpay %}تأكيد الحفظ{% else %}حفظ المرتجع{% endif %}</button>
       </div>
     {% endcomponent %}
   </form>

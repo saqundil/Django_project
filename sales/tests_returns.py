@@ -279,6 +279,69 @@ class ReturnScreenTests(ReturnBase):
         self.assertFalse(sale.is_cancelled)
 
 
+class CreditOverpayWarningTests(ReturnBase):
+    """قرار المرحلة الثانية (3): مرتجع آجل أكبر من دين الزبون مسموح، بعد تحذير يعرض رصيده الناتج."""
+
+    def setUp(self):
+        self.client.force_login(self.admin)
+        self.sale = self.make_sale(kind=Sale.Kind.CREDIT, paid='100')      # 150، دفع 100 → رصيده 50
+
+    def post(self, qtys, **extra):
+        data = {'date': self.today.isoformat(), 'reason': 'تالف'}
+        data.update({f'qty_{self.item(self.sale, p).pk}': q for p, q in qtys})
+        data.update(extra)
+        return self.client.post(reverse('sales:new_return', args=[self.sale.pk]), data)
+
+    def test_return_above_debt_shows_warning_and_saves_nothing(self):
+        response = self.post([(self.mdf, '4')])                              # 100 > 50
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(SaleReturn.objects.exists())
+        self.assertEqual(response.context['overpay'],
+                         {'total': D('100'), 'balance': D('50'), 'after': D('-50'), 'token': '100.000'})
+        self.assertContains(response, 'id="overpay-warning"')
+        self.assertContains(response, 'قيمة المرتجع أكبر من دين الزبون')
+        self.assertContains(response, '-50.000')
+        self.assertContains(response, 'name="confirm_overpay" value="100.000"')
+        self.assertContains(response, 'تأكيد الحفظ')
+        self.assertContains(response, f'name="qty_{self.item(self.sale, self.mdf).pk}" value="4"')
+
+    def test_confirm_saves_and_balance_goes_negative(self):
+        response = self.post([(self.mdf, '4')], confirm_overpay='100.000')
+        ret = SaleReturn.objects.get()
+        self.assertRedirects(response, reverse('admin:sales_salereturn_change', args=[ret.pk]))
+        self.assertEqual(ret.total, D('100'))
+        self.assertEqual(customer_balance(self.customer), D('-50'))
+
+    def test_changed_quantities_after_warning_warn_again(self):
+        response = self.post([(self.mdf, '3')], confirm_overpay='100.000')  # 75 ≠ القيمة المؤكَّدة
+        self.assertFalse(SaleReturn.objects.exists())
+        self.assertEqual(response.context['overpay']['after'], D('-25'))
+
+    def test_within_debt_saves_without_warning(self):
+        response = self.post([(self.mdf, '2')])                              # 50 = الرصيد تمامًا
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(customer_balance(self.customer), D('0'))
+
+    def test_cash_sale_never_warns(self):
+        cash = self.make_sale()
+        data = {'date': self.today.isoformat(), 'reason': 'تالف', f'qty_{self.item(cash, self.mdf).pk}': '4'}
+        response = self.client.post(reverse('sales:new_return', args=[cash.pk]), data)
+        self.assertEqual(response.status_code, 302)
+
+    def test_validation_errors_come_before_the_warning(self):
+        response = self.post([(self.mdf, '9')])                              # أكثر من المباع
+        self.assertEqual(response.status_code, 400)
+        self.assertIsNone(response.context['overpay'])
+        self.assertContains(response, 'فالمتبقي 4', status_code=400)
+
+    def test_price_sale_return_saves_nothing_and_matches_save(self):
+        from .services import price_sale_return
+        quantities = {self.item(self.sale, self.pine).pk: D('3'), self.item(self.sale, self.mdf).pk: D('1')}
+        _chosen, values, _reason = price_sale_return(self.sale, quantities, self.today, 'تالف')
+        self.assertFalse(SaleReturn.objects.exists())
+        self.assertEqual(self.ret(self.sale, [(self.pine, '3'), (self.mdf, '1')]).total, sum(values))
+
+
 class ReturnPermissionTests(ReturnBase):
     @classmethod
     def setUpTestData(cls):

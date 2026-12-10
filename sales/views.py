@@ -28,8 +28,8 @@ from inventory.services import stock_balance
 
 from .forms import PosItemForm, PosSaleForm, QuickCustomerForm, sale_date_limits
 from .models import PosSubmission, Sale, SaleReturn
-from .services import (create_sale_return, customer_balance, customer_statement, post_sale, returnable_lines,
-                       returned_total, suggest_price)
+from .services import (create_sale_return, customer_balance, customer_statement, post_sale, price_sale_return,
+                       returnable_lines, returned_total, suggest_price)
 
 SEARCH_LIMIT = 15
 MAX_ITEMS = 200
@@ -464,6 +464,7 @@ def new_return(request, pk):
         messages.error(request, 'هذه الفاتورة ملغاة، فلا يمكن الإرجاع منها.')
         return redirect('sales:detail', pk=sale.pk)
     errors, values = {}, {'date': timezone.localdate().isoformat(), 'reason': ''}
+    overpay = None   # تحذير: مرتجع آجل أكبر من دين الزبون (مسموح بعد التأكيد)
     if request.method == 'POST':
         values = {'date': request.POST.get('date', ''), 'reason': request.POST.get('reason', '')}
         quantities = {}
@@ -479,7 +480,20 @@ def new_return(request, pk):
             date = datetime.date.fromisoformat(values['date'])
         except ValueError:
             date = None
-        if not errors:
+        if not errors and sale.kind == Sale.Kind.CREDIT and sale.customer_id:
+            # قبل الحفظ: إن كانت قيمة المرتجع أكبر من رصيد الزبون الحالي يصير رصيده سالبًا (له لا عليه).
+            # مسموح، لكن بعد تحذير يعرض الرصيد الناتج. التأكيد مربوط بالقيمة نفسها: إن تغيّرت الكميات يعود التحذير.
+            try:
+                _chosen, refund_values, _reason = price_sale_return(sale, quantities, date, values['reason'])
+            except ValidationError as error:
+                errors = error.message_dict if hasattr(error, 'error_dict') else {'__all__': error.messages}
+            else:
+                total = sum(refund_values, Decimal('0'))
+                balance = customer_balance(sale.customer)
+                if total > balance and request.POST.get('confirm_overpay') != f'{total:.3f}':
+                    overpay = {'total': total, 'balance': balance, 'after': balance - total,
+                               'token': f'{total:.3f}'}
+        if not errors and overpay is None:
             try:
                 sale_return = create_sale_return(sale, quantities, request.user, date, values['reason'])
             except ValidationError as error:
@@ -505,6 +519,7 @@ def new_return(request, pk):
         'date_max': timezone.localdate().isoformat(),
         'returned_total': returned_total(sale),
         'is_credit': sale.kind == Sale.Kind.CREDIT,
+        'overpay': overpay,
     }
     request.dashboard_breadcrumbs = [
         (Sale._meta.verbose_name_plural, reverse('admin:sales_sale_changelist')),
