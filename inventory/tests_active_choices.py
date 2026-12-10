@@ -91,6 +91,20 @@ class ActiveChoicesTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(StockCount.objects.exists())
 
+    def test_inactive_customer_can_still_pay(self):
+        """قرار المرحلة الثانية (4): الزبون المعطّل يسدّد دينه القديم؛ القيد على فرع الدفعة وحده."""
+        from sales.services import customer_balance
+        old = Customer.objects.create(name='زبون معطل قديم', opening_balance=D('80'), is_active=False)
+        found = self.client.get(reverse('admin:autocomplete'), {
+            'term': 'معطل', 'app_label': 'sales', 'model_name': 'payment', 'field_name': 'customer'}).json()
+        self.assertIn(str(old.pk), [row['id'] for row in found['results']])
+        response = self.client.post(reverse('admin:sales_payment_add'), {
+            'customer': old.pk, 'branch': self.shop.pk, 'date': self.today.isoformat(),
+            'amount': '30', 'method': 'cash', 'note': ''})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Payment.objects.get().customer, old)
+        self.assertEqual(customer_balance(old), D('50'))
+
     def test_payment_to_inactive_branch_is_rejected(self):
         response = self.client.post(reverse('admin:sales_payment_add'), {
             'customer': self.customer.pk, 'branch': self.closed.pk, 'date': self.today.isoformat(),
