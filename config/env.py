@@ -29,3 +29,16 @@ def env_required(name, environ=None):
         raise ImproperlyConfigured(
             f'المتغير {name} غير موجود في ملف .env (بجانب manage.py). انظر .env.example وREADME.md.')
     return value
+
+
+def env_port(name, default, environ=None):
+    """رقم منفذ بين 1 و 65535. غائب أو فارغ = default. قيمة غير صالحة توقف التشغيل برسالة واضحة،
+    بدل أن يعمل الخادم على منفذ غير الذي قصدته."""
+    environ = os.environ if environ is None else environ
+    value = (environ.get(name) or '').strip()
+    if not value:
+        return default
+    if not value.isdigit() or not 1 <= int(value) <= 65535:
+        raise ImproperlyConfigured(
+            f'قيمة {name} في ملف .env غير صالحة ("{value}"): اكتب رقم منفذ بين 1 و 65535، مثل {name}=8080.')
+    return int(value)

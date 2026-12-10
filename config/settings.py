@@ -15,7 +15,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from .env import env_bool, env_list, env_required
+from .env import env_bool, env_list, env_port, env_required
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -50,6 +50,12 @@ if not USE_HTTPS:
     # تحذيرات check --deploy عن HTTPS مقصودة على شبكة محلية بلا شهادة، فلا تظهر في كل فحص.
     # W004: HSTS، W008: التحويل إلى https، W012/W016: كوكي الجلسة و CSRF عبر https فقط.
     SILENCED_SYSTEM_CHECKS = ['security.W004', 'security.W008', 'security.W012', 'security.W016']
+
+# منفذ الخادم waitress (python manage.py serve). الافتراضي 8080. غيّره إن كان برنامج آخر يستعمل المنفذ نفسه،
+# وافتح المنفذ نفسه في جدار الحماية (README.md). الأجهزة تفتح النظام على http://عنوان-الخادم:PORT/
+PORT = env_port('PORT', default=8080)
+# عدد الطلبات التي يخدمها الخادم في وقت واحد. 8 تكفي لثلاثة فروع.
+SERVER_THREADS = 8
 
 # الجلسة تنتهي بعد 10 ساعات (دوام يوم) بدل أسبوعين، فالجهاز المنسي مفتوحًا لا يبقى مسجّلًا أيامًا
 SESSION_COOKIE_AGE = 60 * 60 * 10

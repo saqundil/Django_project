@@ -47,6 +47,9 @@ venv\Scripts\python.exe -m pip install -r requirements.txt
 - `ALLOWED_HOSTS`: عنوان الخادم في الشبكة واسمه، مثل `192.168.1.10,ocean-server,localhost`.
   تعرف العنوان بالأمر `ipconfig` (سطر IPv4 Address).
 - `USE_HTTPS=0` ما دام النظام يعمل عبر http على الشبكة المحلية.
+- `PORT`: منفذ الخادم، الافتراضي `8080`. الأجهزة تفتح النظام على `http://عنوان-الخادم:PORT/`.
+  غيّره إن كان برنامج آخر على الجهاز يستعمل المنفذ نفسه. للفحص: `Get-NetTCPConnection -LocalPort 8080 -State Listen`
+  (إن ظهر سطر فالمنفذ مشغول).
 
 ملف `.env` فيه أسرار: لا تُرسله لأحد، ولا تضعه في git.
 
@@ -80,29 +83,34 @@ venv\Scripts\python.exe manage.py check --deploy
 
 ## التشغيل اليومي (waitress)
 
-لا تستخدم `runserver` على جهاز التشغيل: هو للتطوير فقط. الخادم هو waitress:
+لا تستخدم `runserver` على جهاز التشغيل: هو للتطوير فقط. الخادم هو waitress، ويشغّله الأمر `serve`
+على المنفذ `PORT` من ملف `.env` (الافتراضي 8080):
 ```powershell
 cd C:\Django_projects\ocean_wood
-venv\Scripts\waitress-serve.exe --listen=0.0.0.0:8000 --threads=8 config.wsgi:application
+venv\Scripts\python.exe manage.py serve
 ```
-ثم من أي جهاز في الشبكة: `http://192.168.1.10:8000/` (بعنوان الخادم).
+ثم من أي جهاز في الشبكة: `http://192.168.1.10:8080/` (بعنوان الخادم، وبالمنفذ الذي في `PORT`).
+إن ظهرت رسالة "تعذّر تشغيل الخادم على المنفذ" فبرنامج آخر يستعمل المنفذ: غيّر `PORT` في `.env`، وافتح المنفذ
+الجديد في جدار الحماية.
 
 ### السماح بالمنفذ في جدار الحماية (مرة واحدة، PowerShell كمسؤول)
+بنفس رقم `PORT` في `.env`:
 ```powershell
-New-NetFirewallRule -DisplayName "Ocean Wood 8000" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Private,Domain
+New-NetFirewallRule -DisplayName "Ocean Wood 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -Profile Private,Domain
 ```
 
 ### التشغيل التلقائي عند تشغيل الجهاز (Task Scheduler)
 PowerShell كمسؤول (غيّر `اسم-المستخدم` لحساب Windows الذي يعمل عليه النظام):
 ```powershell
-$action = New-ScheduledTaskAction -Execute 'C:\Django_projects\ocean_wood\venv\Scripts\waitress-serve.exe' `
-  -Argument '--listen=0.0.0.0:8000 --threads=8 config.wsgi:application' -WorkingDirectory 'C:\Django_projects\ocean_wood'
+$action = New-ScheduledTaskAction -Execute 'C:\Django_projects\ocean_wood\venv\Scripts\python.exe' `
+  -Argument 'manage.py serve' -WorkingDirectory 'C:\Django_projects\ocean_wood'
 $trigger = New-ScheduledTaskTrigger -AtStartup
 $settings = New-ScheduledTaskSettingsSet -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit 0
 Register-ScheduledTask -TaskName 'OceanWood Server' -Action $action -Trigger $trigger -Settings $settings `
   -User 'اسم-المستخدم' -RunLevel Limited
 ```
-سيطلب كلمة مرور الحساب. للإيقاف أو التشغيل اليدوي: `Stop-ScheduledTask -TaskName 'OceanWood Server'` و `Start-ScheduledTask -TaskName 'OceanWood Server'`.
+سيطلب كلمة مرور الحساب. المنفذ يُقرأ من `.env` عند كل تشغيل، فتغييره لا يحتاج تعديل المهمة: غيّر `PORT`، ثم أوقف
+المهمة وشغّلها. للإيقاف أو التشغيل اليدوي: `Stop-ScheduledTask -TaskName 'OceanWood Server'` و `Start-ScheduledTask -TaskName 'OceanWood Server'`.
 
 ---
 
@@ -184,7 +192,9 @@ $bin = 'C:\Program Files\PostgreSQL\17\bin'
 
 1. خذ نسخة احتياطية يدويًا (قسم النسخ الاحتياطي، الخطوة 2) وتأكد أنها نجحت.
 2. أوقف النظام: `Stop-ScheduledTask -TaskName 'OceanWood Server'`.
-3. ضع ملفات النسخة الجديدة مكان القديمة (`git pull` أو نسخ الملفات). لا تستبدل ملف `.env` ولا مجلدي `logs` و`staticfiles`.
+3. ضع ملفات النسخة الجديدة مكان القديمة (`git pull` أو نسخ الملفات). لا تستبدل ملف `.env` ولا مجلدات `logs` و`staticfiles` و`backups`.
+   إن كانت مهمة الخادم القديمة تشغّل `waitress-serve.exe` بمنفذ مكتوب فيها، فأعد إنشاءها بـ `manage.py serve`
+   (قسم التشغيل اليومي)، واكتب المنفذ في `PORT` (`docs/GO_LIVE.md` القسم 2).
 4. ثم:
    ```powershell
    venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -229,6 +239,7 @@ $bin = 'C:\Program Files\PostgreSQL\17\bin'
 | `DEBUG` | `0` | `1` يعرض تفاصيل الأخطاء للمستخدمين: لجهاز المبرمج فقط |
 | `ALLOWED_HOSTS` | عنوان الخادم واسمه | مفصولة بفواصل. أي اسم آخر يُرفض |
 | `USE_HTTPS` | `0` | `1` فقط بعد تركيب شهادة HTTPS، وإلا لا يستطيع أحد الدخول |
+| `PORT` | `8080` (الافتراضي) | منفذ الخادم (`manage.py serve`). غيّره إن كان المنفذ مشغولًا ببرنامج آخر، وافتحه في جدار الحماية |
 | `LOG_DIR` | اختياري | مكان السجلات (الافتراضي `logs` في المشروع) |
 
 إعدادات البيع في `config/settings.py`:
@@ -245,7 +256,7 @@ venv\Scripts\playwright.exe install chromium
 ```
 في `.env`: `DEBUG=1`. ثم:
 ```powershell
-venv\Scripts\python.exe manage.py runserver
+venv\Scripts\python.exe manage.py runserver 8080   # أو أي منفذ غير مشغول ببرنامج آخر
 venv\Scripts\python.exe manage.py test
 venv\Scripts\python.exe manage.py seed      # بيانات تجريبية (DEBUG=1 فقط)
 ```
