@@ -258,6 +258,8 @@ html.dark .kpi-foot a, html.dark .kpi-more { color: var(--color-primary-300); }
 .kpi-key-credit { background: #d97706; }
 html.dark .kpi-key-cash { background: #159fb3; }
 html.dark .kpi-key-credit { background: #d98a1a; }
+.kpi-key-returns { background: #7c3aed; }
+html.dark .kpi-key-returns { background: #9d7bf5; }
 .kpi-legend { display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--dash-strong); }
 .kpi-legend li { display: inline-flex; align-items: center; gap: 6px; }
 

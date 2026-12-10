@@ -130,7 +130,8 @@ class KpiCalculationTests(KpiData):
     def test_chart_has_30_days_with_zeros(self):
         days = kpis.sales_last_days(self.scope(self.admin), self.today)
         self.assertEqual(len(days), 30)
-        self.assertEqual(days[-1], {'date': self.today, 'cash': D('20'), 'credit': D('60'), 'total': D('80')})
+        self.assertEqual(days[-1], {'date': self.today, 'cash': D('20'), 'credit': D('60'), 'total': D('80'),
+                                    'returns': D('0'), 'net': D('80')})
         three_ago = days[-4]
         self.assertEqual((three_ago['cash'], three_ago['credit']), (D('0'), D('7')))
         self.assertEqual(sum(d['total'] for d in days), D('87'))       # الملغاة (999) خارج الرسم
@@ -147,12 +148,14 @@ class KpiQueryCountTests(KpiData):
 
     def test_each_kpi_is_one_query(self):
         scope = self.scope(self.admin)
-        for name, call in [('sales_today', lambda: kpis.sales_today(scope, self.today)),
-                           ('payments_today', lambda: kpis.payments_today(scope, self.today)),
-                           ('stock_alerts', lambda: kpis.stock_alerts(scope)),
-                           ('sales_last_days', lambda: kpis.sales_last_days(scope, self.today)),
-                           ('latest_sales', lambda: [str(s.customer) + str(s.branch) for s in kpis.latest_sales(scope)])]:
-            with self.subTest(kpi=name), self.assertNumQueries(1):
+        # المبيعات والرسم: استعلام للمبيعات وآخر للمرتجعات (الصافي = المبيعات − المرتجعات)
+        for name, queries, call in [
+                ('sales_today', 2, lambda: kpis.sales_today(scope, self.today)),
+                ('payments_today', 1, lambda: kpis.payments_today(scope, self.today)),
+                ('stock_alerts', 1, lambda: kpis.stock_alerts(scope)),
+                ('sales_last_days', 2, lambda: kpis.sales_last_days(scope, self.today)),
+                ('latest_sales', 1, lambda: [str(s.customer) + str(s.branch) for s in kpis.latest_sales(scope)])]:
+            with self.subTest(kpi=name), self.assertNumQueries(queries):
                 call()
         with self.assertNumQueries(2):                                 # الملخص + أعلى 5
             kpis.receivables()

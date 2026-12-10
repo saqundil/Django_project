@@ -66,8 +66,15 @@ def branch_scope(user, requested=None):
 
 # ---------------------------------------------------------------- المؤشرات
 
+def _returns_by_kind(queryset):
+    """مجموع المرتجعات النشطة: كاش (نقد أُعيد) وعلى الحساب (خُصم من الأرصدة) والمجموع."""
+    return queryset.filter(status=SaleReturn.Status.ACTIVE).aggregate(
+        cash=_sum('total', sale__kind=Sale.Kind.CASH), credit=_sum('total', sale__kind=Sale.Kind.CREDIT))
+
+
 def sales_today(scope, today=None):
-    """مبيعات اليوم: كاش وعلى الحساب وعدد الفواتير، والمدفوع عند البيع في فواتير الحساب."""
+    """مبيعات اليوم: كاش وعلى الحساب وعدد الفواتير، والمدفوع عند البيع في فواتير الحساب،
+    ومرتجعات اليوم (بتاريخ المرتجع، في فرع الفاتورة) والصافي = المبيعات − المرتجعات."""
     today = today or timezone.localdate()
     data = Sale.objects.filter(scope.q(), status=Sale.Status.ACTIVE, date=today).aggregate(
         cash=_sum('total', kind=Sale.Kind.CASH),
@@ -76,6 +83,10 @@ def sales_today(scope, today=None):
         count=Count('id'),
     )
     data['total'] = data['cash'] + data['credit']
+    returns = _returns_by_kind(SaleReturn.objects.filter(scope.q(), date=today))
+    data['returns_cash'], data['returns_credit'] = returns['cash'], returns['credit']
+    data['returns'] = returns['cash'] + returns['credit']
+    data['net'] = data['total'] - data['returns']
     data['average'] = (data['total'] / data['count']).quantize(Decimal('0.001')) if data['count'] else None
     return data
 
@@ -117,8 +128,7 @@ def customers_with_balance(queryset=None):
 def cash_returns_today(scope, today=None):
     """النقد المُعاد للزبائن اليوم: مرتجعات الفواتير الكاش النشطة بتاريخ اليوم، في فرع الفاتورة."""
     today = today or timezone.localdate()
-    return SaleReturn.objects.filter(scope.q(), status=SaleReturn.Status.ACTIVE, date=today,
-                                     sale__kind=Sale.Kind.CASH).aggregate(total=_sum('total'))['total']
+    return _returns_by_kind(SaleReturn.objects.filter(scope.q(), date=today))['cash']
 
 
 def receivables():
@@ -147,19 +157,25 @@ def stock_alerts(scope):
 
 
 def sales_last_days(scope, today=None, days=CHART_DAYS):
-    """مبيعات آخر 30 يومًا (كاش / على الحساب) يومًا بيوم؛ الأيام بلا مبيعات صفر. استعلام واحد."""
+    """مبيعات آخر 30 يومًا (كاش / على الحساب) يومًا بيوم، ومرتجعات كل يوم (بتاريخ المرتجع) والصافي؛
+    الأيام بلا حركة صفر. استعلامان: الفواتير والمرتجعات."""
     today = today or timezone.localdate()
     start = today - timedelta(days=days - 1)
     rows = {row['date']: row for row in (
         Sale.objects.filter(scope.q(), status=Sale.Status.ACTIVE, date__gte=start, date__lte=today)
         .values('date').annotate(cash=_sum('total', kind=Sale.Kind.CASH),
                                  credit=_sum('total', kind=Sale.Kind.CREDIT)).order_by())}
+    returns = dict(SaleReturn.objects.filter(scope.q(), status=SaleReturn.Status.ACTIVE,
+                                             date__gte=start, date__lte=today)
+                   .values('date').annotate(t=_sum('total')).order_by().values_list('date', 't'))
     result = []
     for offset in range(days):
         day = start + timedelta(days=offset)
         row = rows.get(day, {})
         cash, credit = row.get('cash', Decimal('0')), row.get('credit', Decimal('0'))
-        result.append({'date': day, 'cash': cash, 'credit': credit, 'total': cash + credit})
+        returned = returns.get(day, Decimal('0'))
+        result.append({'date': day, 'cash': cash, 'credit': credit, 'total': cash + credit,
+                       'returns': returned, 'net': cash + credit - returned})
     return result
 
 

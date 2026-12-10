@@ -172,6 +172,7 @@ def dashboard_callback(request, context):
                 'labels': [d['date'].isoformat() for d in days],
                 'cash': [float(d['cash']) for d in days],
                 'credit': [float(d['credit']) for d in days],
+                'returns': [-float(d['returns']) for d in days],   # سالبة: أعمدة تحت الصفر
             }
             data['latest'] = kpis.latest_sales(scope)
         if can['payments']:
@@ -181,9 +182,7 @@ def dashboard_callback(request, context):
             # + الدفعات النقدية. الشيكات والتحويلات بنود منفصلة. كل جزء فقط لمن يملك صلاحيته.
             # − نقد مرتجعات الفواتير الكاش اليوم (يظهر لمن يرى المبيعات).
             sales, payments = data.get('sales'), data.get('payments')
-            if sales:
-                sales['cash_returns'] = kpis.cash_returns_today(scope, today)
-            data['cash_in_drawer'] = ((sales['cash'] + sales['paid_at_sale'] - sales['cash_returns'])
+            data['cash_in_drawer'] = ((sales['cash'] + sales['paid_at_sale'] - sales['returns_cash'])
                                       if sales else 0) + (payments['cash'] if payments else 0)
         if can['stock']:
             data['stock'] = kpis.stock_alerts(scope)

@@ -44,11 +44,13 @@
   <div class="kpi-cards">
     {% if kpi.sales %}
       <section class="kpi-card" id="kpi-sales-today" aria-labelledby="kpi-sales-title">
-        <h2 id="kpi-sales-title"><span class="material-symbols-outlined" aria-hidden="true">point_of_sale</span>مبيعات اليوم</h2>
-        <p class="kpi-value num">{{ kpi.sales.total|money }}</p>
+        <h2 id="kpi-sales-title"><span class="material-symbols-outlined" aria-hidden="true">point_of_sale</span>صافي مبيعات اليوم</h2>
+        <p class="kpi-value num" id="kpi-sales-net">{{ kpi.sales.net|money }}</p>
         <dl class="kpi-lines">
+          <div id="kpi-sales-gross"><dt>المبيعات</dt><dd class="num">{{ kpi.sales.total|money }}</dd></div>
           <div><dt><span class="kpi-key kpi-key-cash" aria-hidden="true"></span>كاش</dt><dd class="num">{{ kpi.sales.cash|money }}</dd></div>
           <div><dt><span class="kpi-key kpi-key-credit" aria-hidden="true"></span>على الحساب</dt><dd class="num">{{ kpi.sales.credit|money }}</dd></div>
+          <div id="kpi-sales-returns"><dt><span class="kpi-key kpi-key-returns" aria-hidden="true"></span>المرتجعات</dt><dd class="num" dir="ltr">{% if kpi.sales.returns %}-{% endif %}{{ kpi.sales.returns|money }}</dd></div>
         </dl>
         <p class="kpi-foot"><span class="num">{{ kpi.sales.count }}</span> فاتورة{% if kpi.sales.average is not None %} · المتوسط <span class="num">{{ kpi.sales.average|money }}</span>{% endif %}</p>
       </section>
@@ -62,7 +64,7 @@
           {% if kpi.sales %}
             <div><dt>كاش المبيعات</dt><dd class="num">{{ kpi.sales.cash|money }}</dd></div>
             <div><dt title="فاتورة الحساب لا تسجّل طريقة دفع، فيُحتسب المدفوع عند البيع نقدًا">المدفوع عند البيع</dt><dd class="num">{{ kpi.sales.paid_at_sale|money }}</dd></div>
-            {% if kpi.sales.cash_returns %}<div id="kpi-cash-returns"><dt>نقد مرتجعات (يُطرح)</dt><dd class="num" dir="ltr">-{{ kpi.sales.cash_returns|money }}</dd></div>{% endif %}
+            {% if kpi.sales.returns_cash %}<div id="kpi-cash-returns"><dt>نقد مرتجعات (يُطرح)</dt><dd class="num" dir="ltr">-{{ kpi.sales.returns_cash|money }}</dd></div>{% endif %}
           {% endif %}
           {% if kpi.payments %}
             <div><dt>دفعات نقدية</dt><dd class="num">{{ kpi.payments.cash|money }}</dd></div>
@@ -110,18 +112,19 @@
             <ul class="kpi-legend" aria-label="مفتاح الرسم">
               <li><span class="kpi-key kpi-key-cash" aria-hidden="true"></span>كاش</li>
               <li><span class="kpi-key kpi-key-credit" aria-hidden="true"></span>على الحساب</li>
+              <li><span class="kpi-key kpi-key-returns" aria-hidden="true"></span>مرتجعات (تحت الصفر)</li>
             </ul>
           </div>
           <div class="kpi-chart-box">
-            <canvas id="kpi-chart" role="img" aria-label="أعمدة مكدّسة لمبيعات كل يوم في آخر 30 يومًا، كاش وعلى الحساب. القيم في الجدول أدناه."></canvas>
+            <canvas id="kpi-chart" role="img" aria-label="أعمدة مكدّسة لمبيعات كل يوم في آخر 30 يومًا، كاش وعلى الحساب، والمرتجعات تحت الصفر. القيم والصافي في الجدول أدناه."></canvas>
           </div>
           <details class="kpi-table-view">
             <summary>عرض كجدول</summary>
             <table class="dash-table">
-              <thead><tr><th>التاريخ</th><th class="num">كاش</th><th class="num">على الحساب</th><th class="num">المجموع</th></tr></thead>
+              <thead><tr><th>التاريخ</th><th class="num">كاش</th><th class="num">على الحساب</th><th class="num">المبيعات</th><th class="num">المرتجعات</th><th class="num">الصافي</th></tr></thead>
               <tbody>
                 {% for day in kpi.chart_days reversed %}
-                  <tr><td class="num">{{ day.date|date:"Y-m-d" }}</td><td class="num">{{ day.cash|money }}</td><td class="num">{{ day.credit|money }}</td><td class="num">{{ day.total|money }}</td></tr>
+                  <tr><td class="num">{{ day.date|date:"Y-m-d" }}</td><td class="num">{{ day.cash|money }}</td><td class="num">{{ day.credit|money }}</td><td class="num">{{ day.total|money }}</td><td class="num">{{ day.returns|money }}</td><td class="num">{{ day.net|money }}</td></tr>
                 {% endfor %}
               </tbody>
             </table>
