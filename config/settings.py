@@ -247,7 +247,7 @@ if DEBUG:
 SALES_BACKDATE_DAYS = 3
 
 
-# مخرجات اختبارات التدقيق (core/tests_url_audit.py و core/tests_nav_audit.py): تقارير ولقطات تُعاد مع كل تشغيل.
+# مخرجات اختبارات التدقيق (core/tests/test_url_audit.py و core/tests/test_nav_audit.py): تقارير ولقطات تُعاد مع كل تشغيل.
 # خارج docs/ (السجل الثابت المتتبَّع في git) وداخل var/ المتجاهَل في .gitignore، فالاختبارات لا تعدّل ملفًا متتبَّعًا.
 TEST_REPORTS_DIR = Path(os.environ.get('TEST_REPORTS_DIR', BASE_DIR / 'var' / 'test-reports'))
 
@@ -327,5 +327,5 @@ AXES_HTTP_RESPONSE_CODE = 429
 AXES_ENABLE_ADMIN = False   # صفحة عربية بدلها: core/admin.py: LoginLockAdmin ("الحسابات المقفولة")
 # waitress يستقبل الأجهزة مباشرة بلا proxy: العنوان من الاتصال نفسه فقط، لا من ترويسة X-Forwarded-For التي
 # يكتبها أي جهاز (تغييرها في كل محاولة كان سيتجاوز القفل). هذا هو الافتراضي في django-axes 9 أصلًا؛ مكتوب هنا
-# صراحةً حتى لا يتغيّر لو ثُبّتت مكتبة django-ipware لاحقًا (اختبار: core/tests_login_lock.py).
+# صراحةً حتى لا يتغيّر لو ثُبّتت مكتبة django-ipware لاحقًا (اختبار: core/tests/test_login_lock.py).
 AXES_IPWARE_META_PRECEDENCE_ORDER = ['REMOTE_ADDR']

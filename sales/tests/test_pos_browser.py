@@ -1,6 +1,6 @@
 """شاشة البيع في متصفح حقيقي (Playwright: Edge أو Chrome أو Chromium). يُتخطّى إن لم يتوفّر Playwright أو متصفح.
 
-ما لا تغطيه اختبارات sales/tests_pos.py (تلك تختبر الخادم: نفس الرمز مرتين → فاتورة واحدة):
+ما لا تغطيه اختبارات sales/tests/test_pos.py (تلك تختبر الخادم: نفس الرمز مرتين → فاتورة واحدة):
   - الضغط المتكرر على F9 يرسل النموذج مرة واحدة فقط من المتصفح، وتُنشأ فاتورة واحدة.
   - مفتاح [ (إظهار القائمة الجانبية) لا يعمل داخل حقول الإدخال، ومنها قائمة الفرع (select).
   - F1 تلغيه الصفحة (preventDefault) وتفتح قائمة الاختصارات.
@@ -23,7 +23,7 @@ from django.utils import timezone
 from catalog.models import Branch, Product
 from inventory.services import add_opening_stock
 
-from .models import PosSubmission, Sale
+from ..models import PosSubmission, Sale
 
 SIDEBAR_SHOWN = "document.body.classList.contains('pos-sidebar-shown')"
 

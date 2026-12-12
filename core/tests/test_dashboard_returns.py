@@ -11,7 +11,7 @@ from django.urls import reverse
 from core import kpis
 from core.services import cancel_document
 from sales.models import Sale
-from sales.tests_returns import ReturnBase
+from sales.tests.test_returns import ReturnBase
 
 D = Decimal
 ALL = kpis.BranchScope(True, None)

@@ -10,7 +10,7 @@ from django.conf import settings
 from django.db import migrations, models
 from django.db.models import Q
 
-# (النموذج، الشرط المخالف، الوصف). مصدر واحد للفحص، ويختبره sales/tests_amounts.py.
+# (النموذج، الشرط المخالف، الوصف). مصدر واحد للفحص، ويختبره sales/tests/test_amounts.py.
 VIOLATIONS = (
     ('Sale', Q(discount__lt=0), 'فواتير بخصم سالب'),
     ('Sale', Q(paid_at_sale__lt=0), 'فواتير بمدفوع سالب'),

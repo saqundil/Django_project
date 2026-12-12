@@ -269,7 +269,7 @@ class Fix06ReadOnlyAfterSaveTests(FixData):
 
     def test_receipts_are_read_only_after_save_too(self):
         """كان القرار للفاتورة والدفعة فقط؛ منذ H6 (تقرير الفحص) سند التنزيل والتحويل مثلهما.
-        التفاصيل في inventory/tests_locked_documents.py."""
+        التفاصيل في inventory/tests/test_locked_documents.py."""
         from inventory.models import Receipt, ReceiptItem
         receipt = Receipt.objects.create(branch=self.branch, date=self.today, created_by=self.manager)
         ReceiptItem.objects.create(receipt=receipt, product=self.product, qty=Decimal('1'))

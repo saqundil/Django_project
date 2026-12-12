@@ -13,8 +13,8 @@ from catalog.models import Branch, Customer, Product
 from core.permissions import WAREHOUSE_VIEWER_GROUP, WAREHOUSE_VIEWER_PERMISSIONS
 from sales.models import Sale
 
-from .models import Receipt, ReceiptItem, StockMovement, Transfer, TransferItem
-from .services import add_opening_stock, post_receipt, post_transfer
+from ..models import Receipt, ReceiptItem, StockMovement, Transfer, TransferItem
+from ..services import add_opening_stock, post_receipt, post_transfer
 
 User = get_user_model()
 PASSWORD = 'pass12345'

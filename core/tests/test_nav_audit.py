@@ -1,6 +1,6 @@
 """تدقيق التنقّل وبنية الروابط (التقارير في settings.TEST_REPORTS_DIR/nav-audit/؛ نسخة ثابتة في docs/nav-audit/).
 
-التشغيل:  python manage.py test core.tests_nav_audit -v 2
+التشغيل:  python manage.py test core.tests.test_nav_audit -v 2
 
   NavCrawlTests.test_crawl
       زاحف لكل دور (superuser، مدير، كاشير، أمين مخزن، زائر): يبدأ من / ثم /admin/، يفتح كل رابط داخلي
@@ -659,7 +659,7 @@ def _md(text):
 
 def render_results(report):
     lines = ['# نتائج الزاحف', '',
-             'مولّدة آليًا من `core/tests_nav_audit.py` (`NavCrawlTests.test_crawl`)، بطلبات GET حقيقية على قاعدة '
+             'مولّدة آليًا من `core/tests/test_nav_audit.py` (`NavCrawlTests.test_crawl`)، بطلبات GET حقيقية على قاعدة '
              'الاختبار. لا تعدّلها يدويًا: أعد تشغيل الاختبار.', '',
              f'نقاط البداية: {", ".join(f"`{s}`" for s in START)}. الحد: أول {PER_KEY} روابط لكل '
              f'(اسم رابط + مفاتيح query)، و{PER_NAME} كحد أعلى لكل اسم. الروابط التي تغيّر البيانات '
@@ -852,7 +852,7 @@ def render_sitemap(report):
   </div>
   <p class="meta">العقدة = صفحة (عنوانها ونمط رابطها). السهم = الصفحة التي وصلها الزاحف منها أول مرة (شجرة)،
   من الأب إلى الابن. الصفحات المتكررة (فاتورتان، فلاتر القوائم) مجمّعة في عقدة واحدة لكل نمط.
-  مولّدة آليًا من core/tests_nav_audit.py.</p>
+  مولّدة آليًا من core/tests/test_nav_audit.py.</p>
 </header>
 {"".join(sections)}
 <script type="module">

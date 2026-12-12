@@ -11,7 +11,7 @@ from django.test import SimpleTestCase, override_settings
 
 from config.env import env_port
 
-from .tests_settings import run_django
+from .test_settings import run_django
 
 PRINT_PORT = ('import json, django; django.setup(); from django.conf import settings as s; '
               'print(json.dumps(s.PORT))')

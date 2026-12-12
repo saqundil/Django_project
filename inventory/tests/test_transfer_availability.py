@@ -11,8 +11,8 @@ from django.utils import timezone
 
 from catalog.models import Branch, Product
 
-from .models import StockMovement, Transfer, TransferItem
-from .services import add_opening_stock, post_transfer, stock_balance, transfer_shortages
+from ..models import StockMovement, Transfer, TransferItem
+from ..services import add_opening_stock, post_transfer, stock_balance, transfer_shortages
 
 D = Decimal
 

@@ -22,8 +22,8 @@ from core.services import cancel_document
 from inventory.models import StockMovement
 from inventory.services import add_opening_stock, stock_balance
 
-from .models import Sale, SaleItem, SaleReturn
-from .services import create_sale_return, customer_balance, customer_statement, post_sale, returnable_lines
+from ..models import Sale, SaleItem, SaleReturn
+from ..services import create_sale_return, customer_balance, customer_statement, post_sale, returnable_lines
 
 D = Decimal
 
@@ -335,7 +335,7 @@ class CreditOverpayWarningTests(ReturnBase):
         self.assertContains(response, 'فالمتبقي 4', status_code=400)
 
     def test_price_sale_return_saves_nothing_and_matches_save(self):
-        from .services import price_sale_return
+        from ..services import price_sale_return
         quantities = {self.item(self.sale, self.pine).pk: D('3'), self.item(self.sale, self.mdf).pk: D('1')}
         _chosen, values, _reason = price_sale_return(self.sale, quantities, self.today, 'تالف')
         self.assertFalse(SaleReturn.objects.exists())

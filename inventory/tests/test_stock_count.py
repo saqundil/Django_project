@@ -12,8 +12,8 @@ from django.utils import timezone
 from catalog.models import Branch, Product
 from core.models import AuditLog
 
-from .models import StockCount, StockCountItem, StockMovement
-from .services import add_opening_stock, post_stock_count, stock_balance
+from ..models import StockCount, StockCountItem, StockMovement
+from ..services import add_opening_stock, post_stock_count, stock_balance
 
 D = Decimal
 

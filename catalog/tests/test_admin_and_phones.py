@@ -8,7 +8,7 @@ from django.urls import reverse
 
 from sales.models import Payment
 
-from .models import PHONE_TAKEN_MESSAGE, Branch, Customer
+from ..models import PHONE_TAKEN_MESSAGE, Branch, Customer
 
 
 class AdminTestBase(TestCase):
@@ -130,7 +130,7 @@ class NumberFormatTests(AdminTestBase):
 class PhoneNormalizationTests(AdminTestBase):
 
     def test_normalize_phone(self):
-        from .models import normalize_phone
+        from ..models import normalize_phone
         cases = {
             '+962 79 111 2233': '0791112233',
             '00962-79-111-2233': '0791112233',

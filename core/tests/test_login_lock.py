@@ -13,7 +13,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import AuditLog, LoginLock
+from ..models import AuditLog, LoginLock
 
 LOGIN = '/dashboard/login/'
 OFFICE = '192.168.1.20'

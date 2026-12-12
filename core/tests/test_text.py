@@ -10,7 +10,7 @@ from django.urls import reverse
 from catalog.models import Customer, Product
 from core.models import AuditLog
 
-from .text import normalize_arabic
+from ..text import normalize_arabic
 
 
 class NormalizeArabicTests(SimpleTestCase):

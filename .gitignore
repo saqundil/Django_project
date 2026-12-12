@@ -8,7 +8,7 @@ review_screenshots/
 __pycache__/
 *.pyc
 
-# ناتج الزاحف (core/tests_nav_audit.py): كبير ويُعاد توليده مع كل تشغيل
+# ناتج الزاحف (core/tests/test_nav_audit.py): كبير ويُعاد توليده مع كل تشغيل
 docs/nav-audit/crawl.json
 
 # مخرجات الاختبارات (settings.TEST_REPORTS_DIR) وملفات وقت التشغيل المحلية

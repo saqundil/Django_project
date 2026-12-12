@@ -8,7 +8,7 @@ from django.core.management import CommandError, call_command
 from django.test import TestCase
 from django.urls import reverse
 
-from .roles import ACCOUNTANT, MANAGER, ROLES, SELLER
+from ..roles import ACCOUNTANT, MANAGER, ROLES, SELLER
 
 
 def run(*args):

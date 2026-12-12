@@ -11,8 +11,8 @@ from django.utils import timezone
 
 from catalog.models import Branch, Product
 
-from .models import Receipt, ReceiptItem, StockMovement, Transfer, TransferItem
-from .services import add_opening_stock, post_receipt, post_transfer, stock_balance
+from ..models import Receipt, ReceiptItem, StockMovement, Transfer, TransferItem
+from ..services import add_opening_stock, post_receipt, post_transfer, stock_balance
 
 
 class InventoryTestBase(TestCase):
@@ -201,7 +201,7 @@ class AdminTests(InventoryTestBase):
         self.assertEqual(stock_balance(self.warehouse, self.pine), Decimal('10'))
 
         # منذ H6 السند المحفوظ للقراءة فقط: تعديل الكمية يُرفض (403) والحركات كما هي.
-        # التصحيح بالإلغاء ثم سند جديد (inventory/tests_locked_documents.py).
+        # التصحيح بالإلغاء ثم سند جديد (inventory/tests/test_locked_documents.py).
         pine_item = receipt.items.get(product=self.pine)
         mdf_item = receipt.items.get(product=self.mdf)
         change_url = reverse('admin:inventory_receipt_change', args=[receipt.pk])

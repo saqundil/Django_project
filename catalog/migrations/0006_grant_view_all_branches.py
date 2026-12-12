@@ -25,7 +25,7 @@ def grant(apps, schema_editor):
 
 
 def grant_to_change_sale_holders(Permission, Group, User):
-    """منفصلة عن grant ليختبرها core/tests_kpis.py بالنماذج الحقيقية."""
+    """منفصلة عن grant ليختبرها core/tests/test_kpis.py بالنماذج الحقيقية."""
     try:
         change_sale = Permission.objects.get(content_type__app_label='sales', codename='change_sale')
     except Permission.DoesNotExist:

@@ -1,4 +1,4 @@
-"""قراءة متغيرات البيئة (.env) للإعدادات. دوال صغيرة منفصلة عن settings.py حتى تُختبر (core/tests_settings.py)."""
+"""قراءة متغيرات البيئة (.env) للإعدادات. دوال صغيرة منفصلة عن settings.py حتى تُختبر (core/tests/test_settings.py)."""
 import os
 
 from django.core.exceptions import ImproperlyConfigured

@@ -15,8 +15,8 @@ from core.services import cancel_document
 from inventory.models import StockMovement
 from inventory.services import add_opening_stock, stock_balance
 
-from .models import Payment, PosSubmission, Sale, SaleItem
-from .services import customer_balance, post_sale, suggest_price
+from ..models import Payment, PosSubmission, Sale, SaleItem
+from ..services import customer_balance, post_sale, suggest_price
 
 
 def perms(*codenames):
@@ -285,7 +285,7 @@ class PosSaveTests(PosBase):
         self.assertEqual(log.changes['fields']['total']['new'], '70.000')
         self.assertEqual(len(log.changes['items']['new']), 2)
         self.assertEqual(customer_balance(self.customer), Decimal('160'))   # 100 + 70 − 10
-        # البيع بلا رصيد ورسالته في الشاشة: sales/tests_negative_stock.py (H2)
+        # البيع بلا رصيد ورسالته في الشاشة: sales/tests/test_negative_stock.py (H2)
 
     def test_audit_log_has_same_shape_as_admin(self):
         """سجل الإنشاء من الشاشة بنفس شكل سجل لوحة الإدارة. كان يُقارَن بفاتورة أُنشئت من الأدمن؛ منذ إغلاق

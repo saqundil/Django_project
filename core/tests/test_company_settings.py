@@ -13,7 +13,7 @@ from catalog.models import Branch, Product
 from sales.models import Sale, SaleItem
 from sales.services import post_sale
 
-from .models import LOGO_MAX_BYTES, AuditLog, CompanySettings, detect_logo_type
+from ..models import LOGO_MAX_BYTES, AuditLog, CompanySettings, detect_logo_type
 
 PNG = b'\x89PNG\r\n\x1a\n' + b'\x00' * 40
 JPEG = b'\xff\xd8\xff\xe0' + b'\x00' * 40

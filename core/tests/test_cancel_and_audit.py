@@ -18,8 +18,8 @@ from inventory.services import add_opening_stock, post_receipt, post_transfer, s
 from sales.models import Payment, Sale, SaleItem
 from sales.services import customer_balance, customer_statement, post_sale, suggest_price
 
-from .models import AuditLog
-from .services import cancel_document, preview_cancel_stock_effect
+from ..models import AuditLog
+from ..services import cancel_document, preview_cancel_stock_effect
 
 
 class Base(TestCase):

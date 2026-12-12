@@ -9,8 +9,8 @@ from django.utils import timezone
 
 from catalog.models import Branch, Product
 
-from .models import Receipt, ReceiptItem, StockMovement, Transfer, TransferItem
-from .services import add_opening_stock, post_receipt, post_transfer, stock_balance
+from ..models import Receipt, ReceiptItem, StockMovement, Transfer, TransferItem
+from ..services import add_opening_stock, post_receipt, post_transfer, stock_balance
 
 D = Decimal
 

@@ -14,8 +14,8 @@ from catalog.models import Branch, Customer, Product
 from inventory.models import Receipt, StockMovement
 from inventory.services import add_opening_stock, stock_balance
 
-from .models import Payment, Sale, SaleItem
-from .services import customer_balance, customer_statement, post_sale, suggest_price
+from ..models import Payment, Sale, SaleItem
+from ..services import customer_balance, customer_statement, post_sale, suggest_price
 
 
 class SalesTestBase(TestCase):
@@ -27,7 +27,7 @@ class SalesTestBase(TestCase):
         cls.customer = Customer.objects.create(name='أبو أحمد')
         cls.today = timezone.localdate()
         # مُدخِل الفواتير في هذه الاختبارات: مدير يملك البيع بلا رصيد (H2)، فتبقى اختبارات تحذير الرصيد السالب
-        # والأرصدة كما هي. قاعدة المنع نفسها في sales/tests_negative_stock.py.
+        # والأرصدة كما هي. قاعدة المنع نفسها في sales/tests/test_negative_stock.py.
         cls.manager = get_user_model().objects.create_superuser('sales_manager', password='x')
 
     def movements_of(self, doc):
@@ -143,7 +143,7 @@ class SaleWarningTests(SalesTestBase):
     # 6
     def test_discount_larger_than_subtotal_is_rejected(self):
         """كان تحذيرًا بعد الحفظ وإجماليًا سالبًا؛ الآن يُرفض (sales/services.py: validate_sale_amounts).
-        التفاصيل في sales/tests_amounts.py."""
+        التفاصيل في sales/tests/test_amounts.py."""
         self.stock(self.pine, '10')
         sale = self.make_sale([(self.pine, '1', '12')], discount='20')
         with self.assertRaises(ValidationError) as ctx:

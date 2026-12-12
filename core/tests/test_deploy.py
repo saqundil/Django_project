@@ -148,7 +148,7 @@ class BackupScriptTests(SimpleTestCase):
 
     def test_readme_documents_schedule_and_restore(self):
         readme = (BASE / 'README.md').read_text(encoding='utf-8')
-        # الخادم waitress يُشغَّل بـ manage.py serve (المنفذ من PORT في .env، core/tests_serve.py)
+        # الخادم waitress يُشغَّل بـ manage.py serve (المنفذ من PORT في .env، core/tests/test_serve.py)
         for text in ('pgpass.conf', 'Register-ScheduledTask', 'pg_restore', 'manage.py serve', 'collectstatic'):
             self.assertIn(text, readme)
 

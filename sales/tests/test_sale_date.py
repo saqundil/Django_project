@@ -17,8 +17,8 @@ from django.utils import timezone
 from catalog.models import Branch, Product
 from inventory.services import add_opening_stock
 
-from .forms import sale_date_limits
-from .models import Sale
+from ..forms import sale_date_limits
+from ..models import Sale
 
 
 def perms(*codenames):

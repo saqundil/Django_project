@@ -23,8 +23,8 @@ from catalog.models import Branch, Customer, Product
 from inventory.models import StockMovement
 from inventory.services import add_opening_stock, stock_balance
 
-from .models import Payment, PosSubmission, Sale, SaleItem
-from .services import customer_balance, post_sale
+from ..models import Payment, PosSubmission, Sale, SaleItem
+from ..services import customer_balance, post_sale
 
 D = Decimal
 

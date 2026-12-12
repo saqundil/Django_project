@@ -8,5 +8,5 @@ select = ["E4", "E7", "E9", "F"]
 
 [lint.per-file-ignores]
 # أسماء متغيرات قصيرة (l و O) في اختبارات الزاحف وسكربت التوثيق: أسلوب، لا خطأ
-"core/tests_nav_audit.py" = ["E741"]
+"core/tests/test_nav_audit.py" = ["E741"]
 "docs/**" = ["E741", "E731"]

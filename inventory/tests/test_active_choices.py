@@ -11,8 +11,8 @@ from django.utils import timezone
 from catalog.models import Branch, Customer, Product
 from sales.models import Payment
 
-from .models import Receipt, ReceiptItem, StockCount, Transfer
-from .services import add_opening_stock, post_receipt
+from ..models import Receipt, ReceiptItem, StockCount, Transfer
+from ..services import add_opening_stock, post_receipt
 
 D = Decimal
 

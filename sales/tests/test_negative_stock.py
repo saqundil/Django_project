@@ -21,8 +21,8 @@ from catalog.models import Branch, Product
 from inventory.models import StockMovement
 from inventory.services import add_opening_stock, stock_balance
 
-from .models import PosSubmission, Sale, SaleItem
-from .services import create_sale_return, post_sale
+from ..models import PosSubmission, Sale, SaleItem
+from ..services import create_sale_return, post_sale
 
 D = Decimal
 

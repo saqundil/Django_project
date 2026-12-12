@@ -1,9 +1,6 @@
 """تدقيق الروابط والصلاحيات (التقارير في settings.TEST_REPORTS_DIR/audit/؛ نسخة ثابتة في docs/audit/).
 
-التشغيل:  python manage.py test core.tests_url_audit -v 2
-
-ملاحظة عن مكان الملف: core/tests.py موجود أصلًا، وإنشاء مجلد core/tests/ يحجبه (الحزمة تتقدّم على الوحدة)
-فتتعطّل اختبارات core الحالية. لذلك الملف هنا بنفس تسمية tests_text.py و sales/tests_pos.py.
+التشغيل:  python manage.py test core.tests.test_url_audit -v 2
 
 ثلاث مجموعات:
   UrlMatrixTests     كل رابط في get_resolver() × سبعة حسابات بطلب GET حقيقي. يكتب النتائج في
@@ -387,7 +384,7 @@ class UrlMatrixTests(AuditData):
         lines = [
             '# مصفوفة الصلاحيات',
             '',
-            'مولّدة آليًا من `core/tests_url_audit.py` (`UrlMatrixTests.test_matrix`) بطلب GET حقيقي على قاعدة '
+            'مولّدة آليًا من `core/tests/test_url_audit.py` (`UrlMatrixTests.test_matrix`) بطلب GET حقيقي على قاعدة '
             'الاختبار لكل رابط × كل حساب. لا تعدّلها يدويًا: أعد تشغيل الاختبار.',
             '',
             f'عدد الروابط: **{gets}** (يساوي ما يُرجعه `get_resolver()`)، كل منها بـ GET، '
