@@ -353,7 +353,7 @@ class UrlMatrixTests(AuditData):
                 allow = self.should_allow(key, entry)
                 flag = ''
                 # 405 قاعدة طريقة لا صلاحية، فلا تُعلَّم
-                denied = response.status_code in (403, 404) or text.endswith('→login')
+                denied = response.status_code in (401, 403, 404) or text.endswith('→login')
                 if response.status_code >= 500:
                     flag = 'red'
                 elif allow is False and response.status_code in (200, 201):
@@ -607,9 +607,8 @@ class AuditFindingTests(AuditData):
         self.assertTrue(still_there, 'الزبون صاحب الرصيد يجب ألا يُحذف؛ التعطيل is_active=False بدلًا منه')
 
     def test_finding_api_denials_are_not_json(self):
-        """[تحسين] روابط api/ تُرجع صفحة HTML عند 403 وتحويلًا لصفحة الدخول للزائر، لا JSON.
-        السبب: permission_required(raise_exception=True) و login_required في pos_permission (sales/views.py:37-46).
-        الواجهة تتدارك ذلك اليوم (readJSON في sales/static/sales/pos.js:87-95)، لكن أي عميل آخر لن يفعل."""
+        """[تحسين، أُصلح في L1] روابط api/ كانت تُرجع صفحة HTML عند 403 وتحويلًا لصفحة الدخول للزائر، لا JSON.
+        الإصلاح: api_permission في sales/views.py و api() في sales/urls.py بدل admin_view لهذه الروابط وحدها."""
         staff = self.client_for('staff')
         for name in ('sales:api_products', 'sales:api_customers', 'sales:api_prices'):
             with self.subTest(url=name, who='staff'):

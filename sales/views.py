@@ -49,6 +49,28 @@ def pos_permission(*perms):
     return decorator
 
 
+SESSION_EXPIRED = 'انتهت الجلسة، سجّل الدخول'
+API_FORBIDDEN = 'لا تملك صلاحية هذه العملية.'
+
+
+def api_permission(*perms):
+    """L1: مثل pos_permission لكن لروابط api/ وحدها، وكل رفض JSON لا صفحة ولا تحويل:
+    غير المسجّل (أو المعطّل) 401 مع رابط الدخول، والمسجّل غير الموظف أو بلا الصلاحية 403.
+    sales/urls.py يلفّها بـ api() بدل admin_view (الذي يحوّل لصفحة الدخول)."""
+    def decorator(view):
+        @wraps(view)
+        def wrapped(request, *args, **kwargs):
+            user = request.user
+            if not user.is_authenticated:
+                login_url = f"{reverse('admin:login')}?next={reverse('sales:new')}"
+                return JsonResponse({'error': SESSION_EXPIRED, 'login_url': login_url}, status=401)
+            if not (user.is_active and user.is_staff and user.has_perms(perms)):
+                return JsonResponse({'error': API_FORBIDDEN}, status=403)
+            return view(request, *args, **kwargs)
+        return wrapped
+    return decorator
+
+
 def _dec(value):
     """Decimal كنص بثلاث خانات، للـ JSON."""
     return None if value is None else str(Decimal(value).quantize(Decimal('0.001')))
@@ -99,7 +121,7 @@ def _customer_json(customer):
 # ---------------------------------------------------------------- JSON endpoints
 
 @require_GET
-@pos_permission('sales.add_sale')
+@api_permission('sales.add_sale')
 def api_products(request):
     """?q=نص للبحث، أو ?ids=1,2 لأصناف بعينها. و branch لعرض المتوفر فيه. الفعّالة فقط."""
     branch = _active_branch(_int_or_none(request.GET.get('branch')))
@@ -117,7 +139,7 @@ def api_products(request):
 
 
 @require_GET
-@pos_permission('sales.add_sale')
+@api_permission('sales.add_sale')
 def api_customers(request):
     """?q= بالاسم أو الهاتف (بأي صيغة). الفعّالون فقط، مع الرصيد الحالي."""
     query = request.GET.get('q', '').strip()
@@ -132,7 +154,7 @@ def api_customers(request):
 
 
 @require_GET
-@pos_permission('sales.add_sale')
+@api_permission('sales.add_sale')
 def api_prices(request):
     """السعر المقترح (suggest_price) لزبون وصنف أو أكثر: ?customer=5&product=1&product=2.
     بلا زبون: السعر الافتراضي."""
@@ -147,7 +169,7 @@ def api_prices(request):
 
 
 @require_POST
-@pos_permission('sales.add_sale', 'catalog.add_customer')
+@api_permission('sales.add_sale', 'catalog.add_customer')
 def api_add_customer(request):
     """إضافة زبون بالاسم والهاتف. التوحيد ومنع التكرار من Customer.clean، والتسجيل في AuditLog
     بنفس شكل سجل لوحة الإدارة."""

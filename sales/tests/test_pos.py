@@ -95,14 +95,20 @@ class PosAccessTests(PosBase):
         }
 
     def test_anonymous_redirected_to_admin_login(self):
+        """الصفحات تحوّل لصفحة الدخول؛ روابط api/ ترجع 401 JSON (L1، sales/tests/test_api_denials.py)."""
         urls = self.urls()
         self.client.logout()
-        for url in urls['add'] + urls['view']:
+        pages = [urls['add'][0]] + urls['view']
+        for url in pages:
             response = self.client.get(url)
             self.assertEqual(response.status_code, 302, url)
             self.assertTrue(response['Location'].startswith(reverse('admin:login')), url)
+        for url in urls['add'][1:]:
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 401, url)
+            self.assertEqual(response['Content-Type'], 'application/json', url)
         response = self.client.post(reverse('sales:api_add_customer'), {'name': 'س'})
-        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.status_code, 401)
         self.assertEqual(Customer.objects.filter(name='س').count(), 0)
 
     def test_logged_in_without_permission_gets_403(self):

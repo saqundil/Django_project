@@ -87,20 +87,37 @@
     return readJSON(response);
   }
 
+  const SESSION_EXPIRED = 'انتهت الجلسة، سجّل الدخول';
+
   async function readJSON(response) {
     const type = response.headers.get('Content-Type') || '';
+    if (response.status === 401) {
+      // L1: روابط api/ ترجع 401 JSON لمن انتهت جلسته، ومعه رابط الدخول
+      const data = type.includes('application/json') ? await response.json() : {};
+      const error = new Error(SESSION_EXPIRED);
+      error.loginUrl = data.login_url || null;
+      throw error;
+    }
     if (response.redirected || !type.includes('application/json')) {
-      throw new Error(response.status === 403 ? 'لا تملك صلاحية هذه العملية.'
-        : 'انتهت الجلسة. سجّل الدخول من جديد في نافذة أخرى ثم أعد المحاولة.');
+      throw new Error(response.status === 403 ? 'لا تملك صلاحية هذه العملية.' : SESSION_EXPIRED);
     }
     const data = await response.json();
     return { ok: response.ok, status: response.status, data };
   }
 
-  function showGlobalError(message) {
+  function showGlobalError(message, loginUrl) {
     el.nonField.replaceChildren();
     const li = document.createElement('li');
     li.textContent = message;
+    if (loginUrl) {
+      // نافذة جديدة حتى لا تضيع الفاتورة المفتوحة؛ بعد الدخول تُعاد المحاولة هنا
+      const link = document.createElement('a');
+      link.href = loginUrl;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'فتح صفحة الدخول';
+      li.append(' — ', link);
+    }
     el.nonField.appendChild(li);
     el.nonField.hidden = false;
   }
@@ -187,7 +204,7 @@
           const results = await opts.search(q);
           if (mySeq === seq && document.activeElement === input) show(results);
         } catch (err) {
-          showGlobalError(err.message);
+          showGlobalError(err.message, err.loginUrl);
         } finally {
           if (mySeq === seq) pending = false;
         }
@@ -421,7 +438,7 @@
           row.inPrice.value = price;
           recalc();
         }
-      } catch (err) { showGlobalError(err.message); }
+      } catch (err) { showGlobalError(err.message, err.loginUrl); }
     }
   }
 
@@ -448,7 +465,7 @@
         renderRow(row);
       }
       recalc();
-    } catch (err) { showGlobalError(err.message); }
+    } catch (err) { showGlobalError(err.message, err.loginUrl); }
   }
 
   function deleteRow(row, focusField) {
