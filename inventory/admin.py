@@ -33,7 +33,7 @@ class RelatedIconsMixin:
 
 @admin.register(StockMovement)
 class StockMovementAdmin(PlainReadonlyRelationsMixin, BranchScopedAdminMixin, ModelAdmin):
-    list_display = ['date', 'branch', 'product', 'kind', 'qty_display', 'document', 'note']
+    list_display = ['date', 'branch', 'product', 'kind', 'qty_display', 'document', 'reverses_display', 'note']
     list_filter = ['branch', 'kind', 'date']
     search_fields = ['product__name', 'note']
     date_hierarchy = 'date'
@@ -48,6 +48,11 @@ class StockMovementAdmin(PlainReadonlyRelationsMixin, BranchScopedAdminMixin, Mo
         # dir=ltr حتى تظهر الإشارة قبل الرقم (-37) داخل صفحة RTL
         sign = 'pos' if obj.qty > 0 else 'neg' if obj.qty < 0 else 'zero'
         return format_html('<span dir="ltr" class="num dash-qty-{}">{}</span>', sign, localize(obj.qty))
+
+    @admin.display(description='يعكس الحركة')
+    def reverses_display(self, obj):
+        # K-01: الحركة العكسية تشير لرقم الحركة الأصلية التي عكستها عند إلغاء المستند
+        return f'#{obj.reverses_id}' if obj.reverses_id else ''
 
     @admin.display(description='المستند')
     def document(self, obj):
@@ -119,7 +124,7 @@ class ReceiptItemInline(ActiveChoicesMixin, PlainReadonlyRelationsMixin, LockedA
 class ReceiptAdmin(DocumentAdmin):
     post_function = post_receipt
     # السند المحفوظ للقراءة فقط، كالفاتورة: تعديله كان يغيّر تاريخ المخزون كله بأثر رجعي.
-    # التصحيح بإلغاء السند (فتُحذف حركاته) ثم إدخال سند جديد صحيح.
+    # التصحيح بإلغاء السند (فتُعكس حركاته) ثم إدخال سند جديد صحيح.
     read_only_after_save = True
     inlines = [ReceiptItemInline]
     list_display = ['number', 'date', 'branch', 'source_note', 'status_badge', 'created_by']

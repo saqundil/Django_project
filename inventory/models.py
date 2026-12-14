@@ -21,6 +21,8 @@ class StockMovement(models.Model):
         SALE = 'sale', 'بيع'
         ADJUSTMENT = 'adjustment', 'تسوية جرد'
         SALE_RETURN = 'sale_return', 'مرتجع مبيعات'
+        # K-01: إلغاء مستند لا يحذف حركاته؛ يسجّل لكل حركة حركةً عكسية بتاريخ الإلغاء (core/services.py: cancel_document)
+        REVERSAL = 'reversal', 'عكس مستند ملغى'
 
     branch = models.ForeignKey(Branch, on_delete=models.PROTECT, verbose_name='الفرع')
     product = models.ForeignKey(Product, on_delete=models.PROTECT, verbose_name='الصنف')
@@ -35,6 +37,11 @@ class StockMovement(models.Model):
     object_id = models.PositiveBigIntegerField('رقم المستند', null=True, blank=True)
     source = GenericForeignKey('content_type', 'object_id')
 
+    # الحركة الأصلية التي تعكسها هذه الحركة (للنوع reversal وحده). OneToOne: الحركة تُعكس مرة واحدة فقط،
+    # والقاعدة نفسها ترفض عكسًا ثانيًا. PROTECT: لا تُحذف حركة أصلية لها عكس.
+    reverses = models.OneToOneField('self', on_delete=models.PROTECT, null=True, blank=True, editable=False,
+                                    related_name='reversed_by', verbose_name='يعكس الحركة')
+
     note = models.CharField('ملاحظة', max_length=255, blank=True)
     created_at = models.DateTimeField('وقت التسجيل', auto_now_add=True)
 
@@ -46,6 +53,14 @@ class StockMovement(models.Model):
         indexes = [
             models.Index(fields=['branch', 'product', 'date']),
             models.Index(fields=['content_type', 'object_id']),
+        ]
+        constraints = [
+            # الحركة العكسية تشير دائمًا لحركتها الأصلية، وغيرها لا يشير لشيء
+            models.CheckConstraint(
+                condition=(models.Q(kind='reversal', reverses__isnull=False)
+                           | (~models.Q(kind='reversal') & models.Q(reverses__isnull=True))),
+                name='stockmovement_reversal_has_source',
+                violation_error_message='الحركة العكسية يجب أن تشير لحركتها الأصلية، وغيرها لا يشير لحركة.'),
         ]
 
     def __str__(self):
@@ -134,7 +149,7 @@ class StockCount(Cancellable):
     الموظف يكتب لكل صنف الكمية الموجودة فعلًا في الفرع في تاريخ السند. عند الحفظ يحسب النظام رصيده في ذلك
     التاريخ (رصيد النظام) ويسجّل الفرق وحده حركةَ مخزون: موجبة إن وُجد أكثر، وسالبة إن نقص.
     رصيد النظام والفرق يُحفظان في البند وقت الحفظ ولا يتغيّران بعدها. inventory/services.py: post_stock_count.
-    السند للقراءة فقط بعد الحفظ؛ التصحيح بالإلغاء (تُحذف حركاته) ثم سند جديد."""
+    السند للقراءة فقط بعد الحفظ؛ التصحيح بالإلغاء (تُعكس حركاته) ثم سند جديد."""
     has_stock_movements = True
 
     class Kind(models.TextChoices):

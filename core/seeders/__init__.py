@@ -67,7 +67,10 @@ def clear_seed_data():
     for _, queryset in documents:
         content_type = ContentType.objects.get_for_model(queryset.model)
         ids = list(queryset.values_list('pk', flat=True))
-        movements += StockMovement.objects.filter(content_type=content_type, object_id__in=ids).delete()[0]
+        of_documents = StockMovement.objects.filter(content_type=content_type, object_id__in=ids)
+        # الحركات العكسية أولًا: الحركة الأصلية محمية (PROTECT) ما دام لها عكس
+        movements += of_documents.filter(kind=StockMovement.Kind.REVERSAL).delete()[0]
+        movements += of_documents.delete()[0]
         audit_logs += AuditLog.objects.filter(content_type=content_type, object_id__in=ids).delete()[0]
     movements += StockMovement.objects.filter(kind=StockMovement.Kind.OPENING, note=MARK).delete()[0]
     deleted += [('حركات المخزون', movements), ('سجلات التعديل', audit_logs)]

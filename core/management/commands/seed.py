@@ -2,14 +2,19 @@
 
     python manage.py seed            # يضيف البيانات التجريبية
     python manage.py seed --clear    # يحذف البيانات التجريبية وحدها
-    python manage.py seed --force    # يتجاوز منع التشغيل حين DEBUG = False
+    python manage.py seed --force    # يتجاوز منع التشغيل حين DEBUG = False (للإضافة فقط)
+
+--clear يحذف، فيُرفض دائمًا إن كانت DEBUG = False أو كانت القاعدة ocean_wood (قاعدة العمل)، و--force لا يتجاوز ذلك.
 """
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import ProtectedError
 
 from core.seeders import DatabaseSeeder, clear_seed_data
+
+
+PROTECTED_DATABASES = {'ocean_wood'}
 
 
 class Command(BaseCommand):
@@ -28,6 +33,11 @@ class Command(BaseCommand):
                 'البيانات التجريبية لبيئة التطوير فقط. إن كنت متأكدًا فأعد التشغيل مع --force.')
 
         if options['clear']:
+            if not settings.DEBUG:
+                raise CommandError('رُفض الحذف: DEBUG = False. --clear لبيئة التطوير فقط، و--force لا يتجاوز ذلك.')
+            if connection.settings_dict['NAME'] in PROTECTED_DATABASES:
+                raise CommandError(f'رُفض الحذف: القاعدة "{connection.settings_dict["NAME"]}" قاعدة العمل. '
+                                   '--clear يعمل على قواعد التطوير والاختبار فقط.')
             try:
                 with transaction.atomic():
                     deleted = clear_seed_data()

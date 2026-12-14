@@ -103,12 +103,16 @@ class PostStockCountTests(StockCountBase):
         self.make_count([(self.pine, '0')])
         self.assertEqual(stock_balance(other, self.pine), D('20'))
 
-    def test_cancel_removes_adjustment(self):
+    def test_cancel_reverses_adjustment(self):
+        """K-01: الإلغاء يُبقي حركة التسوية ويسجّل عكسها، فيعود الرصيد كما كان قبل الجرد."""
         from core.services import cancel_document
         add_opening_stock(self.shop, self.pine, D('10'), self.today)
         count = self.make_count([(self.pine, '7')])
+        adjustment = self.movements_of(count).get()
         cancel_document(count, self.admin, 'عدّ خاطئ')
-        self.assertFalse(self.movements_of(count).exists())
+        adjustment.refresh_from_db()
+        self.assertEqual(adjustment.qty, D('-3'))
+        self.assertEqual(adjustment.reversed_by.qty, D('3'))
         self.assertEqual(stock_balance(self.shop, self.pine), D('10'))
 
 

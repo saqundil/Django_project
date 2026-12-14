@@ -1,5 +1,5 @@
 """H6 في تقرير الفحص: سند التنزيل والتحويل للقراءة فقط بعد الحفظ، كالفاتورة والدفعة.
-التصحيح بالإلغاء (يحذف حركات السند) ثم سند جديد صحيح. تعديل سند قديم كان يغيّر تاريخ المخزون بأثر رجعي."""
+التصحيح بالإلغاء (يعكس حركات السند) ثم سند جديد صحيح. تعديل سند قديم كان يغيّر تاريخ المخزون بأثر رجعي."""
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
@@ -84,13 +84,13 @@ class LockedDocumentsTests(TestCase):
                 self.assertContains(self.client.get(self.change_url(doc)), f'href="{cancel_url}"')
 
     def test_correction_is_cancel_then_new_document(self):
-        """سند بـ 10 والصحيح 7: يُلغى السند (تُحذف حركاته)، ثم يُدخل سند جديد بـ 7."""
+        """سند بـ 10 والصحيح 7: يُلغى السند (تُعكس حركاته)، ثم يُدخل سند جديد بـ 7."""
         self.client.post(reverse('admin:inventory_transfer_cancel', args=[self.transfer.pk]), {'reason': 'خطأ'})
         response = self.client.post(reverse('admin:inventory_receipt_cancel', args=[self.receipt.pk]),
                                     {'reason': 'الكمية الصحيحة 7'})
         self.assertRedirects(response, self.change_url(self.receipt))
-        self.assertFalse(StockMovement.objects.filter(object_id=self.receipt.pk,
-                                                      kind=StockMovement.Kind.RECEIPT).exists())
+        original = StockMovement.objects.get(object_id=self.receipt.pk, kind=StockMovement.Kind.RECEIPT)
+        self.assertEqual(original.reversed_by.qty, -original.qty)   # K-01: الحركة باقية ولها عكس
         self.assertEqual(stock_balance(self.store, self.pine), D('0'))
 
         response = self.client.post(reverse('admin:inventory_receipt_add'), {

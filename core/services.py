@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from catalog.models import Branch, Product
 from inventory.models import StockMovement
-from inventory.services import clear_movements, stock_balance
+from inventory.services import reverse_movements, stock_balance
 
 from . import audit
 from .models import AuditLog
@@ -39,8 +39,9 @@ def preview_cancel_stock_effect(document):
 
 @transaction.atomic
 def cancel_document(document, user, reason):
-    """يلغي مستندًا: يضبط حقول الإلغاء، ويحذف حركات مخزونه إن وُجدت، ويسجّل العملية.
-    المستند نفسه يبقى في قاعدة البيانات."""
+    """يلغي مستندًا: يضبط حقول الإلغاء، ويسجّل لكل حركة مخزون له حركة عكسية بتاريخ اليوم (K-01)، ويسجّل العملية.
+    لا يُحذف شيء: المستند وحركاته الأصلية تبقى. كل ذلك في transaction واحدة: إن فشل جزء لا يبقى شيء منه.
+    الإلغاء المكرر مرفوض (القفل select_for_update ثم فحص الحالة)."""
     reason = (reason or '').strip()
     if not reason:
         raise ValidationError('سبب الإلغاء مطلوب.')
@@ -58,9 +59,10 @@ def cancel_document(document, user, reason):
     doc.cancel_reason = reason
     doc.save(update_fields=CANCEL_FIELDS)
 
+    details = {'reason': reason}
     if doc.has_stock_movements:
-        clear_movements(doc)
-    audit.record(user, AuditLog.Action.CANCEL, doc, {'reason': reason})
+        details['reversals'] = reverse_movements(doc, timezone.localdate())
+    audit.record(user, AuditLog.Action.CANCEL, doc, details)
 
     for name in CANCEL_FIELDS:
         setattr(document, name, getattr(doc, name))

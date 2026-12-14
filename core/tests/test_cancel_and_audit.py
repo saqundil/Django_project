@@ -38,6 +38,18 @@ class Base(TestCase):
         ct = ContentType.objects.get_for_model(doc)
         return StockMovement.objects.filter(content_type=ct, object_id=doc.pk)
 
+    def assertReversed(self, doc, originals):
+        """K-01: الإلغاء لا يحذف: الحركات الأصلية باقية كما هي، ولكل منها حركة عكسية واحدة، والمجموع صفر."""
+        movements = self.movements_of(doc)
+        kept = movements.exclude(kind=StockMovement.Kind.REVERSAL)
+        self.assertEqual(kept.count(), originals)
+        self.assertEqual(movements.filter(kind=StockMovement.Kind.REVERSAL).count(), originals)
+        for movement in kept:
+            self.assertEqual(movement.reversed_by.qty, -movement.qty)
+            self.assertEqual(movement.reversed_by.branch_id, movement.branch_id)
+            self.assertEqual(movement.reversed_by.product_id, movement.product_id)
+        self.assertFalse(sum(m.qty for m in movements))
+
     def logs_of(self, doc, action=None):
         logs = AuditLog.objects.filter(content_type=ContentType.objects.get_for_model(doc), object_id=doc.pk)
         return logs.filter(action=action) if action else logs
@@ -70,7 +82,7 @@ class CancelServiceTests(Base):
         self.assertEqual(sale.cancelled_by, self.admin_user)
         self.assertEqual(sale.cancel_reason, 'أُدخلت بالخطأ')
         self.assertIsNotNone(sale.cancelled_at)
-        self.assertFalse(self.movements_of(sale).exists())
+        self.assertReversed(sale, 1)
         self.assertEqual(stock_balance(self.shop, self.pine), Decimal('20'))
         self.assertEqual(customer_balance(self.customer), Decimal('50'))
 
@@ -81,7 +93,8 @@ class CancelServiceTests(Base):
         self.assertEqual(rows[1]['credit'], Decimal('0'))
         self.assertEqual(rows[1]['balance'], Decimal('50'))
         self.assertFalse(any('مدفوع عند استلام' in r['description'] for r in rows))
-        self.assertEqual(self.logs_of(sale, AuditLog.Action.CANCEL).get().changes, {'reason': 'أُدخلت بالخطأ'})
+        self.assertEqual(self.logs_of(sale, AuditLog.Action.CANCEL).get().changes,
+                         {'reason': 'أُدخلت بالخطأ', 'reversals': 1})
 
     def test_cancel_receipt_removes_its_stock(self):
         add_opening_stock(self.store, self.pine, Decimal('5'), self.today)
@@ -91,7 +104,7 @@ class CancelServiceTests(Base):
         self.assertEqual(stock_balance(self.store, self.pine), Decimal('45'))
 
         cancel_document(receipt, self.admin_user, 'شحنة مكررة')
-        self.assertFalse(self.movements_of(receipt).exists())
+        self.assertReversed(receipt, 1)
         self.assertEqual(stock_balance(self.store, self.pine), Decimal('5'))
 
     def test_cancel_transfer_restores_both_branches(self):
@@ -103,7 +116,7 @@ class CancelServiceTests(Base):
         self.assertEqual(stock_balance(self.shop, self.pine), Decimal('12'))
 
         cancel_document(transfer, self.admin_user, 'لم يُنفّذ')
-        self.assertFalse(self.movements_of(transfer).exists())
+        self.assertReversed(transfer, 2)
         self.assertEqual(stock_balance(self.store, self.pine), Decimal('30'))
         self.assertEqual(stock_balance(self.shop, self.pine), Decimal('0'))
 
@@ -137,10 +150,13 @@ class CancelServiceTests(Base):
         self.assertEqual(self.logs_of(payment, AuditLog.Action.CANCEL).count(), 1)
 
     def test_post_sale_on_cancelled_sale_records_nothing(self):
+        """إعادة التسجيل على فاتورة ملغاة لا تحذف حركاتها ولا عكسها، ولا تضيف شيئًا."""
         sale = self.credit_sale([(self.pine, '5', '10')])
         cancel_document(sale, self.admin_user, 'خطأ')
+        before = sorted(self.movements_of(sale).values_list('pk', flat=True))
         self.assertEqual(post_sale(sale), [])
-        self.assertFalse(self.movements_of(sale).exists())
+        self.assertEqual(sorted(self.movements_of(sale).values_list('pk', flat=True)), before)
+        self.assertReversed(sale, 1)
 
     def test_post_receipt_and_transfer_on_cancelled_record_nothing(self):
         receipt = Receipt.objects.create(branch=self.store, date=self.today)
@@ -227,7 +243,7 @@ class CancelAdminTests(Base):
         self.assertEqual(sale.branch, self.shop)
         self.assertEqual(sale.note, '')
         self.assertEqual(item.qty, Decimal('2'))
-        self.assertFalse(self.movements_of(sale).exists())
+        self.assertReversed(sale, 1)
 
     def test_cancel_url_on_cancelled_document_does_nothing(self):
         payment = Payment.objects.create(customer=self.customer, branch=self.shop, amount=Decimal('5'))
