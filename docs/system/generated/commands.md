@@ -1,0 +1,12 @@
+# أوامر manage.py الخاصة بالمشروع
+
+| الأمر | التطبيق | الملف | الخيارات | الوصف (help) |
+|---|---|---|---|---|
+| `compile_translations` | `core` | `core/management/commands/compile_translations.py` | — | يحوّل ملفات .po في LOCALE_PATHS إلى .mo (بلا gettext). |
+| `normalize_phones` | `core` | `core/management/commands/normalize_phones.py` | `--apply` | يوحّد صيغة هواتف الزبائن. للقراءة فقط ما لم يُمرَّر --apply. |
+| `seed` | `core` | `core/management/commands/seed.py` | `--clear`, `--force` | يضيف سطرين من البيانات التجريبية في كل جدول (آمن للتكرار)، أو يحذفها بـ --clear. |
+| `serve` | `core` | `core/management/commands/serve.py` | `--host`, `--port` | تشغيل النظام بخادم waitress على المنفذ PORT من ملف .env (الافتراضي 8080). |
+| `setup_roles` | `core` | `core/management/commands/setup_roles.py` | `--reset` | ينشئ مجموعات المدير والمحاسب والبائع مع صلاحياتها (آمن للتكرار). |
+| `users_without_branch` | `core` | `core/management/commands/users_without_branch.py` | — | يعرض الموظفين النشطين بلا فرع مسند ممن لا يرون كل الفروع (لإسناد فروعهم قبل النشر). |
+
+أوامر من مكتبات أخرى متاحة أيضًا (django، axes، unfold، whitenoise...): `axes`, `django.contrib.auth`, `django.contrib.contenttypes`, `django.contrib.sessions`, `django.contrib.staticfiles`, `django.core`

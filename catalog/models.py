@@ -30,8 +30,10 @@ class Branch(models.Model):
     name = models.CharField('الاسم', max_length=100, unique=True)
     kind = models.CharField('النوع', max_length=20, choices=Kind.choices, default=Kind.SHOP)
     is_active = models.BooleanField('فعّال', default=True)
-    # المستخدمون المسندون للفرع. يقيّد حاليًا دور "مشاهد المخزن فقط" وحده (core/permissions.py)،
-    # وبقية الأدوار تتجاهله.
+    # المستخدمون المسندون للفرع. يُستعمل في موضعين:
+    #   - دور "مشاهد المخزن فقط": يرى فروعه المسندة وحدها في كل شيء (core/permissions.py).
+    #   - أرقام الرئيسية لمن لا يملك catalog.view_all_branches (مثل البائع): فروعه المسندة فقط (core/kpis.py).
+    # لا يقيّد البيع ولا قوائم الفواتير: البائع يبيع من كل الفروع ويرى فواتيرها.
     users = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name='assigned_branches',
                                    verbose_name='المستخدمون المسندون')
 

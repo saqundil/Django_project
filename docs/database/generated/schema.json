@@ -1,0 +1,5876 @@
+{
+ "generator": "scripts/document_database.py",
+ "note": "Inferred from Django models and migrations for the PostgreSQL backend; not read from a live database.",
+ "summary": {
+  "all": {
+   "tables": 32,
+   "auto_through_tables": 4,
+   "columns": 224,
+   "foreign_keys": 51,
+   "migrations": 55
+  },
+  "project": {
+   "tables": 19,
+   "auto_through_tables": 1,
+   "columns": 155,
+   "foreign_keys": 41,
+   "migrations": 26
+  },
+  "proxy_models": 1,
+  "source_fingerprint_sha256": "d1c5c1b2422ba17773671d4c9eb0f0571fabdb25c5d6d17d312de2cc73f92678",
+  "fingerprint_files": 34
+ },
+ "tables": [
+  {
+   "table": "django_admin_log",
+   "model": "admin.LogEntry",
+   "app_label": "admin",
+   "verbose_name": "مدخلة سجلات",
+   "auto_created_through": false,
+   "source": "venv/Lib/site-packages/django/contrib/admin/models.py",
+   "doc": "",
+   "ordering": [
+    "-action_time"
+   ],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "AutoField",
+     "db_type": "integer",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "action_time",
+     "field": "action_time",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`django.utils.timezone.now()`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت الإجراء",
+     "editable": false
+    },
+    {
+     "column": "user_id",
+     "field": "user",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "المستخدم",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    },
+    {
+     "column": "content_type_id",
+     "field": "content_type",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": true,
+     "blank": true,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "نوع المحتوى",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "django_content_type",
+      "target_column": "id",
+      "on_delete": "SET_NULL"
+     }
+    },
+    {
+     "column": "object_id",
+     "field": "object_id",
+     "django_type": "TextField",
+     "db_type": "text",
+     "null": true,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "معرّف الكائن",
+     "editable": true
+    },
+    {
+     "column": "object_repr",
+     "field": "object_repr",
+     "django_type": "CharField",
+     "db_type": "varchar(200)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "التمثيل البصري للكائن",
+     "editable": true
+    },
+    {
+     "column": "action_flag",
+     "field": "action_flag",
+     "django_type": "PositiveSmallIntegerField",
+     "db_type": "smallint",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [
+      {
+       "value": 1,
+       "label": "إضافة"
+      },
+      {
+       "value": 2,
+       "label": "تعديل"
+      },
+      {
+       "value": 3,
+       "label": "حذف"
+      }
+     ],
+     "verbose_name": "راية الإجراء",
+     "editable": true
+    },
+    {
+     "column": "change_message",
+     "field": "change_message",
+     "django_type": "TextField",
+     "db_type": "text",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "رسالة التغيير",
+     "editable": true
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "auth_group",
+   "model": "auth.Group",
+   "app_label": "auth",
+   "verbose_name": "مجموعة",
+   "auto_created_through": false,
+   "source": "venv/Lib/site-packages/django/contrib/auth/models.py",
+   "doc": "Groups are a generic way of categorizing users to apply permissions, or some other label, to those users. A user can belong to any number of groups. A user in a group automatically has all the permissions granted to that group. For example, if the group 'Site editors' has the permission can_edit_home_page, any user in that group will have that permission. Beyond permissions, groups are a convenient way to categorize users to apply some label, or extended functionality, to them. For example, you could create a group 'Special users', and you could write code that would do special things to those users -- such as giving them access to a members-only portion of your site, or sending them members-only email messages.",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "AutoField",
+     "db_type": "integer",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "name",
+     "field": "name",
+     "django_type": "CharField",
+     "db_type": "varchar(150)",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "UNIQUE"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الاسم",
+     "editable": true
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "auth_group_permissions",
+   "model": "auth.Group_permissions",
+   "app_label": "auth",
+   "verbose_name": "group-permission علاقة",
+   "auto_created_through": true,
+   "source": "venv/Lib/site-packages/django/contrib/auth/models.py",
+   "doc": "",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "AutoField",
+     "db_type": "integer",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "group_id",
+     "field": "group",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "group",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_group",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    },
+    {
+     "column": "permission_id",
+     "field": "permission",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "permission",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_permission",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    }
+   ],
+   "constraints": [
+    {
+     "name": "(unique_together)",
+     "type": "unique_together",
+     "fields": [
+      "group",
+      "permission"
+     ]
+    }
+   ],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "auth_permission",
+   "model": "auth.Permission",
+   "app_label": "auth",
+   "verbose_name": "الصلاحية",
+   "auto_created_through": false,
+   "source": "venv/Lib/site-packages/django/contrib/auth/models.py",
+   "doc": "The permissions system provides a way to assign permissions to specific users and groups of users. The permission system is used by the Django admin site, but may also be useful in your own code. The Django admin site uses permissions as follows: - The \"add\" permission limits the user's ability to view the \"add\" form and add an object. - The \"change\" permission limits a user's ability to view the change list, view the \"change\" form and change an object. - The \"delete\" permission limits the ability to delete an object. - The \"view\" permission limits the ability to view an object. Permissions are set globally per type of object, not per specific object instance. It is possible to say \"Mary may change news stories,\" but it's not currently possible to say \"Mary may change news stories, but only the ones she created herself\" or \"Mary may only change news stories that have a certain status or publication date.\" The permissions listed above are automatically created for each model.",
+   "ordering": [
+    "content_type__app_label",
+    "content_type__model",
+    "codename"
+   ],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "AutoField",
+     "db_type": "integer",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "name",
+     "field": "name",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الاسم",
+     "editable": true
+    },
+    {
+     "column": "content_type_id",
+     "field": "content_type",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "نوع المحتوى",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "django_content_type",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    },
+    {
+     "column": "codename",
+     "field": "codename",
+     "django_type": "CharField",
+     "db_type": "varchar(100)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الاسم الرمزي",
+     "editable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "(unique_together)",
+     "type": "unique_together",
+     "fields": [
+      "content_type",
+      "codename"
+     ]
+    }
+   ],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": [
+    {
+     "codename": "can_eat",
+     "name": "Can eat"
+    }
+   ]
+  },
+  {
+   "table": "auth_user",
+   "model": "auth.User",
+   "app_label": "auth",
+   "verbose_name": "المستخدم",
+   "auto_created_through": false,
+   "source": "venv/Lib/site-packages/django/contrib/auth/models.py",
+   "doc": "Users within the Django authentication system are represented by this model. Username and password are required. Other fields are optional.",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "AutoField",
+     "db_type": "integer",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "password",
+     "field": "password",
+     "django_type": "CharField",
+     "db_type": "varchar(128)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "كلمة المرور",
+     "editable": true
+    },
+    {
+     "column": "last_login",
+     "field": "last_login",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": true,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "آخر دخول",
+     "editable": true
+    },
+    {
+     "column": "is_superuser",
+     "field": "is_superuser",
+     "django_type": "BooleanField",
+     "db_type": "boolean",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`False`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "حالة المستخدم الفائق",
+     "editable": true
+    },
+    {
+     "column": "username",
+     "field": "username",
+     "django_type": "CharField",
+     "db_type": "varchar(150)",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "UNIQUE"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "اسم المستخدم",
+     "editable": true
+    },
+    {
+     "column": "first_name",
+     "field": "first_name",
+     "django_type": "CharField",
+     "db_type": "varchar(150)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الاسم الأول",
+     "editable": true
+    },
+    {
+     "column": "last_name",
+     "field": "last_name",
+     "django_type": "CharField",
+     "db_type": "varchar(150)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الاسم الأخير",
+     "editable": true
+    },
+    {
+     "column": "email",
+     "field": "email",
+     "django_type": "EmailField",
+     "db_type": "varchar(254)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "عنوان بريد إلكتروني",
+     "editable": true
+    },
+    {
+     "column": "is_staff",
+     "field": "is_staff",
+     "django_type": "BooleanField",
+     "db_type": "boolean",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`False`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "حالة الطاقم",
+     "editable": true
+    },
+    {
+     "column": "is_active",
+     "field": "is_active",
+     "django_type": "BooleanField",
+     "db_type": "boolean",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`True`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "نشط",
+     "editable": true
+    },
+    {
+     "column": "date_joined",
+     "field": "date_joined",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`django.utils.timezone.now()`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "تاريخ الانضمام",
+     "editable": true
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "auth_user_groups",
+   "model": "auth.User_groups",
+   "app_label": "auth",
+   "verbose_name": "user-group علاقة",
+   "auto_created_through": true,
+   "source": "venv/Lib/site-packages/django/contrib/auth/models.py",
+   "doc": "",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "AutoField",
+     "db_type": "integer",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "user_id",
+     "field": "user",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "user",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    },
+    {
+     "column": "group_id",
+     "field": "group",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "group",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_group",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    }
+   ],
+   "constraints": [
+    {
+     "name": "(unique_together)",
+     "type": "unique_together",
+     "fields": [
+      "user",
+      "group"
+     ]
+    }
+   ],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "auth_user_user_permissions",
+   "model": "auth.User_user_permissions",
+   "app_label": "auth",
+   "verbose_name": "user-permission علاقة",
+   "auto_created_through": true,
+   "source": "venv/Lib/site-packages/django/contrib/auth/models.py",
+   "doc": "",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "AutoField",
+     "db_type": "integer",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "user_id",
+     "field": "user",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "user",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    },
+    {
+     "column": "permission_id",
+     "field": "permission",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "permission",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_permission",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    }
+   ],
+   "constraints": [
+    {
+     "name": "(unique_together)",
+     "type": "unique_together",
+     "fields": [
+      "user",
+      "permission"
+     ]
+    }
+   ],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "django_content_type",
+   "model": "contenttypes.ContentType",
+   "app_label": "contenttypes",
+   "verbose_name": "نوع المحتوى",
+   "auto_created_through": false,
+   "source": "venv/Lib/site-packages/django/contrib/contenttypes/models.py",
+   "doc": "",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "AutoField",
+     "db_type": "integer",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "app_label",
+     "field": "app_label",
+     "django_type": "CharField",
+     "db_type": "varchar(100)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "app label",
+     "editable": true
+    },
+    {
+     "column": "model",
+     "field": "model",
+     "django_type": "CharField",
+     "db_type": "varchar(100)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "اسم صنف النموذج في بايثون",
+     "editable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "(unique_together)",
+     "type": "unique_together",
+     "fields": [
+      "app_label",
+      "model"
+     ]
+    }
+   ],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "django_session",
+   "model": "sessions.Session",
+   "app_label": "sessions",
+   "verbose_name": "جلسة",
+   "auto_created_through": false,
+   "source": "venv/Lib/site-packages/django/contrib/sessions/models.py",
+   "doc": "Django provides full support for anonymous sessions. The session framework lets you store and retrieve arbitrary data on a per-site-visitor basis. It stores data on the server side and abstracts the sending and receiving of cookies. Cookies contain a session ID -- not the data itself. The Django sessions framework is entirely cookie-based. It does not fall back to putting session IDs in URLs. This is an intentional design decision. Not only does that behavior make URLs ugly, it makes your site vulnerable to session-ID theft via the \"Referer\" header. For complete documentation on using Sessions in your code, consult the sessions documentation that is shipped with Django (also available on the Django web site).",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "session_key",
+     "field": "session_key",
+     "django_type": "CharField",
+     "db_type": "varchar(40)",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "مفتاح الجلسة",
+     "editable": true
+    },
+    {
+     "column": "session_data",
+     "field": "session_data",
+     "django_type": "TextField",
+     "db_type": "text",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "بيانات الجلسة",
+     "editable": true
+    },
+    {
+     "column": "expire_date",
+     "field": "expire_date",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "تاريخ الانتهاء",
+     "editable": true
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "axes_accessattempt",
+   "model": "axes.AccessAttempt",
+   "app_label": "axes",
+   "verbose_name": "محاولة دخول",
+   "auto_created_through": false,
+   "source": "venv/Lib/site-packages/axes/models.py",
+   "doc": "",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "AutoField",
+     "db_type": "integer",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "user_agent",
+     "field": "user_agent",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وكيل المستخدم",
+     "editable": true
+    },
+    {
+     "column": "ip_address",
+     "field": "ip_address",
+     "django_type": "GenericIPAddressField",
+     "db_type": "inet",
+     "null": true,
+     "blank": false,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "عنوان IP",
+     "editable": true
+    },
+    {
+     "column": "username",
+     "field": "username",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": true,
+     "blank": false,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "اسم المستخدم",
+     "editable": true
+    },
+    {
+     "column": "http_accept",
+     "field": "http_accept",
+     "django_type": "CharField",
+     "db_type": "varchar(1025)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "قبول HTTP",
+     "editable": true
+    },
+    {
+     "column": "path_info",
+     "field": "path_info",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "معلومات المسار",
+     "editable": true
+    },
+    {
+     "column": "attempt_time",
+     "field": "attempt_time",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "وقت الإنشاء (auto_now_add)",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت المحاولة",
+     "editable": false
+    },
+    {
+     "column": "get_data",
+     "field": "get_data",
+     "django_type": "TextField",
+     "db_type": "text",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "GET بيانات",
+     "editable": true
+    },
+    {
+     "column": "post_data",
+     "field": "post_data",
+     "django_type": "TextField",
+     "db_type": "text",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "POST بيانات",
+     "editable": true
+    },
+    {
+     "column": "failures_since_start",
+     "field": "failures_since_start",
+     "django_type": "PositiveIntegerField",
+     "db_type": "integer",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "عمليات تسجيل دخول فاشلة",
+     "editable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "(unique_together)",
+     "type": "unique_together",
+     "fields": [
+      "username",
+      "ip_address",
+      "user_agent"
+     ]
+    }
+   ],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "axes_accessattemptexpiration",
+   "model": "axes.AccessAttemptExpiration",
+   "app_label": "axes",
+   "verbose_name": "access attempt expiration",
+   "auto_created_through": false,
+   "source": "venv/Lib/site-packages/axes/models.py",
+   "doc": "",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "access_attempt_id",
+     "field": "access_attempt",
+     "django_type": "OneToOneField",
+     "db_type": "integer",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "PK",
+      "FK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "Access Attempt",
+     "editable": true,
+     "relation": {
+      "kind": "OneToOne",
+      "target_table": "axes_accessattempt",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    },
+    {
+     "column": "expires_at",
+     "field": "expires_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "Expires At",
+     "editable": true
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "axes_accessfailurelog",
+   "model": "axes.AccessFailureLog",
+   "app_label": "axes",
+   "verbose_name": "سجل دخول فاشلة",
+   "auto_created_through": false,
+   "source": "venv/Lib/site-packages/axes/models.py",
+   "doc": "",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "AutoField",
+     "db_type": "integer",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "user_agent",
+     "field": "user_agent",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وكيل المستخدم",
+     "editable": true
+    },
+    {
+     "column": "ip_address",
+     "field": "ip_address",
+     "django_type": "GenericIPAddressField",
+     "db_type": "inet",
+     "null": true,
+     "blank": false,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "عنوان IP",
+     "editable": true
+    },
+    {
+     "column": "username",
+     "field": "username",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": true,
+     "blank": false,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "اسم المستخدم",
+     "editable": true
+    },
+    {
+     "column": "http_accept",
+     "field": "http_accept",
+     "django_type": "CharField",
+     "db_type": "varchar(1025)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "قبول HTTP",
+     "editable": true
+    },
+    {
+     "column": "path_info",
+     "field": "path_info",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "معلومات المسار",
+     "editable": true
+    },
+    {
+     "column": "attempt_time",
+     "field": "attempt_time",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "وقت الإنشاء (auto_now_add)",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت المحاولة",
+     "editable": false
+    },
+    {
+     "column": "locked_out",
+     "field": "locked_out",
+     "django_type": "BooleanField",
+     "db_type": "boolean",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "`False`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "مقيد من الدخول",
+     "editable": true
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "axes_accesslog",
+   "model": "axes.AccessLog",
+   "app_label": "axes",
+   "verbose_name": "سجل الدخول",
+   "auto_created_through": false,
+   "source": "venv/Lib/site-packages/axes/models.py",
+   "doc": "",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "AutoField",
+     "db_type": "integer",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "user_agent",
+     "field": "user_agent",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وكيل المستخدم",
+     "editable": true
+    },
+    {
+     "column": "ip_address",
+     "field": "ip_address",
+     "django_type": "GenericIPAddressField",
+     "db_type": "inet",
+     "null": true,
+     "blank": false,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "عنوان IP",
+     "editable": true
+    },
+    {
+     "column": "username",
+     "field": "username",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": true,
+     "blank": false,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "اسم المستخدم",
+     "editable": true
+    },
+    {
+     "column": "http_accept",
+     "field": "http_accept",
+     "django_type": "CharField",
+     "db_type": "varchar(1025)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "قبول HTTP",
+     "editable": true
+    },
+    {
+     "column": "path_info",
+     "field": "path_info",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "معلومات المسار",
+     "editable": true
+    },
+    {
+     "column": "attempt_time",
+     "field": "attempt_time",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "وقت الإنشاء (auto_now_add)",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت المحاولة",
+     "editable": false
+    },
+    {
+     "column": "logout_time",
+     "field": "logout_time",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": true,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت تسجيل الخروج",
+     "editable": true
+    },
+    {
+     "column": "session_hash",
+     "field": "session_hash",
+     "django_type": "CharField",
+     "db_type": "varchar(64)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "`''`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "Session key hash (sha256)",
+     "editable": true
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "core_auditlog",
+   "model": "core.AuditLog",
+   "app_label": "core",
+   "verbose_name": "سجل تعديل",
+   "auto_created_through": false,
+   "source": "core/models.py",
+   "doc": "",
+   "ordering": [
+    "-created_at",
+    "-id"
+   ],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "user_id",
+     "field": "user",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": true,
+     "blank": true,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "المستخدم",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "action",
+     "field": "action",
+     "django_type": "CharField",
+     "db_type": "varchar(10)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [
+      {
+       "value": "create",
+       "label": "إنشاء"
+      },
+      {
+       "value": "update",
+       "label": "تعديل"
+      },
+      {
+       "value": "cancel",
+       "label": "إلغاء"
+      },
+      {
+       "value": "delete",
+       "label": "حذف"
+      }
+     ],
+     "verbose_name": "العملية",
+     "editable": true
+    },
+    {
+     "column": "content_type_id",
+     "field": "content_type",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "نوع المستند",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "django_content_type",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "object_id",
+     "field": "object_id",
+     "django_type": "PositiveBigIntegerField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "رقم المستند",
+     "editable": true
+    },
+    {
+     "column": "object_repr",
+     "field": "object_repr",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "المستند",
+     "editable": true
+    },
+    {
+     "column": "changes",
+     "field": "changes",
+     "django_type": "JSONField",
+     "db_type": "jsonb",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "`builtins.dict()`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "التغييرات",
+     "editable": true
+    },
+    {
+     "column": "created_at",
+     "field": "created_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "وقت الإنشاء (auto_now_add)",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الوقت",
+     "editable": false
+    }
+   ],
+   "constraints": [],
+   "indexes": [
+    {
+     "name": "core_auditl_content_fec0c4_idx",
+     "fields": [
+      "content_type",
+      "object_id"
+     ]
+    }
+   ],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "core_companysettings",
+   "model": "core.CompanySettings",
+   "app_label": "core",
+   "verbose_name": "بيانات الشركة",
+   "auto_created_through": false,
+   "source": "core/models.py",
+   "doc": "بيانات الشركة في رأس الفواتير المطبوعة (A4 والإيصال 80mm): سجل واحد فقط، يُعدَّل من اللوحة. H4 في تقرير الفحص: كانت قيمًا مؤقتة مكتوبة في config/settings.py. الشعار يُحفظ في قاعدة البيانات نفسها (لا ملفًا على القرص): يدخل في النسخة الاحتياطية تلقائيًا، ولا يحتاج إعداد خدمة ملفات مع waitress، ويُطبع داخل iframe الإيصال بلا طلب إضافي (data URI).",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "name",
+     "field": "name",
+     "django_type": "CharField",
+     "db_type": "varchar(150)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "اسم الشركة",
+     "editable": true
+    },
+    {
+     "column": "phone",
+     "field": "phone",
+     "django_type": "CharField",
+     "db_type": "varchar(100)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الهاتف",
+     "editable": true
+    },
+    {
+     "column": "address",
+     "field": "address",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "العنوان",
+     "editable": true
+    },
+    {
+     "column": "tax_number",
+     "field": "tax_number",
+     "django_type": "CharField",
+     "db_type": "varchar(50)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الرقم الضريبي",
+     "editable": true
+    },
+    {
+     "column": "invoice_footer",
+     "field": "invoice_footer",
+     "django_type": "TextField",
+     "db_type": "text",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "`'شكرًا لتعاملكم معنا'`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "نص أسفل الفاتورة",
+     "editable": true
+    },
+    {
+     "column": "logo",
+     "field": "logo",
+     "django_type": "BinaryField",
+     "db_type": "bytea",
+     "null": true,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الشعار",
+     "editable": false
+    },
+    {
+     "column": "logo_type",
+     "field": "logo_type",
+     "django_type": "CharField",
+     "db_type": "varchar(20)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "نوع الشعار",
+     "editable": false
+    },
+    {
+     "column": "logo_name",
+     "field": "logo_name",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ملف الشعار",
+     "editable": false
+    },
+    {
+     "column": "updated_at",
+     "field": "updated_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "وقت كل حفظ (auto_now)",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "آخر تعديل",
+     "editable": false
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "catalog_branch",
+   "model": "catalog.Branch",
+   "app_label": "catalog",
+   "verbose_name": "فرع",
+   "auto_created_through": false,
+   "source": "catalog/models.py",
+   "doc": "",
+   "ordering": [
+    "name"
+   ],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "name",
+     "field": "name",
+     "django_type": "CharField",
+     "db_type": "varchar(100)",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "UNIQUE"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الاسم",
+     "editable": true
+    },
+    {
+     "column": "kind",
+     "field": "kind",
+     "django_type": "CharField",
+     "db_type": "varchar(20)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`'shop'`",
+     "db_default": "",
+     "choices": [
+      {
+       "value": "warehouse",
+       "label": "مستودع"
+      },
+      {
+       "value": "shop",
+       "label": "فرع"
+      }
+     ],
+     "verbose_name": "النوع",
+     "editable": true
+    },
+    {
+     "column": "is_active",
+     "field": "is_active",
+     "django_type": "BooleanField",
+     "db_type": "boolean",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`True`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "فعّال",
+     "editable": true
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": [
+    {
+     "codename": "view_all_branches",
+     "name": "يرى أرقام كل الفروع في الرئيسية"
+    }
+   ]
+  },
+  {
+   "table": "catalog_branch_users",
+   "model": "catalog.Branch_users",
+   "app_label": "catalog",
+   "verbose_name": "branch-user علاقة",
+   "auto_created_through": true,
+   "source": "catalog/models.py",
+   "doc": "",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "branch_id",
+     "field": "branch",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "branch",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_branch",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    },
+    {
+     "column": "user_id",
+     "field": "user",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "user",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    }
+   ],
+   "constraints": [
+    {
+     "name": "(unique_together)",
+     "type": "unique_together",
+     "fields": [
+      "branch",
+      "user"
+     ]
+    }
+   ],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "catalog_customer",
+   "model": "catalog.Customer",
+   "app_label": "catalog",
+   "verbose_name": "زبون",
+   "auto_created_through": false,
+   "source": "catalog/models.py",
+   "doc": "",
+   "ordering": [
+    "name"
+   ],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "name",
+     "field": "name",
+     "django_type": "CharField",
+     "db_type": "varchar(150)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "اسم الزبون",
+     "editable": true
+    },
+    {
+     "column": "search_name",
+     "field": "search_name",
+     "django_type": "CharField",
+     "db_type": "varchar(150)",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الاسم للبحث",
+     "editable": false
+    },
+    {
+     "column": "phone",
+     "field": "phone",
+     "django_type": "CharField",
+     "db_type": "varchar(30)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الهاتف",
+     "editable": true
+    },
+    {
+     "column": "opening_balance",
+     "field": "opening_balance",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`0`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الرصيد الافتتاحي",
+     "editable": true
+    },
+    {
+     "column": "is_active",
+     "field": "is_active",
+     "django_type": "BooleanField",
+     "db_type": "boolean",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`True`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "فعّال",
+     "editable": true
+    },
+    {
+     "column": "notes",
+     "field": "notes",
+     "django_type": "TextField",
+     "db_type": "text",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ملاحظات",
+     "editable": true
+    },
+    {
+     "column": "created_at",
+     "field": "created_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "وقت الإنشاء (auto_now_add)",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "تاريخ الإضافة",
+     "editable": false
+    }
+   ],
+   "constraints": [
+    {
+     "name": "unique_customer_phone",
+     "type": "UniqueConstraint",
+     "fields": [
+      "phone"
+     ],
+     "condition": "(NOT (AND: ('phone', '')))"
+    }
+   ],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "catalog_product",
+   "model": "catalog.Product",
+   "app_label": "catalog",
+   "verbose_name": "صنف",
+   "auto_created_through": false,
+   "source": "catalog/models.py",
+   "doc": "",
+   "ordering": [
+    "name"
+   ],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "name",
+     "field": "name",
+     "django_type": "CharField",
+     "db_type": "varchar(150)",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "UNIQUE"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "اسم الصنف",
+     "editable": true
+    },
+    {
+     "column": "search_name",
+     "field": "search_name",
+     "django_type": "CharField",
+     "db_type": "varchar(150)",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الاسم للبحث",
+     "editable": false
+    },
+    {
+     "column": "category",
+     "field": "category",
+     "django_type": "CharField",
+     "db_type": "varchar(100)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الفئة",
+     "editable": true
+    },
+    {
+     "column": "unit",
+     "field": "unit",
+     "django_type": "CharField",
+     "db_type": "varchar(30)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`'لوح'`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الوحدة",
+     "editable": true
+    },
+    {
+     "column": "default_price",
+     "field": "default_price",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`0`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "السعر الافتراضي",
+     "editable": true
+    },
+    {
+     "column": "reorder_level",
+     "field": "reorder_level",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`0`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "حد إعادة الطلب",
+     "editable": true
+    },
+    {
+     "column": "is_active",
+     "field": "is_active",
+     "django_type": "BooleanField",
+     "db_type": "boolean",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`True`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "فعّال",
+     "editable": true
+    },
+    {
+     "column": "notes",
+     "field": "notes",
+     "django_type": "TextField",
+     "db_type": "text",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ملاحظات",
+     "editable": true
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "inventory_receipt",
+   "model": "inventory.Receipt",
+   "app_label": "inventory",
+   "verbose_name": "سند تنزيل",
+   "auto_created_through": false,
+   "source": "inventory/models.py",
+   "doc": "",
+   "ordering": [
+    "-date",
+    "-id"
+   ],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "status",
+     "field": "status",
+     "django_type": "CharField",
+     "db_type": "varchar(10)",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "`'active'`",
+     "db_default": "",
+     "choices": [
+      {
+       "value": "active",
+       "label": "نشط"
+      },
+      {
+       "value": "cancelled",
+       "label": "ملغى"
+      }
+     ],
+     "verbose_name": "الحالة",
+     "editable": false
+    },
+    {
+     "column": "cancelled_at",
+     "field": "cancelled_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": true,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت الإلغاء",
+     "editable": false
+    },
+    {
+     "column": "cancelled_by_id",
+     "field": "cancelled_by",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": true,
+     "blank": true,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ألغاه",
+     "editable": false,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "cancel_reason",
+     "field": "cancel_reason",
+     "django_type": "TextField",
+     "db_type": "text",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "سبب الإلغاء",
+     "editable": false
+    },
+    {
+     "column": "branch_id",
+     "field": "branch",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الفرع المستلِم",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_branch",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "date",
+     "field": "date",
+     "django_type": "DateField",
+     "db_type": "date",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`django.utils.timezone.localdate()`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "التاريخ",
+     "editable": true
+    },
+    {
+     "column": "source_note",
+     "field": "source_note",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "المصدر",
+     "editable": true
+    },
+    {
+     "column": "created_by_id",
+     "field": "created_by",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": true,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "أدخله",
+     "editable": false,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "created_at",
+     "field": "created_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "وقت الإنشاء (auto_now_add)",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت الإدخال",
+     "editable": false
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": [
+    {
+     "codename": "cancel_receipt",
+     "name": "يمكنه إلغاء سند التنزيل"
+    }
+   ]
+  },
+  {
+   "table": "inventory_receiptitem",
+   "model": "inventory.ReceiptItem",
+   "app_label": "inventory",
+   "verbose_name": "بند",
+   "auto_created_through": false,
+   "source": "inventory/models.py",
+   "doc": "",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "receipt_id",
+     "field": "receipt",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "receipt",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "inventory_receipt",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    },
+    {
+     "column": "product_id",
+     "field": "product",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الصنف",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_product",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "qty",
+     "field": "qty",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الكمية",
+     "editable": true
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "inventory_stockcount",
+   "model": "inventory.StockCount",
+   "app_label": "inventory",
+   "verbose_name": "سند جرد",
+   "auto_created_through": false,
+   "source": "inventory/models.py",
+   "doc": "سند جرد: الرصيد الافتتاحي عند بدء العمل على النظام، أو تسوية بعد الجرد الدوري (C2 في تقرير الفحص). الموظف يكتب لكل صنف الكمية الموجودة فعلًا في الفرع في تاريخ السند. عند الحفظ يحسب النظام رصيده في ذلك التاريخ (رصيد النظام) ويسجّل الفرق وحده حركةَ مخزون: موجبة إن وُجد أكثر، وسالبة إن نقص. رصيد النظام والفرق يُحفظان في البند وقت الحفظ ولا يتغيّران بعدها. inventory/services.py: post_stock_count. السند للقراءة فقط بعد الحفظ؛ التصحيح بالإلغاء (تُحذف حركاته) ثم سند جديد.",
+   "ordering": [
+    "-date",
+    "-id"
+   ],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "status",
+     "field": "status",
+     "django_type": "CharField",
+     "db_type": "varchar(10)",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "`'active'`",
+     "db_default": "",
+     "choices": [
+      {
+       "value": "active",
+       "label": "نشط"
+      },
+      {
+       "value": "cancelled",
+       "label": "ملغى"
+      }
+     ],
+     "verbose_name": "الحالة",
+     "editable": false
+    },
+    {
+     "column": "cancelled_at",
+     "field": "cancelled_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": true,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت الإلغاء",
+     "editable": false
+    },
+    {
+     "column": "cancelled_by_id",
+     "field": "cancelled_by",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": true,
+     "blank": true,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ألغاه",
+     "editable": false,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "cancel_reason",
+     "field": "cancel_reason",
+     "django_type": "TextField",
+     "db_type": "text",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "سبب الإلغاء",
+     "editable": false
+    },
+    {
+     "column": "kind",
+     "field": "kind",
+     "django_type": "CharField",
+     "db_type": "varchar(10)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`'count'`",
+     "db_default": "",
+     "choices": [
+      {
+       "value": "opening",
+       "label": "رصيد افتتاحي"
+      },
+      {
+       "value": "count",
+       "label": "تسوية جرد"
+      }
+     ],
+     "verbose_name": "نوع السند",
+     "editable": true
+    },
+    {
+     "column": "branch_id",
+     "field": "branch",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الفرع",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_branch",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "date",
+     "field": "date",
+     "django_type": "DateField",
+     "db_type": "date",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`django.utils.timezone.localdate()`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "تاريخ الجرد",
+     "editable": true
+    },
+    {
+     "column": "note",
+     "field": "note",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ملاحظة",
+     "editable": true
+    },
+    {
+     "column": "created_by_id",
+     "field": "created_by",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": true,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "أدخله",
+     "editable": false,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "created_at",
+     "field": "created_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "وقت الإنشاء (auto_now_add)",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت الإدخال",
+     "editable": false
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": [
+    {
+     "codename": "cancel_stockcount",
+     "name": "يمكنه إلغاء سند الجرد"
+    }
+   ]
+  },
+  {
+   "table": "inventory_stockcountitem",
+   "model": "inventory.StockCountItem",
+   "app_label": "inventory",
+   "verbose_name": "بند",
+   "auto_created_through": false,
+   "source": "inventory/models.py",
+   "doc": "",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "count_id",
+     "field": "count",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "count",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "inventory_stockcount",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    },
+    {
+     "column": "product_id",
+     "field": "product",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الصنف",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_product",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "counted_qty",
+     "field": "counted_qty",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الكمية الموجودة فعلًا",
+     "editable": true
+    },
+    {
+     "column": "system_qty",
+     "field": "system_qty",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": true,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "رصيد النظام",
+     "editable": false
+    },
+    {
+     "column": "difference",
+     "field": "difference",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": true,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الفرق",
+     "editable": false
+    }
+   ],
+   "constraints": [
+    {
+     "name": "stockcount_product_once",
+     "type": "UniqueConstraint",
+     "fields": [
+      "count",
+      "product"
+     ]
+    },
+    {
+     "name": "stockcount_qty_not_negative",
+     "type": "CheckConstraint",
+     "condition": "(AND: ('counted_qty__gte', 0))"
+    }
+   ],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "inventory_stockmovement",
+   "model": "inventory.StockMovement",
+   "app_label": "inventory",
+   "verbose_name": "حركة مخزون",
+   "auto_created_through": false,
+   "source": "inventory/models.py",
+   "doc": "",
+   "ordering": [
+    "-date",
+    "-id"
+   ],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "branch_id",
+     "field": "branch",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الفرع",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_branch",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "product_id",
+     "field": "product",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الصنف",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_product",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "date",
+     "field": "date",
+     "django_type": "DateField",
+     "db_type": "date",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`django.utils.timezone.localdate()`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "التاريخ",
+     "editable": true
+    },
+    {
+     "column": "qty",
+     "field": "qty",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الكمية",
+     "editable": true
+    },
+    {
+     "column": "kind",
+     "field": "kind",
+     "django_type": "CharField",
+     "db_type": "varchar(20)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [
+      {
+       "value": "opening",
+       "label": "رصيد افتتاحي"
+      },
+      {
+       "value": "receipt",
+       "label": "تنزيل بضاعة"
+      },
+      {
+       "value": "transfer_in",
+       "label": "تحويل وارد"
+      },
+      {
+       "value": "transfer_out",
+       "label": "تحويل صادر"
+      },
+      {
+       "value": "sale",
+       "label": "بيع"
+      },
+      {
+       "value": "adjustment",
+       "label": "تسوية جرد"
+      },
+      {
+       "value": "sale_return",
+       "label": "مرتجع مبيعات"
+      }
+     ],
+     "verbose_name": "نوع الحركة",
+     "editable": true
+    },
+    {
+     "column": "content_type_id",
+     "field": "content_type",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": true,
+     "blank": true,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "نوع المستند",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "django_content_type",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "object_id",
+     "field": "object_id",
+     "django_type": "PositiveBigIntegerField",
+     "db_type": "bigint",
+     "null": true,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "رقم المستند",
+     "editable": true
+    },
+    {
+     "column": "note",
+     "field": "note",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ملاحظة",
+     "editable": true
+    },
+    {
+     "column": "created_at",
+     "field": "created_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "وقت الإنشاء (auto_now_add)",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت التسجيل",
+     "editable": false
+    }
+   ],
+   "constraints": [],
+   "indexes": [
+    {
+     "name": "inventory_s_branch__20fbf1_idx",
+     "fields": [
+      "branch",
+      "product",
+      "date"
+     ]
+    },
+    {
+     "name": "inventory_s_content_260f0b_idx",
+     "fields": [
+      "content_type",
+      "object_id"
+     ]
+    }
+   ],
+   "generic_relations": [
+    {
+     "name": "source",
+     "ct_field": "content_type",
+     "fk_field": "object_id"
+    }
+   ],
+   "custom_permissions": [
+    {
+     "codename": "export_stock_report",
+     "name": "يمكنه طباعة وتصدير تقرير المخزون"
+    }
+   ]
+  },
+  {
+   "table": "inventory_transfer",
+   "model": "inventory.Transfer",
+   "app_label": "inventory",
+   "verbose_name": "تحويل",
+   "auto_created_through": false,
+   "source": "inventory/models.py",
+   "doc": "",
+   "ordering": [
+    "-date",
+    "-id"
+   ],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "status",
+     "field": "status",
+     "django_type": "CharField",
+     "db_type": "varchar(10)",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "`'active'`",
+     "db_default": "",
+     "choices": [
+      {
+       "value": "active",
+       "label": "نشط"
+      },
+      {
+       "value": "cancelled",
+       "label": "ملغى"
+      }
+     ],
+     "verbose_name": "الحالة",
+     "editable": false
+    },
+    {
+     "column": "cancelled_at",
+     "field": "cancelled_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": true,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت الإلغاء",
+     "editable": false
+    },
+    {
+     "column": "cancelled_by_id",
+     "field": "cancelled_by",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": true,
+     "blank": true,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ألغاه",
+     "editable": false,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "cancel_reason",
+     "field": "cancel_reason",
+     "django_type": "TextField",
+     "db_type": "text",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "سبب الإلغاء",
+     "editable": false
+    },
+    {
+     "column": "from_branch_id",
+     "field": "from_branch",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "من فرع",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_branch",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "to_branch_id",
+     "field": "to_branch",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "إلى فرع",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_branch",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "date",
+     "field": "date",
+     "django_type": "DateField",
+     "db_type": "date",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`django.utils.timezone.localdate()`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "التاريخ",
+     "editable": true
+    },
+    {
+     "column": "note",
+     "field": "note",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ملاحظة",
+     "editable": true
+    },
+    {
+     "column": "created_by_id",
+     "field": "created_by",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": true,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "أدخله",
+     "editable": false,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "created_at",
+     "field": "created_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "وقت الإنشاء (auto_now_add)",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت الإدخال",
+     "editable": false
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": [
+    {
+     "codename": "cancel_transfer",
+     "name": "يمكنه إلغاء التحويل"
+    }
+   ]
+  },
+  {
+   "table": "inventory_transferitem",
+   "model": "inventory.TransferItem",
+   "app_label": "inventory",
+   "verbose_name": "بند",
+   "auto_created_through": false,
+   "source": "inventory/models.py",
+   "doc": "",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "transfer_id",
+     "field": "transfer",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "transfer",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "inventory_transfer",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    },
+    {
+     "column": "product_id",
+     "field": "product",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الصنف",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_product",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "qty",
+     "field": "qty",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الكمية",
+     "editable": true
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "sales_payment",
+   "model": "sales.Payment",
+   "app_label": "sales",
+   "verbose_name": "دفعة",
+   "auto_created_through": false,
+   "source": "sales/models.py",
+   "doc": "",
+   "ordering": [
+    "-date",
+    "-id"
+   ],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "status",
+     "field": "status",
+     "django_type": "CharField",
+     "db_type": "varchar(10)",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "`'active'`",
+     "db_default": "",
+     "choices": [
+      {
+       "value": "active",
+       "label": "نشط"
+      },
+      {
+       "value": "cancelled",
+       "label": "ملغى"
+      }
+     ],
+     "verbose_name": "الحالة",
+     "editable": false
+    },
+    {
+     "column": "cancelled_at",
+     "field": "cancelled_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": true,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت الإلغاء",
+     "editable": false
+    },
+    {
+     "column": "cancelled_by_id",
+     "field": "cancelled_by",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": true,
+     "blank": true,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ألغاه",
+     "editable": false,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "cancel_reason",
+     "field": "cancel_reason",
+     "django_type": "TextField",
+     "db_type": "text",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "سبب الإلغاء",
+     "editable": false
+    },
+    {
+     "column": "customer_id",
+     "field": "customer",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الزبون",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_customer",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "branch_id",
+     "field": "branch",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الفرع المستلِم",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_branch",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "date",
+     "field": "date",
+     "django_type": "DateField",
+     "db_type": "date",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`django.utils.timezone.localdate()`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "التاريخ",
+     "editable": true
+    },
+    {
+     "column": "amount",
+     "field": "amount",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "المبلغ",
+     "editable": true
+    },
+    {
+     "column": "method",
+     "field": "method",
+     "django_type": "CharField",
+     "db_type": "varchar(10)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`'cash'`",
+     "db_default": "",
+     "choices": [
+      {
+       "value": "cash",
+       "label": "نقدًا"
+      },
+      {
+       "value": "cheque",
+       "label": "شيك"
+      },
+      {
+       "value": "transfer",
+       "label": "تحويل بنكي"
+      }
+     ],
+     "verbose_name": "طريقة الدفع",
+     "editable": true
+    },
+    {
+     "column": "note",
+     "field": "note",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ملاحظة",
+     "editable": true
+    },
+    {
+     "column": "created_by_id",
+     "field": "created_by",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": true,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "أدخله",
+     "editable": false,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "created_at",
+     "field": "created_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "وقت الإنشاء (auto_now_add)",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت الإدخال",
+     "editable": false
+    }
+   ],
+   "constraints": [
+    {
+     "name": "payment_amount_positive",
+     "type": "CheckConstraint",
+     "condition": "(AND: ('amount__gt', 0))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "payment_date_idx",
+     "fields": [
+      "date"
+     ]
+    }
+   ],
+   "generic_relations": [],
+   "custom_permissions": [
+    {
+     "codename": "cancel_payment",
+     "name": "يمكنه إلغاء الدفعة"
+    }
+   ]
+  },
+  {
+   "table": "sales_possubmission",
+   "model": "sales.PosSubmission",
+   "app_label": "sales",
+   "verbose_name": "إرسال من شاشة البيع",
+   "auto_created_through": false,
+   "source": "sales/models.py",
+   "doc": "رمز فريد لكل نموذج فاتورة في شاشة البيع، يمنع إنشاء فاتورتين من نفس النموذج (ضغطتان سريعتان أو إعادة إرسال). جدول مستقل حتى لا يدخل الرمز في سجل التعديلات.",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "token",
+     "field": "token",
+     "django_type": "UUIDField",
+     "db_type": "uuid",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "UNIQUE"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "رمز النموذج",
+     "editable": true
+    },
+    {
+     "column": "sale_id",
+     "field": "sale",
+     "django_type": "OneToOneField",
+     "db_type": "bigint",
+     "null": true,
+     "blank": false,
+     "keys": [
+      "UNIQUE",
+      "FK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "sale",
+     "editable": true,
+     "relation": {
+      "kind": "OneToOne",
+      "target_table": "sales_sale",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    },
+    {
+     "column": "created_at",
+     "field": "created_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "وقت الإنشاء (auto_now_add)",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "created at",
+     "editable": false
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "sales_sale",
+   "model": "sales.Sale",
+   "app_label": "sales",
+   "verbose_name": "فاتورة بيع",
+   "auto_created_through": false,
+   "source": "sales/models.py",
+   "doc": "",
+   "ordering": [
+    "-date",
+    "-id"
+   ],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "status",
+     "field": "status",
+     "django_type": "CharField",
+     "db_type": "varchar(10)",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "`'active'`",
+     "db_default": "",
+     "choices": [
+      {
+       "value": "active",
+       "label": "نشط"
+      },
+      {
+       "value": "cancelled",
+       "label": "ملغى"
+      }
+     ],
+     "verbose_name": "الحالة",
+     "editable": false
+    },
+    {
+     "column": "cancelled_at",
+     "field": "cancelled_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": true,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت الإلغاء",
+     "editable": false
+    },
+    {
+     "column": "cancelled_by_id",
+     "field": "cancelled_by",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": true,
+     "blank": true,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ألغاه",
+     "editable": false,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "cancel_reason",
+     "field": "cancel_reason",
+     "django_type": "TextField",
+     "db_type": "text",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "سبب الإلغاء",
+     "editable": false
+    },
+    {
+     "column": "branch_id",
+     "field": "branch",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الفرع",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_branch",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "kind",
+     "field": "kind",
+     "django_type": "CharField",
+     "db_type": "varchar(10)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`'cash'`",
+     "db_default": "",
+     "choices": [
+      {
+       "value": "cash",
+       "label": "كاش"
+      },
+      {
+       "value": "credit",
+       "label": "على الحساب"
+      }
+     ],
+     "verbose_name": "نوع البيع",
+     "editable": true
+    },
+    {
+     "column": "customer_id",
+     "field": "customer",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": true,
+     "blank": true,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الزبون",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_customer",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "date",
+     "field": "date",
+     "django_type": "DateField",
+     "db_type": "date",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`django.utils.timezone.localdate()`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "التاريخ",
+     "editable": true
+    },
+    {
+     "column": "discount",
+     "field": "discount",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`0`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الخصم",
+     "editable": true
+    },
+    {
+     "column": "paid_at_sale",
+     "field": "paid_at_sale",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`0`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "المدفوع عند البيع",
+     "editable": true
+    },
+    {
+     "column": "total",
+     "field": "total",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`0`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الإجمالي",
+     "editable": false
+    },
+    {
+     "column": "note",
+     "field": "note",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ملاحظة",
+     "editable": true
+    },
+    {
+     "column": "created_by_id",
+     "field": "created_by",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": true,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "أدخله",
+     "editable": false,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "created_at",
+     "field": "created_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "وقت الإنشاء (auto_now_add)",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت الإدخال",
+     "editable": false
+    }
+   ],
+   "constraints": [
+    {
+     "name": "sale_discount_not_negative",
+     "type": "CheckConstraint",
+     "condition": "(AND: ('discount__gte', 0))"
+    },
+    {
+     "name": "sale_paid_not_negative",
+     "type": "CheckConstraint",
+     "condition": "(AND: ('paid_at_sale__gte', 0))"
+    },
+    {
+     "name": "sale_total_not_negative",
+     "type": "CheckConstraint",
+     "condition": "(AND: ('total__gte', 0))"
+    },
+    {
+     "name": "sale_cash_has_no_paid_at_sale",
+     "type": "CheckConstraint",
+     "condition": "(OR: ('kind', 'credit'), ('paid_at_sale', 0))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sale_date_idx",
+     "fields": [
+      "date"
+     ]
+    }
+   ],
+   "generic_relations": [],
+   "custom_permissions": [
+    {
+     "codename": "cancel_sale",
+     "name": "يمكنه إلغاء فاتورة البيع"
+    },
+    {
+     "codename": "backdate_sale",
+     "name": "يمكنه إدخال فاتورة بتاريخ قديم بلا حد"
+    },
+    {
+     "codename": "allow_negative_stock",
+     "name": "يمكنه البيع بكمية أكبر من رصيد الفرع"
+    }
+   ]
+  },
+  {
+   "table": "sales_saleitem",
+   "model": "sales.SaleItem",
+   "app_label": "sales",
+   "verbose_name": "بند",
+   "auto_created_through": false,
+   "source": "sales/models.py",
+   "doc": "",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "sale_id",
+     "field": "sale",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "sale",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "sales_sale",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    },
+    {
+     "column": "product_id",
+     "field": "product",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الصنف",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_product",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "qty",
+     "field": "qty",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الكمية",
+     "editable": true
+    },
+    {
+     "column": "unit_price",
+     "field": "unit_price",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "سعر الوحدة",
+     "editable": true
+    },
+    {
+     "column": "line_total",
+     "field": "line_total",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`0`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "المجموع",
+     "editable": false
+    }
+   ],
+   "constraints": [
+    {
+     "name": "saleitem_qty_positive",
+     "type": "CheckConstraint",
+     "condition": "(AND: ('qty__gt', 0))"
+    },
+    {
+     "name": "saleitem_price_not_negative",
+     "type": "CheckConstraint",
+     "condition": "(AND: ('unit_price__gte', 0))"
+    },
+    {
+     "name": "saleitem_total_not_negative",
+     "type": "CheckConstraint",
+     "condition": "(AND: ('line_total__gte', 0))"
+    }
+   ],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "sales_salereturn",
+   "model": "sales.SaleReturn",
+   "app_label": "sales",
+   "verbose_name": "مرتجع مبيعات",
+   "auto_created_through": false,
+   "source": "sales/models.py",
+   "doc": "مرتجع مبيعات جزئي أو كامل من فاتورة واحدة (H5 في تقرير الفحص). يُنشأ من صفحة الفاتورة فقط (sales/views.py: new_return) عبر sales/services.py: create_sale_return، ويُلغى ولا يُحذف. - البضاعة تعود لفرع الفاتورة نفسه (حركة مخزون موجبة). - فاتورة الحساب: قيمة المرتجع تُنقص رصيد الزبون. الفاتورة الكاش: قيمته نقد يُعاد للزبون. - القيمة بسعر البيع بعد حصة البند من خصم الفاتورة، ولا يتجاوز مجموع المرتجعات إجمالي الفاتورة.",
+   "ordering": [
+    "-date",
+    "-id"
+   ],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "status",
+     "field": "status",
+     "django_type": "CharField",
+     "db_type": "varchar(10)",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "INDEX"
+     ],
+     "python_default": "`'active'`",
+     "db_default": "",
+     "choices": [
+      {
+       "value": "active",
+       "label": "نشط"
+      },
+      {
+       "value": "cancelled",
+       "label": "ملغى"
+      }
+     ],
+     "verbose_name": "الحالة",
+     "editable": false
+    },
+    {
+     "column": "cancelled_at",
+     "field": "cancelled_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": true,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت الإلغاء",
+     "editable": false
+    },
+    {
+     "column": "cancelled_by_id",
+     "field": "cancelled_by",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": true,
+     "blank": true,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ألغاه",
+     "editable": false,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "cancel_reason",
+     "field": "cancel_reason",
+     "django_type": "TextField",
+     "db_type": "text",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "سبب الإلغاء",
+     "editable": false
+    },
+    {
+     "column": "sale_id",
+     "field": "sale",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الفاتورة",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "sales_sale",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "branch_id",
+     "field": "branch",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الفرع",
+     "editable": false,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_branch",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "date",
+     "field": "date",
+     "django_type": "DateField",
+     "db_type": "date",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`django.utils.timezone.localdate()`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "تاريخ الإرجاع",
+     "editable": true
+    },
+    {
+     "column": "reason",
+     "field": "reason",
+     "django_type": "CharField",
+     "db_type": "varchar(255)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "سبب الإرجاع",
+     "editable": true
+    },
+    {
+     "column": "total",
+     "field": "total",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`0`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "قيمة المرتجع",
+     "editable": false
+    },
+    {
+     "column": "created_by_id",
+     "field": "created_by",
+     "django_type": "ForeignKey",
+     "db_type": "integer",
+     "null": true,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "أدخله",
+     "editable": false,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "auth_user",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "created_at",
+     "field": "created_at",
+     "django_type": "DateTimeField",
+     "db_type": "timestamp with time zone",
+     "null": false,
+     "blank": true,
+     "keys": [],
+     "python_default": "وقت الإنشاء (auto_now_add)",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وقت الإدخال",
+     "editable": false
+    }
+   ],
+   "constraints": [
+    {
+     "name": "salereturn_total_not_negative",
+     "type": "CheckConstraint",
+     "condition": "(AND: ('total__gte', 0))"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "salereturn_date_idx",
+     "fields": [
+      "date"
+     ]
+    }
+   ],
+   "generic_relations": [],
+   "custom_permissions": [
+    {
+     "codename": "cancel_salereturn",
+     "name": "يمكنه إلغاء مرتجع المبيعات"
+    }
+   ]
+  },
+  {
+   "table": "sales_salereturnitem",
+   "model": "sales.SaleReturnItem",
+   "app_label": "sales",
+   "verbose_name": "بند مرتجع",
+   "auto_created_through": false,
+   "source": "sales/models.py",
+   "doc": "",
+   "ordering": [],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "sale_return_id",
+     "field": "sale_return",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "sale return",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "sales_salereturn",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    },
+    {
+     "column": "sale_item_id",
+     "field": "sale_item",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "بند الفاتورة",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "sales_saleitem",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "product_id",
+     "field": "product",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الصنف",
+     "editable": false,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_product",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "qty",
+     "field": "qty",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الكمية المرتجعة",
+     "editable": true
+    },
+    {
+     "column": "unit_price",
+     "field": "unit_price",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "سعر البيع",
+     "editable": false
+    },
+    {
+     "column": "line_total",
+     "field": "line_total",
+     "django_type": "DecimalField",
+     "db_type": "numeric(12, 3)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`0`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "القيمة بعد الخصم",
+     "editable": false
+    }
+   ],
+   "constraints": [
+    {
+     "name": "salereturnitem_qty_positive",
+     "type": "CheckConstraint",
+     "condition": "(AND: ('qty__gt', 0))"
+    },
+    {
+     "name": "salereturnitem_total_not_negative",
+     "type": "CheckConstraint",
+     "condition": "(AND: ('line_total__gte', 0))"
+    },
+    {
+     "name": "salereturn_item_once",
+     "type": "UniqueConstraint",
+     "fields": [
+      "sale_return",
+      "sale_item"
+     ]
+    }
+   ],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  }
+ ],
+ "proxy_models": [
+  {
+   "model": "core.LoginLock",
+   "concrete_table": "axes_accessattempt",
+   "source": "core/models.py",
+   "doc": "محاولات الدخول الخاطئة (جدول django-axes نفسه، بلا جدول جديد) باسم وصلاحيات عربية للوحة: \"الحسابات المقفولة\". حذف السجل = فك القفل. الصلاحيات core.view_loginlock و core.delete_loginlock للمدير (core/roles.py). H7 في تقرير الفحص."
+  }
+ ],
+ "migrations": [
+  {
+   "app": "admin",
+   "name": "0001_initial",
+   "file": "venv/Lib/site-packages/django/contrib/admin/migrations/0001_initial.py",
+   "initial": false,
+   "dependencies": [
+    "auth.__first__",
+    "contenttypes.__first__"
+   ],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model LogEntry"
+    }
+   ]
+  },
+  {
+   "app": "admin",
+   "name": "0002_logentry_remove_auto_add",
+   "file": "venv/Lib/site-packages/django/contrib/admin/migrations/0002_logentry_remove_auto_add.py",
+   "initial": false,
+   "dependencies": [
+    "admin.0001_initial"
+   ],
+   "operations": [
+    {
+     "type": "AlterField",
+     "describe": "Alter field action_time on logentry"
+    }
+   ]
+  },
+  {
+   "app": "admin",
+   "name": "0003_logentry_add_action_flag_choices",
+   "file": "venv/Lib/site-packages/django/contrib/admin/migrations/0003_logentry_add_action_flag_choices.py",
+   "initial": false,
+   "dependencies": [
+    "admin.0002_logentry_remove_auto_add"
+   ],
+   "operations": [
+    {
+     "type": "AlterField",
+     "describe": "Alter field action_flag on logentry"
+    }
+   ]
+  },
+  {
+   "app": "auth",
+   "name": "0001_initial",
+   "file": "venv/Lib/site-packages/django/contrib/auth/migrations/0001_initial.py",
+   "initial": false,
+   "dependencies": [
+    "contenttypes.__first__"
+   ],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model Permission"
+    },
+    {
+     "type": "CreateModel",
+     "describe": "Create model Group"
+    },
+    {
+     "type": "CreateModel",
+     "describe": "Create model User"
+    }
+   ]
+  },
+  {
+   "app": "auth",
+   "name": "0002_alter_permission_name_max_length",
+   "file": "venv/Lib/site-packages/django/contrib/auth/migrations/0002_alter_permission_name_max_length.py",
+   "initial": false,
+   "dependencies": [
+    "auth.0001_initial"
+   ],
+   "operations": [
+    {
+     "type": "AlterField",
+     "describe": "Alter field name on permission"
+    }
+   ]
+  },
+  {
+   "app": "auth",
+   "name": "0003_alter_user_email_max_length",
+   "file": "venv/Lib/site-packages/django/contrib/auth/migrations/0003_alter_user_email_max_length.py",
+   "initial": false,
+   "dependencies": [
+    "auth.0002_alter_permission_name_max_length"
+   ],
+   "operations": [
+    {
+     "type": "AlterField",
+     "describe": "Alter field email on user"
+    }
+   ]
+  },
+  {
+   "app": "auth",
+   "name": "0004_alter_user_username_opts",
+   "file": "venv/Lib/site-packages/django/contrib/auth/migrations/0004_alter_user_username_opts.py",
+   "initial": false,
+   "dependencies": [
+    "auth.0003_alter_user_email_max_length"
+   ],
+   "operations": [
+    {
+     "type": "AlterField",
+     "describe": "Alter field username on user"
+    }
+   ]
+  },
+  {
+   "app": "auth",
+   "name": "0005_alter_user_last_login_null",
+   "file": "venv/Lib/site-packages/django/contrib/auth/migrations/0005_alter_user_last_login_null.py",
+   "initial": false,
+   "dependencies": [
+    "auth.0004_alter_user_username_opts"
+   ],
+   "operations": [
+    {
+     "type": "AlterField",
+     "describe": "Alter field last_login on user"
+    }
+   ]
+  },
+  {
+   "app": "auth",
+   "name": "0006_require_contenttypes_0002",
+   "file": "venv/Lib/site-packages/django/contrib/auth/migrations/0006_require_contenttypes_0002.py",
+   "initial": false,
+   "dependencies": [
+    "auth.0005_alter_user_last_login_null",
+    "contenttypes.0002_remove_content_type_name"
+   ],
+   "operations": []
+  },
+  {
+   "app": "auth",
+   "name": "0007_alter_validators_add_error_messages",
+   "file": "venv/Lib/site-packages/django/contrib/auth/migrations/0007_alter_validators_add_error_messages.py",
+   "initial": false,
+   "dependencies": [
+    "auth.0006_require_contenttypes_0002"
+   ],
+   "operations": [
+    {
+     "type": "AlterField",
+     "describe": "Alter field username on user"
+    }
+   ]
+  },
+  {
+   "app": "auth",
+   "name": "0008_alter_user_username_max_length",
+   "file": "venv/Lib/site-packages/django/contrib/auth/migrations/0008_alter_user_username_max_length.py",
+   "initial": false,
+   "dependencies": [
+    "auth.0007_alter_validators_add_error_messages"
+   ],
+   "operations": [
+    {
+     "type": "AlterField",
+     "describe": "Alter field username on user"
+    }
+   ]
+  },
+  {
+   "app": "auth",
+   "name": "0009_alter_user_last_name_max_length",
+   "file": "venv/Lib/site-packages/django/contrib/auth/migrations/0009_alter_user_last_name_max_length.py",
+   "initial": false,
+   "dependencies": [
+    "auth.0008_alter_user_username_max_length"
+   ],
+   "operations": [
+    {
+     "type": "AlterField",
+     "describe": "Alter field last_name on user"
+    }
+   ]
+  },
+  {
+   "app": "auth",
+   "name": "0010_alter_group_name_max_length",
+   "file": "venv/Lib/site-packages/django/contrib/auth/migrations/0010_alter_group_name_max_length.py",
+   "initial": false,
+   "dependencies": [
+    "auth.0009_alter_user_last_name_max_length"
+   ],
+   "operations": [
+    {
+     "type": "AlterField",
+     "describe": "Alter field name on group"
+    }
+   ]
+  },
+  {
+   "app": "auth",
+   "name": "0011_update_proxy_permissions",
+   "file": "venv/Lib/site-packages/django/contrib/auth/migrations/0011_update_proxy_permissions.py",
+   "initial": false,
+   "dependencies": [
+    "auth.0010_alter_group_name_max_length",
+    "contenttypes.0002_remove_content_type_name"
+   ],
+   "operations": [
+    {
+     "type": "RunPython",
+     "describe": "Raw Python operation",
+     "code": "update_proxy_model_permissions",
+     "reversible": true,
+     "reverse_code": "revert_proxy_model_permissions"
+    }
+   ]
+  },
+  {
+   "app": "auth",
+   "name": "0012_alter_user_first_name_max_length",
+   "file": "venv/Lib/site-packages/django/contrib/auth/migrations/0012_alter_user_first_name_max_length.py",
+   "initial": false,
+   "dependencies": [
+    "auth.0011_update_proxy_permissions"
+   ],
+   "operations": [
+    {
+     "type": "AlterField",
+     "describe": "Alter field first_name on user"
+    }
+   ]
+  },
+  {
+   "app": "auth",
+   "name": "0013_alter_permission_options",
+   "file": "venv/Lib/site-packages/django/contrib/auth/migrations/0013_alter_permission_options.py",
+   "initial": false,
+   "dependencies": [
+    "auth.0012_alter_user_first_name_max_length"
+   ],
+   "operations": [
+    {
+     "type": "AlterModelOptions",
+     "describe": "Change Meta options on permission"
+    }
+   ]
+  },
+  {
+   "app": "axes",
+   "name": "0001_initial",
+   "file": "venv/Lib/site-packages/axes/migrations/0001_initial.py",
+   "initial": false,
+   "dependencies": [],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model AccessAttempt"
+    },
+    {
+     "type": "CreateModel",
+     "describe": "Create model AccessLog"
+    }
+   ]
+  },
+  {
+   "app": "axes",
+   "name": "0002_auto_20151217_2044",
+   "file": "venv/Lib/site-packages/axes/migrations/0002_auto_20151217_2044.py",
+   "initial": false,
+   "dependencies": [
+    "axes.0001_initial"
+   ],
+   "operations": [
+    {
+     "type": "AlterField",
+     "describe": "Alter field ip_address on accessattempt"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field trusted on accessattempt"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field user_agent on accessattempt"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field username on accessattempt"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field ip_address on accesslog"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field trusted on accesslog"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field user_agent on accesslog"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field username on accesslog"
+    }
+   ]
+  },
+  {
+   "app": "axes",
+   "name": "0003_auto_20160322_0929",
+   "file": "venv/Lib/site-packages/axes/migrations/0003_auto_20160322_0929.py",
+   "initial": false,
+   "dependencies": [
+    "axes.0002_auto_20151217_2044"
+   ],
+   "operations": [
+    {
+     "type": "AlterField",
+     "describe": "Alter field failures_since_start on accessattempt"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field get_data on accessattempt"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field http_accept on accessattempt"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field ip_address on accessattempt"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field path_info on accessattempt"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field post_data on accessattempt"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field http_accept on accesslog"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field ip_address on accesslog"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field path_info on accesslog"
+    }
+   ]
+  },
+  {
+   "app": "axes",
+   "name": "0004_auto_20181024_1538",
+   "file": "venv/Lib/site-packages/axes/migrations/0004_auto_20181024_1538.py",
+   "initial": false,
+   "dependencies": [
+    "axes.0003_auto_20160322_0929"
+   ],
+   "operations": [
+    {
+     "type": "AlterModelOptions",
+     "describe": "Change Meta options on accessattempt"
+    },
+    {
+     "type": "AlterModelOptions",
+     "describe": "Change Meta options on accesslog"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field attempt_time on accessattempt"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field user_agent on accessattempt"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field username on accessattempt"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field attempt_time on accesslog"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field logout_time on accesslog"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field user_agent on accesslog"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field username on accesslog"
+    }
+   ]
+  },
+  {
+   "app": "axes",
+   "name": "0005_remove_accessattempt_trusted",
+   "file": "venv/Lib/site-packages/axes/migrations/0005_remove_accessattempt_trusted.py",
+   "initial": false,
+   "dependencies": [
+    "axes.0004_auto_20181024_1538"
+   ],
+   "operations": [
+    {
+     "type": "RemoveField",
+     "describe": "Remove field trusted from accessattempt"
+    }
+   ]
+  },
+  {
+   "app": "axes",
+   "name": "0006_remove_accesslog_trusted",
+   "file": "venv/Lib/site-packages/axes/migrations/0006_remove_accesslog_trusted.py",
+   "initial": false,
+   "dependencies": [
+    "axes.0005_remove_accessattempt_trusted"
+   ],
+   "operations": [
+    {
+     "type": "RemoveField",
+     "describe": "Remove field trusted from accesslog"
+    }
+   ]
+  },
+  {
+   "app": "axes",
+   "name": "0007_alter_accessattempt_unique_together",
+   "file": "venv/Lib/site-packages/axes/migrations/0007_alter_accessattempt_unique_together.py",
+   "initial": false,
+   "dependencies": [
+    "axes.0006_remove_accesslog_trusted"
+   ],
+   "operations": [
+    {
+     "type": "RunPython",
+     "describe": "Raw Python operation",
+     "code": "deduplicate_attempts",
+     "reversible": true,
+     "reverse_code": "noop"
+    },
+    {
+     "type": "AlterUniqueTogether",
+     "describe": "Alter unique_together for accessattempt (1 constraint(s))"
+    }
+   ]
+  },
+  {
+   "app": "axes",
+   "name": "0008_accessfailurelog",
+   "file": "venv/Lib/site-packages/axes/migrations/0008_accessfailurelog.py",
+   "initial": false,
+   "dependencies": [
+    "axes.0007_alter_accessattempt_unique_together"
+   ],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model AccessFailureLog"
+    }
+   ]
+  },
+  {
+   "app": "axes",
+   "name": "0009_add_session_hash",
+   "file": "venv/Lib/site-packages/axes/migrations/0009_add_session_hash.py",
+   "initial": false,
+   "dependencies": [
+    "axes.0008_accessfailurelog"
+   ],
+   "operations": [
+    {
+     "type": "AddField",
+     "describe": "Add field session_hash to accesslog"
+    }
+   ]
+  },
+  {
+   "app": "axes",
+   "name": "0010_accessattemptexpiration",
+   "file": "venv/Lib/site-packages/axes/migrations/0010_accessattemptexpiration.py",
+   "initial": false,
+   "dependencies": [
+    "axes.0009_add_session_hash"
+   ],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model AccessAttemptExpiration"
+    }
+   ]
+  },
+  {
+   "app": "catalog",
+   "name": "0001_initial",
+   "file": "catalog/migrations/0001_initial.py",
+   "initial": true,
+   "dependencies": [],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model Branch"
+    },
+    {
+     "type": "CreateModel",
+     "describe": "Create model Customer"
+    },
+    {
+     "type": "CreateModel",
+     "describe": "Create model Product"
+    }
+   ]
+  },
+  {
+   "app": "catalog",
+   "name": "0002_customer_unique_customer_phone",
+   "file": "catalog/migrations/0002_customer_unique_customer_phone.py",
+   "initial": false,
+   "dependencies": [
+    "catalog.0001_initial"
+   ],
+   "operations": [
+    {
+     "type": "RunPython",
+     "describe": "Raw Python operation",
+     "code": "check_duplicate_phones",
+     "reversible": true,
+     "reverse_code": "noop"
+    },
+    {
+     "type": "AddConstraint",
+     "describe": "Create constraint unique_customer_phone on model customer"
+    }
+   ]
+  },
+  {
+   "app": "catalog",
+   "name": "0003_search_name",
+   "file": "catalog/migrations/0003_search_name.py",
+   "initial": false,
+   "dependencies": [
+    "catalog.0002_customer_unique_customer_phone"
+   ],
+   "operations": [
+    {
+     "type": "AddField",
+     "describe": "Add field search_name to customer"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field search_name to product"
+    },
+    {
+     "type": "RunPython",
+     "describe": "Raw Python operation",
+     "code": "fill_search_name",
+     "reversible": true,
+     "reverse_code": "noop"
+    }
+   ]
+  },
+  {
+   "app": "catalog",
+   "name": "0004_branch_users",
+   "file": "catalog/migrations/0004_branch_users.py",
+   "initial": false,
+   "dependencies": [
+    "catalog.0003_search_name",
+    "auth.__first__"
+   ],
+   "operations": [
+    {
+     "type": "AddField",
+     "describe": "Add field users to branch"
+    }
+   ]
+  },
+  {
+   "app": "catalog",
+   "name": "0005_alter_branch_options_product_reorder_level",
+   "file": "catalog/migrations/0005_alter_branch_options_product_reorder_level.py",
+   "initial": false,
+   "dependencies": [
+    "catalog.0004_branch_users"
+   ],
+   "operations": [
+    {
+     "type": "AlterModelOptions",
+     "describe": "Change Meta options on branch"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field reorder_level to product"
+    }
+   ]
+  },
+  {
+   "app": "catalog",
+   "name": "0006_grant_view_all_branches",
+   "file": "catalog/migrations/0006_grant_view_all_branches.py",
+   "initial": false,
+   "dependencies": [
+    "auth.0012_alter_user_first_name_max_length",
+    "contenttypes.0002_remove_content_type_name",
+    "catalog.0005_alter_branch_options_product_reorder_level",
+    "sales.0005_payment_payment_date_idx_sale_sale_date_idx"
+   ],
+   "operations": [
+    {
+     "type": "RunPython",
+     "describe": "Raw Python operation",
+     "code": "grant",
+     "reversible": true,
+     "reverse_code": "noop"
+    }
+   ]
+  },
+  {
+   "app": "contenttypes",
+   "name": "0001_initial",
+   "file": "venv/Lib/site-packages/django/contrib/contenttypes/migrations/0001_initial.py",
+   "initial": false,
+   "dependencies": [],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model ContentType"
+    },
+    {
+     "type": "AlterUniqueTogether",
+     "describe": "Alter unique_together for contenttype (1 constraint(s))"
+    }
+   ]
+  },
+  {
+   "app": "contenttypes",
+   "name": "0002_remove_content_type_name",
+   "file": "venv/Lib/site-packages/django/contrib/contenttypes/migrations/0002_remove_content_type_name.py",
+   "initial": false,
+   "dependencies": [
+    "contenttypes.0001_initial"
+   ],
+   "operations": [
+    {
+     "type": "AlterModelOptions",
+     "describe": "Change Meta options on contenttype"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field name on contenttype"
+    },
+    {
+     "type": "RunPython",
+     "describe": "Raw Python operation",
+     "code": "noop",
+     "reversible": true,
+     "reverse_code": "add_legacy_name"
+    },
+    {
+     "type": "RemoveField",
+     "describe": "Remove field name from contenttype"
+    }
+   ]
+  },
+  {
+   "app": "core",
+   "name": "0001_initial",
+   "file": "core/migrations/0001_initial.py",
+   "initial": true,
+   "dependencies": [
+    "contenttypes.0002_remove_content_type_name",
+    "auth.__first__"
+   ],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model AuditLog"
+    }
+   ]
+  },
+  {
+   "app": "core",
+   "name": "0002_alter_auditlog_action",
+   "file": "core/migrations/0002_alter_auditlog_action.py",
+   "initial": false,
+   "dependencies": [
+    "core.0001_initial"
+   ],
+   "operations": [
+    {
+     "type": "AlterField",
+     "describe": "Alter field action on auditlog"
+    }
+   ]
+  },
+  {
+   "app": "core",
+   "name": "0003_company_settings",
+   "file": "core/migrations/0003_company_settings.py",
+   "initial": false,
+   "dependencies": [
+    "core.0002_alter_auditlog_action"
+   ],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model CompanySettings"
+    }
+   ]
+  },
+  {
+   "app": "core",
+   "name": "0004_login_lock",
+   "file": "core/migrations/0004_login_lock.py",
+   "initial": false,
+   "dependencies": [
+    "axes.0010_accessattemptexpiration",
+    "core.0003_company_settings"
+   ],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create proxy model LoginLock"
+    }
+   ]
+  },
+  {
+   "app": "inventory",
+   "name": "0001_initial",
+   "file": "inventory/migrations/0001_initial.py",
+   "initial": true,
+   "dependencies": [
+    "catalog.0001_initial",
+    "contenttypes.0002_remove_content_type_name"
+   ],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model StockMovement"
+    }
+   ]
+  },
+  {
+   "app": "inventory",
+   "name": "0002_receipt_receiptitem_transfer_transferitem",
+   "file": "inventory/migrations/0002_receipt_receiptitem_transfer_transferitem.py",
+   "initial": false,
+   "dependencies": [
+    "catalog.0001_initial",
+    "inventory.0001_initial",
+    "auth.__first__"
+   ],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model Receipt"
+    },
+    {
+     "type": "CreateModel",
+     "describe": "Create model ReceiptItem"
+    },
+    {
+     "type": "CreateModel",
+     "describe": "Create model Transfer"
+    },
+    {
+     "type": "CreateModel",
+     "describe": "Create model TransferItem"
+    }
+   ]
+  },
+  {
+   "app": "inventory",
+   "name": "0003_alter_receipt_options_alter_transfer_options_and_more",
+   "file": "inventory/migrations/0003_alter_receipt_options_alter_transfer_options_and_more.py",
+   "initial": false,
+   "dependencies": [
+    "inventory.0002_receipt_receiptitem_transfer_transferitem",
+    "auth.__first__"
+   ],
+   "operations": [
+    {
+     "type": "AlterModelOptions",
+     "describe": "Change Meta options on receipt"
+    },
+    {
+     "type": "AlterModelOptions",
+     "describe": "Change Meta options on transfer"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field cancel_reason to receipt"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field cancelled_at to receipt"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field cancelled_by to receipt"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field status to receipt"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field cancel_reason to transfer"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field cancelled_at to transfer"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field cancelled_by to transfer"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field status to transfer"
+    }
+   ]
+  },
+  {
+   "app": "inventory",
+   "name": "0004_stockmovement_export_permission",
+   "file": "inventory/migrations/0004_stockmovement_export_permission.py",
+   "initial": false,
+   "dependencies": [
+    "inventory.0003_alter_receipt_options_alter_transfer_options_and_more"
+   ],
+   "operations": [
+    {
+     "type": "AlterModelOptions",
+     "describe": "Change Meta options on stockmovement"
+    }
+   ]
+  },
+  {
+   "app": "inventory",
+   "name": "0005_warehouse_viewer_group",
+   "file": "inventory/migrations/0005_warehouse_viewer_group.py",
+   "initial": false,
+   "dependencies": [
+    "auth.0012_alter_user_first_name_max_length",
+    "contenttypes.0002_remove_content_type_name",
+    "catalog.0004_branch_users",
+    "inventory.0004_stockmovement_export_permission"
+   ],
+   "operations": [
+    {
+     "type": "RunPython",
+     "describe": "Raw Python operation",
+     "code": "create_group",
+     "reversible": true,
+     "reverse_code": "delete_group"
+    }
+   ]
+  },
+  {
+   "app": "inventory",
+   "name": "0006_stock_count",
+   "file": "inventory/migrations/0006_stock_count.py",
+   "initial": false,
+   "dependencies": [
+    "catalog.0006_grant_view_all_branches",
+    "inventory.0005_warehouse_viewer_group",
+    "auth.__first__"
+   ],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model StockCount"
+    },
+    {
+     "type": "CreateModel",
+     "describe": "Create model StockCountItem"
+    }
+   ]
+  },
+  {
+   "app": "inventory",
+   "name": "0007_sale_return",
+   "file": "inventory/migrations/0007_sale_return.py",
+   "initial": false,
+   "dependencies": [
+    "inventory.0006_stock_count"
+   ],
+   "operations": [
+    {
+     "type": "AlterField",
+     "describe": "Alter field kind on stockmovement"
+    }
+   ]
+  },
+  {
+   "app": "sales",
+   "name": "0001_initial",
+   "file": "sales/migrations/0001_initial.py",
+   "initial": true,
+   "dependencies": [
+    "catalog.0001_initial",
+    "auth.__first__"
+   ],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model Sale"
+    },
+    {
+     "type": "CreateModel",
+     "describe": "Create model SaleItem"
+    }
+   ]
+  },
+  {
+   "app": "sales",
+   "name": "0002_payment",
+   "file": "sales/migrations/0002_payment.py",
+   "initial": false,
+   "dependencies": [
+    "catalog.0001_initial",
+    "sales.0001_initial",
+    "auth.__first__"
+   ],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model Payment"
+    }
+   ]
+  },
+  {
+   "app": "sales",
+   "name": "0003_alter_payment_options_alter_sale_options_and_more",
+   "file": "sales/migrations/0003_alter_payment_options_alter_sale_options_and_more.py",
+   "initial": false,
+   "dependencies": [
+    "sales.0002_payment",
+    "auth.__first__"
+   ],
+   "operations": [
+    {
+     "type": "AlterModelOptions",
+     "describe": "Change Meta options on payment"
+    },
+    {
+     "type": "AlterModelOptions",
+     "describe": "Change Meta options on sale"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field cancel_reason to payment"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field cancelled_at to payment"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field cancelled_by to payment"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field status to payment"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field cancel_reason to sale"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field cancelled_at to sale"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field cancelled_by to sale"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field status to sale"
+    }
+   ]
+  },
+  {
+   "app": "sales",
+   "name": "0004_pos_submission",
+   "file": "sales/migrations/0004_pos_submission.py",
+   "initial": false,
+   "dependencies": [
+    "sales.0003_alter_payment_options_alter_sale_options_and_more"
+   ],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model PosSubmission"
+    }
+   ]
+  },
+  {
+   "app": "sales",
+   "name": "0005_payment_payment_date_idx_sale_sale_date_idx",
+   "file": "sales/migrations/0005_payment_payment_date_idx_sale_sale_date_idx.py",
+   "initial": false,
+   "dependencies": [
+    "catalog.0005_alter_branch_options_product_reorder_level",
+    "sales.0004_pos_submission",
+    "auth.__first__"
+   ],
+   "operations": [
+    {
+     "type": "AddIndex",
+     "describe": "Create index payment_date_idx on field(s) date of model payment"
+    },
+    {
+     "type": "AddIndex",
+     "describe": "Create index sale_date_idx on field(s) date of model sale"
+    }
+   ]
+  },
+  {
+   "app": "sales",
+   "name": "0006_amount_check_constraints",
+   "file": "sales/migrations/0006_amount_check_constraints.py",
+   "initial": false,
+   "dependencies": [
+    "catalog.0006_grant_view_all_branches",
+    "sales.0005_payment_payment_date_idx_sale_sale_date_idx",
+    "auth.__first__"
+   ],
+   "operations": [
+    {
+     "type": "RunPython",
+     "describe": "Raw Python operation",
+     "code": "check_existing_data",
+     "reversible": true,
+     "reverse_code": "noop"
+    },
+    {
+     "type": "AddConstraint",
+     "describe": "Create constraint payment_amount_positive on model payment"
+    },
+    {
+     "type": "AddConstraint",
+     "describe": "Create constraint sale_discount_not_negative on model sale"
+    },
+    {
+     "type": "AddConstraint",
+     "describe": "Create constraint sale_paid_not_negative on model sale"
+    },
+    {
+     "type": "AddConstraint",
+     "describe": "Create constraint sale_total_not_negative on model sale"
+    },
+    {
+     "type": "AddConstraint",
+     "describe": "Create constraint sale_cash_has_no_paid_at_sale on model sale"
+    },
+    {
+     "type": "AddConstraint",
+     "describe": "Create constraint saleitem_qty_positive on model saleitem"
+    },
+    {
+     "type": "AddConstraint",
+     "describe": "Create constraint saleitem_price_not_negative on model saleitem"
+    },
+    {
+     "type": "AddConstraint",
+     "describe": "Create constraint saleitem_total_not_negative on model saleitem"
+    }
+   ]
+  },
+  {
+   "app": "sales",
+   "name": "0007_backdate_sale_permission",
+   "file": "sales/migrations/0007_backdate_sale_permission.py",
+   "initial": false,
+   "dependencies": [
+    "sales.0006_amount_check_constraints"
+   ],
+   "operations": [
+    {
+     "type": "AlterModelOptions",
+     "describe": "Change Meta options on sale"
+    }
+   ]
+  },
+  {
+   "app": "sales",
+   "name": "0008_sale_return",
+   "file": "sales/migrations/0008_sale_return.py",
+   "initial": false,
+   "dependencies": [
+    "catalog.0006_grant_view_all_branches",
+    "sales.0007_backdate_sale_permission",
+    "auth.__first__"
+   ],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model SaleReturn"
+    },
+    {
+     "type": "CreateModel",
+     "describe": "Create model SaleReturnItem"
+    },
+    {
+     "type": "AddIndex",
+     "describe": "Create index salereturn_date_idx on field(s) date of model salereturn"
+    },
+    {
+     "type": "AddConstraint",
+     "describe": "Create constraint salereturn_total_not_negative on model salereturn"
+    },
+    {
+     "type": "AddConstraint",
+     "describe": "Create constraint salereturnitem_qty_positive on model salereturnitem"
+    },
+    {
+     "type": "AddConstraint",
+     "describe": "Create constraint salereturnitem_total_not_negative on model salereturnitem"
+    },
+    {
+     "type": "AddConstraint",
+     "describe": "Create constraint salereturn_item_once on model salereturnitem"
+    }
+   ]
+  },
+  {
+   "app": "sales",
+   "name": "0009_allow_negative_stock_permission",
+   "file": "sales/migrations/0009_allow_negative_stock_permission.py",
+   "initial": false,
+   "dependencies": [
+    "sales.0008_sale_return"
+   ],
+   "operations": [
+    {
+     "type": "AlterModelOptions",
+     "describe": "Change Meta options on sale"
+    }
+   ]
+  },
+  {
+   "app": "sessions",
+   "name": "0001_initial",
+   "file": "venv/Lib/site-packages/django/contrib/sessions/migrations/0001_initial.py",
+   "initial": false,
+   "dependencies": [],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model Session"
+    }
+   ]
+  }
+ ],
+ "migration_leaves": [
+  "admin.0003_logentry_add_action_flag_choices",
+  "auth.0013_alter_permission_options",
+  "axes.0010_accessattemptexpiration",
+  "catalog.0006_grant_view_all_branches",
+  "contenttypes.0002_remove_content_type_name",
+  "core.0004_login_lock",
+  "inventory.0007_sale_return",
+  "sales.0009_allow_negative_stock_permission",
+  "sessions.0001_initial"
+ ],
+ "sql_objects": []
+}

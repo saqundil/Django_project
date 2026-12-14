@@ -7,7 +7,8 @@ from inventory.views import admin_login
 admin.site.site_header = 'عبر المحيط للأخشاب'
 admin.site.site_title = 'عبر المحيط للأخشاب'
 admin.site.index_title = 'لوحة الإدارة'
-# لا موقع عام: "عرض الموقع" يُخفى، ومكانه رابطا "شاشة البيع" و"الكميات المتوفرة" (templates/admin/base_site.html)
+# لا موقع عام: "عرض الموقع" يُخفى، ومكانه رابطا "شاشة البيع" و"الكميات المتوفرة"
+# (templates/unfold/helpers/userlinks.html، رأس كل صفحات اللوحة)
 admin.site.site_url = None
 # الصفحة الرئيسية للوحة مع رابط شاشة البيع
 admin.site.index_template = 'admin/sales/index_with_pos.html'

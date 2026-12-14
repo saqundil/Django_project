@@ -1,0 +1,1656 @@
+{
+ "generator": "scripts/document_system.py",
+ "apps": [
+  {
+   "label": "unfold",
+   "name": "unfold",
+   "verbose_name": "Unfold",
+   "path": "venv/Lib/site-packages/unfold",
+   "project": false,
+   "models": 0
+  },
+  {
+   "label": "unfold_filters",
+   "name": "unfold.contrib.filters",
+   "verbose_name": "Unfold_Filters",
+   "path": "venv/Lib/site-packages/unfold/contrib/filters",
+   "project": false,
+   "models": 0
+  },
+  {
+   "label": "admin",
+   "name": "django.contrib.admin",
+   "verbose_name": "الإدارة",
+   "path": "venv/Lib/site-packages/django/contrib/admin",
+   "project": false,
+   "models": 1
+  },
+  {
+   "label": "auth",
+   "name": "django.contrib.auth",
+   "verbose_name": "المصادقة والتفويض",
+   "path": "venv/Lib/site-packages/django/contrib/auth",
+   "project": false,
+   "models": 3
+  },
+  {
+   "label": "contenttypes",
+   "name": "django.contrib.contenttypes",
+   "verbose_name": "أنواع المحتوى",
+   "path": "venv/Lib/site-packages/django/contrib/contenttypes",
+   "project": false,
+   "models": 1
+  },
+  {
+   "label": "sessions",
+   "name": "django.contrib.sessions",
+   "verbose_name": "جلسات",
+   "path": "venv/Lib/site-packages/django/contrib/sessions",
+   "project": false,
+   "models": 1
+  },
+  {
+   "label": "messages",
+   "name": "django.contrib.messages",
+   "verbose_name": "الرسائل",
+   "path": "venv/Lib/site-packages/django/contrib/messages",
+   "project": false,
+   "models": 0
+  },
+  {
+   "label": "staticfiles",
+   "name": "django.contrib.staticfiles",
+   "verbose_name": "الملفات الثابتة",
+   "path": "venv/Lib/site-packages/django/contrib/staticfiles",
+   "project": false,
+   "models": 0
+  },
+  {
+   "label": "axes",
+   "name": "axes",
+   "verbose_name": "Axes",
+   "path": "venv/Lib/site-packages/axes",
+   "project": false,
+   "models": 4
+  },
+  {
+   "label": "core",
+   "name": "core",
+   "verbose_name": "النظام",
+   "path": "core",
+   "project": true,
+   "models": 2,
+   "files": [
+    "__init__.py",
+    "admin.py",
+    "admin_mixins.py",
+    "apps.py",
+    "audit.py",
+    "dashboard.py",
+    "kpis.py",
+    "models.py",
+    "permissions.py",
+    "roles.py",
+    "services.py",
+    "text.py",
+    "views.py"
+   ],
+   "templates": 3,
+   "static": 14,
+   "tests": 258,
+   "test_files": 14,
+   "migrations": 4
+  },
+  {
+   "label": "catalog",
+   "name": "catalog",
+   "verbose_name": "البيانات الأساسية",
+   "path": "catalog",
+   "project": true,
+   "models": 3,
+   "files": [
+    "__init__.py",
+    "admin.py",
+    "apps.py",
+    "models.py"
+   ],
+   "templates": 2,
+   "static": 0,
+   "tests": 16,
+   "test_files": 2,
+   "migrations": 6
+  },
+  {
+   "label": "inventory",
+   "name": "inventory",
+   "verbose_name": "المخزون",
+   "path": "inventory",
+   "project": true,
+   "models": 7,
+   "files": [
+    "__init__.py",
+    "admin.py",
+    "apps.py",
+    "models.py",
+    "services.py",
+    "urls.py",
+    "views.py"
+   ],
+   "templates": 4,
+   "static": 0,
+   "tests": 100,
+   "test_files": 6,
+   "migrations": 7
+  },
+  {
+   "label": "sales",
+   "name": "sales",
+   "verbose_name": "المبيعات والحسابات",
+   "path": "sales",
+   "project": true,
+   "models": 6,
+   "files": [
+    "__init__.py",
+    "admin.py",
+    "apps.py",
+    "forms.py",
+    "models.py",
+    "services.py",
+    "urls.py",
+    "views.py"
+   ],
+   "templates": 11,
+   "static": 5,
+   "tests": 142,
+   "test_files": 7,
+   "migrations": 9
+  }
+ ],
+ "urls": [
+  {
+   "path": "/",
+   "name": "home",
+   "view": "core.views.home",
+   "checks": [],
+   "permission": "لا decorator وصول: يُفحص داخل الـ view أو صفحة عامة",
+   "methods": "كل الطرق",
+   "group": "project"
+  },
+  {
+   "path": "/dashboard/login/",
+   "name": "",
+   "view": "inventory.views.admin_login",
+   "checks": [],
+   "permission": "لا decorator وصول: يُفحص داخل الـ view أو صفحة عامة",
+   "methods": "كل الطرق",
+   "group": "project"
+  },
+  {
+   "path": "/dashboard/sales/new/",
+   "name": "sales:new",
+   "view": "sales.views.new_sale",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)",
+    "login_required: مسجّل دخول"
+   ],
+   "permission": "`sales.add_sale`",
+   "methods": "كل الطرق",
+   "group": "project"
+  },
+  {
+   "path": "/dashboard/sales/<int:pk>/",
+   "name": "sales:detail",
+   "view": "sales.views.sale_detail",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)",
+    "login_required: مسجّل دخول"
+   ],
+   "permission": "`sales.view_sale`",
+   "methods": "كل الطرق",
+   "group": "project"
+  },
+  {
+   "path": "/dashboard/sales/<int:pk>/print/a4/",
+   "name": "sales:print_a4",
+   "view": "sales.views.print_a4",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)",
+    "login_required: مسجّل دخول"
+   ],
+   "permission": "`sales.view_sale`",
+   "methods": "كل الطرق",
+   "group": "project"
+  },
+  {
+   "path": "/dashboard/sales/<int:pk>/print/receipt/",
+   "name": "sales:print_receipt",
+   "view": "sales.views.print_receipt",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)",
+    "login_required: مسجّل دخول"
+   ],
+   "permission": "`sales.view_sale`",
+   "methods": "كل الطرق",
+   "group": "project"
+  },
+  {
+   "path": "/dashboard/sales/<int:pk>/return/",
+   "name": "sales:new_return",
+   "view": "sales.views.new_return",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)",
+    "login_required: مسجّل دخول"
+   ],
+   "permission": "`sales.view_sale`, `sales.add_salereturn`",
+   "methods": "كل الطرق",
+   "group": "project"
+  },
+  {
+   "path": "/dashboard/sales/returns/<int:pk>/print/a4/",
+   "name": "sales:print_return_a4",
+   "view": "sales.views.print_return_a4",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)",
+    "login_required: مسجّل دخول"
+   ],
+   "permission": "`sales.view_salereturn`",
+   "methods": "كل الطرق",
+   "group": "project"
+  },
+  {
+   "path": "/dashboard/sales/returns/<int:pk>/print/receipt/",
+   "name": "sales:print_return_receipt",
+   "view": "sales.views.print_return_receipt",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)",
+    "login_required: مسجّل دخول"
+   ],
+   "permission": "`sales.view_salereturn`",
+   "methods": "كل الطرق",
+   "group": "project"
+  },
+  {
+   "path": "/dashboard/sales/api/products/",
+   "name": "sales:api_products",
+   "view": "sales.views.api_products",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)",
+    "login_required: مسجّل دخول"
+   ],
+   "permission": "`sales.add_sale`",
+   "methods": "GET",
+   "group": "project"
+  },
+  {
+   "path": "/dashboard/sales/api/customers/",
+   "name": "sales:api_customers",
+   "view": "sales.views.api_customers",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)",
+    "login_required: مسجّل دخول"
+   ],
+   "permission": "`sales.add_sale`",
+   "methods": "GET",
+   "group": "project"
+  },
+  {
+   "path": "/dashboard/sales/api/customers/add/",
+   "name": "sales:api_add_customer",
+   "view": "sales.views.api_add_customer",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)",
+    "login_required: مسجّل دخول"
+   ],
+   "permission": "`sales.add_sale`, `catalog.add_customer`",
+   "methods": "POST",
+   "group": "project"
+  },
+  {
+   "path": "/dashboard/sales/api/prices/",
+   "name": "sales:api_prices",
+   "view": "sales.views.api_prices",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)",
+    "login_required: مسجّل دخول"
+   ],
+   "permission": "`sales.add_sale`",
+   "methods": "GET",
+   "group": "project"
+  },
+  {
+   "path": "/dashboard/inventory/stock/",
+   "name": "inventory:stock",
+   "view": "inventory.views.stock_report",
+   "checks": [
+    "staff_member_required: موظف نشط"
+   ],
+   "permission": "`inventory.view_stockmovement`",
+   "methods": "GET",
+   "group": "project"
+  },
+  {
+   "path": "/dashboard/inventory/stock/print/",
+   "name": "inventory:stock_print",
+   "view": "inventory.views.stock_print",
+   "checks": [
+    "staff_member_required: موظف نشط"
+   ],
+   "permission": "`inventory.view_stockmovement`, `inventory.export_stock_report`",
+   "methods": "GET",
+   "group": "project"
+  },
+  {
+   "path": "/dashboard/inventory/stock/export/",
+   "name": "inventory:stock_export",
+   "view": "inventory.views.stock_export",
+   "checks": [
+    "staff_member_required: موظف نشط"
+   ],
+   "permission": "`inventory.view_stockmovement`, `inventory.export_stock_report`",
+   "methods": "GET",
+   "group": "project"
+  },
+  {
+   "path": "/dashboard/search/",
+   "name": "admin:search",
+   "view": "unfold.sites.UnfoldAdminSite.search",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "AdminSite: موظف نشط، وما يعرضه حسب صلاحيات المستخدم",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/",
+   "name": "admin:index",
+   "view": "unfold.sites.UnfoldAdminSite.index",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "AdminSite: موظف نشط، وما يعرضه حسب صلاحيات المستخدم",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/login/",
+   "name": "admin:login",
+   "view": "django.contrib.admin.sites.AdminSite.login",
+   "checks": [],
+   "permission": "صفحة AdminSite (الدخول/الخروج/كلمة المرور)",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/logout/",
+   "name": "admin:logout",
+   "view": "unfold.sites.UnfoldAdminSite.logout",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "صفحة AdminSite (الدخول/الخروج/كلمة المرور)",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/password_change/",
+   "name": "admin:password_change",
+   "view": "unfold.sites.UnfoldAdminSite.password_change",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "صفحة AdminSite (الدخول/الخروج/كلمة المرور)",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/password_change/done/",
+   "name": "admin:password_change_done",
+   "view": "unfold.sites.UnfoldAdminSite.password_change_done",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "صفحة AdminSite (الدخول/الخروج/كلمة المرور)",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/autocomplete/",
+   "name": "admin:autocomplete",
+   "view": "unfold.sites.UnfoldAdminSite.autocomplete_view",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "AdminSite: موظف نشط، وما يعرضه حسب صلاحيات المستخدم",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/jsi18n/",
+   "name": "admin:jsi18n",
+   "view": "unfold.sites.UnfoldAdminSite.i18n_javascript",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "AdminSite: موظف نشط، وما يعرضه حسب صلاحيات المستخدم",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/r/<path:content_type_id>/<path:object_id>/",
+   "name": "admin:view_on_site",
+   "view": "django.contrib.contenttypes.views.shortcut",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/core/auditlog/",
+   "name": "admin:core_auditlog_changelist",
+   "view": "core.admin.AuditLogAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `core.auditlog`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/core/auditlog/add/",
+   "name": "admin:core_auditlog_add",
+   "view": "core.admin.AuditLogAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `core.auditlog`: إضافة (add) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/core/auditlog/<path:object_id>/history/",
+   "name": "admin:core_auditlog_history",
+   "view": "core.admin.AuditLogAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `core.auditlog`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/core/auditlog/<path:object_id>/delete/",
+   "name": "admin:core_auditlog_delete",
+   "view": "core.admin.AuditLogAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `core.auditlog`: حذف (delete) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/core/auditlog/<path:object_id>/change/",
+   "name": "admin:core_auditlog_change",
+   "view": "core.admin.AuditLogAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `core.auditlog`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/core/auditlog/<path:object_id>/",
+   "name": "",
+   "view": "django.views.generic.base.RedirectView",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/auth/user/<id>/password/",
+   "name": "admin:auth_user_password_change",
+   "view": "core.admin.UserAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `auth.user`: عرض أو تعديل (view/change)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/auth/user/",
+   "name": "admin:auth_user_changelist",
+   "view": "core.admin.UserAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `auth.user`: عرض أو تعديل (view/change)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/auth/user/add/",
+   "name": "admin:auth_user_add",
+   "view": "core.admin.UserAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `auth.user`: إضافة (add)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/auth/user/<path:object_id>/history/",
+   "name": "admin:auth_user_history",
+   "view": "core.admin.UserAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `auth.user`: عرض أو تعديل (view/change)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/auth/user/<path:object_id>/delete/",
+   "name": "admin:auth_user_delete",
+   "view": "core.admin.UserAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `auth.user`: حذف (delete)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/auth/user/<path:object_id>/change/",
+   "name": "admin:auth_user_change",
+   "view": "core.admin.UserAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `auth.user`: عرض أو تعديل (view/change)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/auth/user/<path:object_id>/",
+   "name": "",
+   "view": "django.views.generic.base.RedirectView",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/auth/group/",
+   "name": "admin:auth_group_changelist",
+   "view": "core.admin.GroupAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `auth.group`: عرض أو تعديل (view/change)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/auth/group/add/",
+   "name": "admin:auth_group_add",
+   "view": "core.admin.GroupAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `auth.group`: إضافة (add)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/auth/group/<path:object_id>/history/",
+   "name": "admin:auth_group_history",
+   "view": "core.admin.GroupAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `auth.group`: عرض أو تعديل (view/change)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/auth/group/<path:object_id>/delete/",
+   "name": "admin:auth_group_delete",
+   "view": "core.admin.GroupAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `auth.group`: حذف (delete)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/auth/group/<path:object_id>/change/",
+   "name": "admin:auth_group_change",
+   "view": "core.admin.GroupAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `auth.group`: عرض أو تعديل (view/change)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/auth/group/<path:object_id>/",
+   "name": "",
+   "view": "django.views.generic.base.RedirectView",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/core/companysettings/",
+   "name": "admin:core_companysettings_changelist",
+   "view": "core.admin.CompanySettingsAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `core.companysettings`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/core/companysettings/add/",
+   "name": "admin:core_companysettings_add",
+   "view": "core.admin.CompanySettingsAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `core.companysettings`: إضافة (add) (قواعد إضافية في: has_add_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/core/companysettings/<path:object_id>/history/",
+   "name": "admin:core_companysettings_history",
+   "view": "core.admin.CompanySettingsAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `core.companysettings`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/core/companysettings/<path:object_id>/delete/",
+   "name": "admin:core_companysettings_delete",
+   "view": "core.admin.CompanySettingsAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `core.companysettings`: حذف (delete) (قواعد إضافية في: has_add_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/core/companysettings/<path:object_id>/change/",
+   "name": "admin:core_companysettings_change",
+   "view": "core.admin.CompanySettingsAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `core.companysettings`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/core/companysettings/<path:object_id>/",
+   "name": "",
+   "view": "django.views.generic.base.RedirectView",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/core/loginlock/",
+   "name": "admin:core_loginlock_changelist",
+   "view": "core.admin.LoginLockAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `core.loginlock`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_change_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/core/loginlock/add/",
+   "name": "admin:core_loginlock_add",
+   "view": "core.admin.LoginLockAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `core.loginlock`: إضافة (add) (قواعد إضافية في: has_add_permission, has_change_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/core/loginlock/<path:object_id>/history/",
+   "name": "admin:core_loginlock_history",
+   "view": "core.admin.LoginLockAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `core.loginlock`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_change_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/core/loginlock/<path:object_id>/delete/",
+   "name": "admin:core_loginlock_delete",
+   "view": "core.admin.LoginLockAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `core.loginlock`: حذف (delete) (قواعد إضافية في: has_add_permission, has_change_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/core/loginlock/<path:object_id>/change/",
+   "name": "admin:core_loginlock_change",
+   "view": "core.admin.LoginLockAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `core.loginlock`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_change_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/core/loginlock/<path:object_id>/",
+   "name": "",
+   "view": "django.views.generic.base.RedirectView",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/catalog/branch/",
+   "name": "admin:catalog_branch_changelist",
+   "view": "catalog.admin.BranchAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.branch`: عرض أو تعديل (view/change)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/branch/add/",
+   "name": "admin:catalog_branch_add",
+   "view": "catalog.admin.BranchAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.branch`: إضافة (add)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/branch/<path:object_id>/history/",
+   "name": "admin:catalog_branch_history",
+   "view": "catalog.admin.BranchAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.branch`: عرض أو تعديل (view/change)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/branch/<path:object_id>/delete/",
+   "name": "admin:catalog_branch_delete",
+   "view": "catalog.admin.BranchAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.branch`: حذف (delete)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/branch/<path:object_id>/change/",
+   "name": "admin:catalog_branch_change",
+   "view": "catalog.admin.BranchAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.branch`: عرض أو تعديل (view/change)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/branch/<path:object_id>/",
+   "name": "",
+   "view": "django.views.generic.base.RedirectView",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/catalog/product/",
+   "name": "admin:catalog_product_changelist",
+   "view": "catalog.admin.ProductAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.product`: عرض أو تعديل (view/change)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/product/add/",
+   "name": "admin:catalog_product_add",
+   "view": "catalog.admin.ProductAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.product`: إضافة (add)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/product/<path:object_id>/history/",
+   "name": "admin:catalog_product_history",
+   "view": "catalog.admin.ProductAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.product`: عرض أو تعديل (view/change)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/product/<path:object_id>/delete/",
+   "name": "admin:catalog_product_delete",
+   "view": "catalog.admin.ProductAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.product`: حذف (delete)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/product/<path:object_id>/change/",
+   "name": "admin:catalog_product_change",
+   "view": "catalog.admin.ProductAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.product`: عرض أو تعديل (view/change)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/product/<path:object_id>/",
+   "name": "",
+   "view": "django.views.generic.base.RedirectView",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/catalog/customer/",
+   "name": "admin:catalog_customer_changelist",
+   "view": "catalog.admin.CustomerAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.customer`: عرض أو تعديل (view/change) (قواعد إضافية في: has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/customer/add/",
+   "name": "admin:catalog_customer_add",
+   "view": "catalog.admin.CustomerAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.customer`: إضافة (add) (قواعد إضافية في: has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/customer/<path:object_id>/history/",
+   "name": "admin:catalog_customer_history",
+   "view": "catalog.admin.CustomerAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.customer`: عرض أو تعديل (view/change) (قواعد إضافية في: has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/customer/<path:object_id>/delete/",
+   "name": "admin:catalog_customer_delete",
+   "view": "catalog.admin.CustomerAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.customer`: حذف (delete) (قواعد إضافية في: has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/customer/<path:object_id>/change/",
+   "name": "admin:catalog_customer_change",
+   "view": "catalog.admin.CustomerAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.customer`: عرض أو تعديل (view/change) (قواعد إضافية في: has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/customer/<path:object_id>/",
+   "name": "",
+   "view": "django.views.generic.base.RedirectView",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/inventory/stockmovement/",
+   "name": "admin:inventory_stockmovement_changelist",
+   "view": "inventory.admin.StockMovementAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.stockmovement`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/stockmovement/add/",
+   "name": "admin:inventory_stockmovement_add",
+   "view": "inventory.admin.StockMovementAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.stockmovement`: إضافة (add) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/stockmovement/<path:object_id>/history/",
+   "name": "admin:inventory_stockmovement_history",
+   "view": "inventory.admin.StockMovementAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.stockmovement`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/stockmovement/<path:object_id>/delete/",
+   "name": "admin:inventory_stockmovement_delete",
+   "view": "inventory.admin.StockMovementAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.stockmovement`: حذف (delete) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/stockmovement/<path:object_id>/change/",
+   "name": "admin:inventory_stockmovement_change",
+   "view": "inventory.admin.StockMovementAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.stockmovement`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/stockmovement/<path:object_id>/",
+   "name": "",
+   "view": "django.views.generic.base.RedirectView",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/inventory/receipt/<path:object_id>/cancel/",
+   "name": "admin:inventory_receipt_cancel",
+   "view": "inventory.admin.ReceiptAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.receipt`: إلغاء (cancel_<model>) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/receipt/",
+   "name": "admin:inventory_receipt_changelist",
+   "view": "inventory.admin.ReceiptAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.receipt`: عرض أو تعديل (view/change) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/receipt/add/",
+   "name": "admin:inventory_receipt_add",
+   "view": "inventory.admin.ReceiptAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.receipt`: إضافة (add) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/receipt/<path:object_id>/history/",
+   "name": "admin:inventory_receipt_history",
+   "view": "inventory.admin.ReceiptAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.receipt`: عرض أو تعديل (view/change) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/receipt/<path:object_id>/delete/",
+   "name": "admin:inventory_receipt_delete",
+   "view": "inventory.admin.ReceiptAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.receipt`: حذف (delete) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/receipt/<path:object_id>/change/",
+   "name": "admin:inventory_receipt_change",
+   "view": "inventory.admin.ReceiptAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.receipt`: عرض أو تعديل (view/change) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/receipt/<path:object_id>/",
+   "name": "",
+   "view": "django.views.generic.base.RedirectView",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/inventory/transfer/<path:object_id>/cancel/",
+   "name": "admin:inventory_transfer_cancel",
+   "view": "inventory.admin.TransferAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.transfer`: إلغاء (cancel_<model>) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/transfer/",
+   "name": "admin:inventory_transfer_changelist",
+   "view": "inventory.admin.TransferAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.transfer`: عرض أو تعديل (view/change) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/transfer/add/",
+   "name": "admin:inventory_transfer_add",
+   "view": "inventory.admin.TransferAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.transfer`: إضافة (add) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/transfer/<path:object_id>/history/",
+   "name": "admin:inventory_transfer_history",
+   "view": "inventory.admin.TransferAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.transfer`: عرض أو تعديل (view/change) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/transfer/<path:object_id>/delete/",
+   "name": "admin:inventory_transfer_delete",
+   "view": "inventory.admin.TransferAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.transfer`: حذف (delete) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/transfer/<path:object_id>/change/",
+   "name": "admin:inventory_transfer_change",
+   "view": "inventory.admin.TransferAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.transfer`: عرض أو تعديل (view/change) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/transfer/<path:object_id>/",
+   "name": "",
+   "view": "django.views.generic.base.RedirectView",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/inventory/stockcount/<path:object_id>/cancel/",
+   "name": "admin:inventory_stockcount_cancel",
+   "view": "inventory.admin.StockCountAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.stockcount`: إلغاء (cancel_<model>) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/stockcount/",
+   "name": "admin:inventory_stockcount_changelist",
+   "view": "inventory.admin.StockCountAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.stockcount`: عرض أو تعديل (view/change) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/stockcount/add/",
+   "name": "admin:inventory_stockcount_add",
+   "view": "inventory.admin.StockCountAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.stockcount`: إضافة (add) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/stockcount/<path:object_id>/history/",
+   "name": "admin:inventory_stockcount_history",
+   "view": "inventory.admin.StockCountAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.stockcount`: عرض أو تعديل (view/change) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/stockcount/<path:object_id>/delete/",
+   "name": "admin:inventory_stockcount_delete",
+   "view": "inventory.admin.StockCountAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.stockcount`: حذف (delete) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/stockcount/<path:object_id>/change/",
+   "name": "admin:inventory_stockcount_change",
+   "view": "inventory.admin.StockCountAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `inventory.stockcount`: عرض أو تعديل (view/change) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/inventory/stockcount/<path:object_id>/",
+   "name": "",
+   "view": "django.views.generic.base.RedirectView",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/sales/sale/<path:object_id>/cancel/",
+   "name": "admin:sales_sale_cancel",
+   "view": "sales.admin.SaleAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.sale`: إلغاء (cancel_<model>) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/sale/",
+   "name": "admin:sales_sale_changelist",
+   "view": "sales.admin.SaleAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.sale`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/sale/add/",
+   "name": "admin:sales_sale_add",
+   "view": "sales.admin.SaleAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.sale`: إضافة (add) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/sale/<path:object_id>/history/",
+   "name": "admin:sales_sale_history",
+   "view": "sales.admin.SaleAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.sale`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/sale/<path:object_id>/delete/",
+   "name": "admin:sales_sale_delete",
+   "view": "sales.admin.SaleAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.sale`: حذف (delete) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/sale/<path:object_id>/change/",
+   "name": "admin:sales_sale_change",
+   "view": "sales.admin.SaleAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.sale`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/sale/<path:object_id>/",
+   "name": "",
+   "view": "django.views.generic.base.RedirectView",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/sales/payment/<path:object_id>/cancel/",
+   "name": "admin:sales_payment_cancel",
+   "view": "sales.admin.PaymentAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.payment`: إلغاء (cancel_<model>) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/payment/",
+   "name": "admin:sales_payment_changelist",
+   "view": "sales.admin.PaymentAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.payment`: عرض أو تعديل (view/change) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/payment/add/",
+   "name": "admin:sales_payment_add",
+   "view": "sales.admin.PaymentAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.payment`: إضافة (add) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/payment/<path:object_id>/history/",
+   "name": "admin:sales_payment_history",
+   "view": "sales.admin.PaymentAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.payment`: عرض أو تعديل (view/change) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/payment/<path:object_id>/delete/",
+   "name": "admin:sales_payment_delete",
+   "view": "sales.admin.PaymentAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.payment`: حذف (delete) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/payment/<path:object_id>/change/",
+   "name": "admin:sales_payment_change",
+   "view": "sales.admin.PaymentAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.payment`: عرض أو تعديل (view/change) (قواعد إضافية في: has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/payment/<path:object_id>/",
+   "name": "",
+   "view": "django.views.generic.base.RedirectView",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/sales/salereturn/<path:object_id>/cancel/",
+   "name": "admin:sales_salereturn_cancel",
+   "view": "sales.admin.SaleReturnAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.salereturn`: إلغاء (cancel_<model>) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/salereturn/",
+   "name": "admin:sales_salereturn_changelist",
+   "view": "sales.admin.SaleReturnAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.salereturn`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/salereturn/add/",
+   "name": "admin:sales_salereturn_add",
+   "view": "sales.admin.SaleReturnAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.salereturn`: إضافة (add) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/salereturn/<path:object_id>/history/",
+   "name": "admin:sales_salereturn_history",
+   "view": "sales.admin.SaleReturnAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.salereturn`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/salereturn/<path:object_id>/delete/",
+   "name": "admin:sales_salereturn_delete",
+   "view": "sales.admin.SaleReturnAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.salereturn`: حذف (delete) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/salereturn/<path:object_id>/change/",
+   "name": "admin:sales_salereturn_change",
+   "view": "sales.admin.SaleReturnAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `sales.salereturn`: عرض أو تعديل (view/change) (قواعد إضافية في: has_add_permission, has_change_permission, has_delete_permission)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/sales/salereturn/<path:object_id>/",
+   "name": "",
+   "view": "django.views.generic.base.RedirectView",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/(?P<app_label>core|auth|catalog|inventory|sales)/",
+   "name": "admin:app_list",
+   "view": "unfold.sites.UnfoldAdminSite.app_index",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "AdminSite: موظف نشط، وما يعرضه حسب صلاحيات المستخدم",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/dashboard/(?P<url>.*)",
+   "name": "",
+   "view": "django.contrib.admin.sites.AdminSite.catch_all_view",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "AdminSite: موظف نشط، وما يعرضه حسب صلاحيات المستخدم",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
+   "path": "/(?P<old_prefix>admin|sales|inventory)/(?P<rest>.*)",
+   "name": "",
+   "view": "core.views.legacy_redirect",
+   "checks": [],
+   "permission": "لا decorator وصول: يُفحص داخل الـ view أو صفحة عامة",
+   "methods": "كل الطرق",
+   "group": "project"
+  }
+ ],
+ "commands": [
+  {
+   "command": "compile_translations",
+   "app": "core",
+   "file": "core/management/commands/compile_translations.py",
+   "help": "يحوّل ملفات .po في LOCALE_PATHS إلى .mo (بلا gettext).",
+   "options": []
+  },
+  {
+   "command": "normalize_phones",
+   "app": "core",
+   "file": "core/management/commands/normalize_phones.py",
+   "help": "يوحّد صيغة هواتف الزبائن. للقراءة فقط ما لم يُمرَّر --apply.",
+   "options": [
+    "--apply"
+   ]
+  },
+  {
+   "command": "seed",
+   "app": "core",
+   "file": "core/management/commands/seed.py",
+   "help": "يضيف سطرين من البيانات التجريبية في كل جدول (آمن للتكرار)، أو يحذفها بـ --clear.",
+   "options": [
+    "--clear",
+    "--force"
+   ]
+  },
+  {
+   "command": "serve",
+   "app": "core",
+   "file": "core/management/commands/serve.py",
+   "help": "تشغيل النظام بخادم waitress على المنفذ PORT من ملف .env (الافتراضي 8080).",
+   "options": [
+    "--host",
+    "--port"
+   ]
+  },
+  {
+   "command": "setup_roles",
+   "app": "core",
+   "file": "core/management/commands/setup_roles.py",
+   "help": "ينشئ مجموعات المدير والمحاسب والبائع مع صلاحياتها (آمن للتكرار).",
+   "options": [
+    "--reset"
+   ]
+  },
+  {
+   "command": "users_without_branch",
+   "app": "core",
+   "file": "core/management/commands/users_without_branch.py",
+   "help": "يعرض الموظفين النشطين بلا فرع مسند ممن لا يرون كل الفروع (لإسناد فروعهم قبل النشر).",
+   "options": []
+  }
+ ],
+ "third_party_command_apps": [
+  "axes",
+  "django.contrib.auth",
+  "django.contrib.contenttypes",
+  "django.contrib.sessions",
+  "django.contrib.staticfiles",
+  "django.core"
+ ],
+ "environment_variables": {
+  "ALLOWED_HOSTS": [
+   "config/settings.py:39"
+  ],
+  "APPDATA": [
+   "scripts/backup.ps1:26"
+  ],
+  "DB_HOST": [
+   "config/settings.py:138",
+   "scripts/backup.ps1:77"
+  ],
+  "DB_NAME": [
+   "config/settings.py:135",
+   "scripts/backup.ps1:75"
+  ],
+  "DB_PASSWORD": [
+   "config/settings.py:137"
+  ],
+  "DB_PORT": [
+   "config/settings.py:139",
+   "scripts/backup.ps1:78"
+  ],
+  "DB_USER": [
+   "config/settings.py:136",
+   "scripts/backup.ps1:76"
+  ],
+  "DEBUG": [
+   "config/settings.py:35"
+  ],
+  "LOG_DIR": [
+   "config/settings.py:199"
+  ],
+  "PORT": [
+   "config/settings.py:56"
+  ],
+  "SECRET_KEY": [
+   "config/settings.py:32"
+  ],
+  "TEST_REPORTS_DIR": [
+   "config/settings.py:252"
+  ],
+  "USE_HTTPS": [
+   "config/settings.py:44"
+  ]
+ }
+}
