@@ -109,7 +109,9 @@ class DocumentAdmin(ActiveChoicesMixin, PlainReadonlyRelationsMixin, BranchScope
             self.message_user(request, warning, messages.WARNING)
 
     def has_delete_permission(self, request, obj=None):
-        return False  # الإلغاء سيأتي في خطوة لاحقة، والحذف يترك حركات يتيمة
+        # المستند لا يُحذف أبدًا: التصحيح بالإلغاء (زر "إلغاء المستند"، core/services.py: cancel_document)،
+        # الذي يُبقي المستند وحركاته ويسجّل لها حركات عكسية (K-01). الحذف كان سيترك حركات يتيمة.
+        return False
 
 
 class ReceiptItemInline(ActiveChoicesMixin, PlainReadonlyRelationsMixin, LockedAfterSaveInlineMixin,
