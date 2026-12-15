@@ -4,11 +4,11 @@
 
 | النطاق | الجداول (منها جداول ربط تلقائية) | الأعمدة | المفاتيح الأجنبية | الـ migrations المحمّلة |
 |---|---|---|---|---|
-| تطبيقات المشروع (core, catalog, inventory, sales) | 19 (1) | 156 | 42 | 27 |
-| كل التطبيقات المثبتة (مع Django و django-axes) | 32 (4) | 225 | 52 | 56 |
+| تطبيقات المشروع (core, catalog, inventory, sales) | 21 (1) | 168 | 45 | 29 |
+| كل التطبيقات المثبتة (مع Django و django-axes) | 34 (4) | 237 | 55 | 58 |
 
 - نماذج Proxy بلا جدول: 1
-- بصمة المصدر (SHA-256 لـ models.py و migrations/*.py في تطبيقات المشروع، 35 ملفًا): `39df1ded3c96744ce9849b035ec3c4964ed8e0ab8fe0ef90b0a37b28c7708edc`
+- بصمة المصدر (SHA-256 لـ models.py و migrations/*.py في تطبيقات المشروع، 37 ملفًا): `45ed4da1a790faafa09539b223ebc1c5aeef4102cca0d93140e83fb49bdca425`
 
 | التطبيق | الجداول | الملف |
 |---|---|---|
@@ -18,7 +18,7 @@
 | `sessions` | 1 | [sessions.md](sessions.md) |
 | `axes` | 4 | [axes.md](axes.md) |
 | `core` | 2 | [core.md](core.md) |
-| `catalog` | 4 | [catalog.md](catalog.md) |
+| `catalog` | 6 | [catalog.md](catalog.md) |
 | `inventory` | 7 | [inventory.md](inventory.md) |
 | `sales` | 6 | [sales.md](sales.md) |
 

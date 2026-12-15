@@ -13,6 +13,9 @@ core_auditlog,user_id,auth_user,id,ForeignKey,PROTECT,yes,core.AuditLog,user
 core_auditlog,content_type_id,django_content_type,id,ForeignKey,PROTECT,no,core.AuditLog,content_type
 catalog_branch_users,branch_id,catalog_branch,id,ForeignKey,CASCADE,no,catalog.Branch_users,branch
 catalog_branch_users,user_id,auth_user,id,ForeignKey,CASCADE,no,catalog.Branch_users,user
+catalog_product,stock_unit_id,catalog_unit,id,ForeignKey,PROTECT,yes,catalog.Product,stock_unit
+catalog_productunit,product_id,catalog_product,id,ForeignKey,CASCADE,no,catalog.ProductUnit,product
+catalog_productunit,unit_id,catalog_unit,id,ForeignKey,PROTECT,no,catalog.ProductUnit,unit
 inventory_receipt,cancelled_by_id,auth_user,id,ForeignKey,PROTECT,yes,inventory.Receipt,cancelled_by
 inventory_receipt,branch_id,catalog_branch,id,ForeignKey,PROTECT,no,inventory.Receipt,branch
 inventory_receipt,created_by_id,auth_user,id,ForeignKey,PROTECT,yes,inventory.Receipt,created_by

@@ -8,8 +8,8 @@
 |---|---|
 | الشركة | عبر المحيط للأخشاب |
 | تاريخ التوثيق | 2026-12-15 |
-| المراجعة الموثَّقة | commit `9844407df0a8e8a65062bdb1e4505bcf497aa9b7` على الفرع `master` (2026-12-14)، وفيه إصلاح K-01 و SEC-06 |
-| بصمة المصدر (SHA-256 لـ models.py و migrations في تطبيقات المشروع، 35 ملفًا) | `39df1ded3c96744ce9849b035ec3c4964ed8e0ab8fe0ef90b0a37b28c7708edc` |
+| المراجعة الموثَّقة | commit `5a84e17aa78b41be9c0d1de962ed80cbc77a7b92` على الفرع `feature/units` (2026-12-15)، وفيه البند 1: الوحدات والأبعاد وقواعد التحويل. وأساسه `9844407` على `master`، وفيه إصلاح K-01 و SEC-06 |
+| بصمة المصدر (SHA-256 لـ models.py و migrations في تطبيقات المشروع، 37 ملفًا) | `45ed4da1a790faafa09539b223ebc1c5aeef4102cca0d93140e83fb49bdca425` |
 | نوع التوثيق | توثيق من المصدر، وأدلة مسجّلة |
 
 > **هذا المجلد يصف الكود المصدري للمستودع؛ ليس فحصًا لنظام يعمل، ولا تقريرًا عن الجاهزية للإنتاج.**
@@ -49,11 +49,11 @@
 
 **لمن:** موظفو الشركة بأربعة أدوار معرّفة في الكود: مدير، ومحاسب، وبائع (مجموعات يُنشئها الأمر `setup_roles`) [8][15]، و"مشاهد المخزن فقط" (`warehouse_viewer`، تُنشئه migration) [39][7]. إدارة المستخدمين للمدير العام (superuser) وحده [8].
 
-**ما هو مكتمل في الكود:** من 90 وظيفة في كتالوج الوظائف: 76 لها اختبارات نجحت كلها (`tested`)، و0 لها اختبار غير ناجح (`has_test`)، و3 موجودة بلا اختبار (`implemented`)، و11 غير موجودة (`missing`)، و0 معطّلة (`blocked`) [43][44].
+**ما هو مكتمل في الكود:** من 100 وظيفة في كتالوج الوظائف: 87 لها اختبارات نجحت كلها (`tested`)، و0 لها اختبار غير ناجح (`has_test`)، و3 موجودة بلا اختبار (`implemented`)، و10 غير موجودة (`missing`)، و0 معطّلة (`blocked`) [43][44].
 
 **ما هو غير مكتمل أو مؤجل:** الموردون وفواتير الشراء، والتكلفة وقيمة المخزون والأرباح، والضريبة والفوترة الإلكترونية (معلّقة بقرار المالك)، وأبعاد الخشب وتحويل الوحدات، وإغلاق الصندوق والمصاريف، وتقرير مبيعات بفترة، وكشف حساب مطبوع بفترة، وعرض السعر، وترقيم الفواتير لكل فرع [33].
 
-**الاكتمال الوظيفي ≠ الجاهزية للتشغيل.** هذا المجلد لم يفحص خادمًا ولا قاعدة حية. الاختبارات شُغّلت مرة على قاعدة PostgreSQL مؤقتة مستقلة: 550 ناجح و0 فاشل من 550 [64]. الاختبار الذي كان يفشل (رفض روابط `api/`، البند L1) ينجح بعد إصلاح SEC-06 [33][49]. المستودع فيه دليل تنصيب يدوي [34][32].
+**الاكتمال الوظيفي ≠ الجاهزية للتشغيل.** هذا المجلد لم يفحص خادمًا ولا قاعدة حية. الاختبارات شُغّلت مرة على قاعدة PostgreSQL مؤقتة مستقلة: 602 ناجح و0 فاشل من 602 [64]. الاختبار الذي كان يفشل (رفض روابط `api/`، البند L1) ينجح بعد إصلاح SEC-06 [33][49]. المستودع فيه دليل تنصيب يدوي [34][32].
 
 ## 2. القيمة والحدود
 
@@ -82,7 +82,8 @@
 | الوحدة | القدرة على المستوى التنفيذي |
 |---|---|
 | الفروع | فروع ومستودعات، تفعيل/تعطيل، إسناد مستخدمين [16] |
-| الأصناف | اسم وفئة ووحدة نصية وسعر افتراضي وحد إعادة طلب [16] |
+| الأصناف | اسم وفئة ووحدة رصيد وأبعاد بالمليمتر وسعر افتراضي وحد إعادة طلب [16] |
+| الوحدات والتحويل | وحدات مضبوطة بأنواعها، وتحويل من الأبعاد أو بمعامل صريح، وما لا قاعدة له يبقى "غير قابل للتحويل" [16][70] |
 | الزبائن | هاتف موحّد بلا تكرار، رصيد افتتاحي، رصيد محسوب، كشف حساب [16][23] |
 | المبيعات (شاشة البيع) | فاتورة كاش أو على الحساب، خصم على الفاتورة، مدفوع عند البيع، طباعة [24][23] |
 | الدفعات | قبض نقدًا أو شيكًا أو تحويلًا في فرع مستلِم [22][27] |
@@ -120,7 +121,7 @@ flowchart LR
 
 | الطبقة | ما فيها | ملاحظة تمنع الاستنتاج الخاطئ |
 |---|---|---|
-| بيانات أساسية | الفروع، الأصناف، الزبائن، بيانات الشركة، المستخدمون [16][4] | تُعطَّل ولا تُحذف حين يكون لها أثر [17] |
+| بيانات أساسية | الفروع، الأصناف وأبعادها، الوحدات، الزبائن، بيانات الشركة، المستخدمون [16][4] | تُعطَّل ولا تُحذف حين يكون لها أثر [17] |
 | المستندات | فواتير البيع وبنودها، الدفعات، المرتجعات، سندات التنزيل، التحويلات، سندات الجرد [22][18] | المستند المحفوظ للقراءة فقط؛ التصحيح بالإلغاء ثم مستند جديد [9] |
 | الحركات | `StockMovement`: كل تغيّر في كمية صنف في فرع [18] | الرصيد ليس عمودًا مخزّنًا؛ هو مجموع الحركات [19] |
 | التدقيق | `AuditLog` (إنشاء/تعديل/إلغاء/حذف) وحقول الإلغاء في كل مستند [4][6] | إلغاء المستند لا يحذف شيئًا: تبقى حركاته وتُضاف حركات عكسية بتاريخ الإلغاء، ويبقى المستند وسجله [5][19] |
@@ -232,11 +233,11 @@ flowchart LR
 
 `SOURCE · catalog/models.py · catalog/admin.py · core/text.py`
 
-- **الغرض:** الصنف المباع والمخزّن: اسم فريد، فئة نصية، وحدة نصية (الافتراضي "لوح")، سعر افتراضي، حد إعادة طلب [16].
-- **المتطلبات:** الاسم الموحّد للبحث (`search_name`) يُملأ تلقائيًا بتوحيد الحروف العربية [16][38].
+- **الغرض:** الصنف المباع والمخزّن: اسم فريد، فئة نصية، **وحدة رصيد** من جدول الوحدات، أبعاد اختيارية بالمليمتر (طول وعرض وسماكة)، سعر افتراضي، حد إعادة طلب [16].
+- **المتطلبات:** الاسم الموحّد للبحث (`search_name`) يُملأ تلقائيًا بتوحيد الحروف العربية [16][38]. ووحدة الرصيد إلزامية في نموذج الإدخال، والأبعاد اختيارية [17].
 - **دورة الحياة:** `is_active`؛ الصنف المعطّل لا يظهر في شاشة البيع ولا في بحث بنود السندات [24][17].
-- **الضوابط:** السعر يُعدَّل من القائمة ويُسجَّل في سجل التعديلات؛ السعر وسجل التعديلات مخفيان عن مشاهد المخزن [17].
-- **الاستثناءات:** **لا أبعاد ولا متر مكعب ولا تحويل وحدات.** الوحدة نص حر، فلا تُجمع كميات صنفين بوحدتين مختلفتين بمعنى صحيح [16][33].
+- **الضوابط:** السعر يُعدَّل من القائمة ويُسجَّل في سجل التعديلات؛ السعر وسجل التعديلات مخفيان عن مشاهد المخزن [17]. ووحدة الرصيد لا تتغيّر بعد أول حركة مخزون [16].
+- **الوحدة النصية القديمة:** حقل `unit` باقٍ للقراءة وحدها (`editable=False`)، سجلًّا لما كان مكتوبًا قبل جدول الوحدات. العرض يستعمل `unit_label`: وحدة الرصيد إن وُجدت، وإلا النص القديم [16]. تفصيل الوحدات في §3.11.
 
 ### 3.3 المخزون: الحركات والسندات
 
@@ -304,6 +305,7 @@ flowchart LR
 - "بيانات الشركة" سجل واحد؛ الشعار PNG أو JPEG أو WebP أو GIF حتى 300KB، والنوع من محتوى الملف، و SVG مرفوض [4][10].
 - "الحسابات المقفولة": فك القفل للمدير مع تسجيله [10].
 - إعدادات البيع الثابتة في الكود: `SALES_BACKDATE_DAYS = 3` [1].
+- صلاحيات الوحدات (`catalog.*_unit` و`catalog.*_productunit`) تصل المدير وحده، لأن دوره معرَّف بالتطبيق كاملًا (`MANAGER_APPS`)، بينما المحاسب والبائع بقائمة صريحة لا تشملها. وتصل بإعادة تشغيل `setup_roles` بعد التحديث [8][15].
 
 ### 3.10 الوحدات المتوقعة وغير الموجودة
 
@@ -312,6 +314,30 @@ flowchart LR
 | الموردون وفواتير الشراء | غير موجودة؛ المورد نص في `Receipt.source_note` [18][33] |
 | الصندوق والمقبوضات المستقلة عن الزبون | غير موجودة [33] |
 | عرض السعر / الحجز | غير موجود [33] |
+
+### 3.11 وحدات القياس والأبعاد والتحويل
+
+`SOURCE · catalog/models.py · catalog/units.py · catalog/admin.py · catalog/management/commands/`
+
+- **الغرض:** استبدال الوحدة النصية الحرة بجدول وحدات مضبوط، وإتاحة البيع والشراء بوحدة غير وحدة الرصيد بقاعدة تحويل صريحة [16][70].
+- **جدول الوحدات:** لكل وحدة اسم فريد و**نوع**: عدد، أو طول، أو مساحة، أو حجم. والنوع هو ما يسمح بالاشتقاق من الأبعاد. الوحدات الأساسية (قطعة، لوح، متر طولي، متر مربع، متر مكعب) ينشئها migration بيانات مستقل عن migration تغيير الجدول [16][73][74].
+- **وحدة الرصيد:** حقل في الصنف. **كل** كمية محفوظة لهذا الصنف بها: الحركات وبنود السندات والفواتير. لا تتغيّر بعد أول حركة مخزون، لأن تغييرها يعيد تفسير كل الكميات السابقة؛ والرسالة تقترح صنفًا جديدًا أو وحدة بيع إضافية [16][75].
+- **الأبعاد:** الطول والعرض والسماكة بالمليمتر، اختيارية، وتُحوَّل إلى المتر عند الحساب وحده [16][70].
+- **قواعد التحويل، بهذا الترتيب** [70]:
+
+  | # | القاعدة | المثال |
+  |---|---|---|
+  | 1 | الوحدة نفسها هي وحدة الرصيد | بلا تحويل |
+  | 2 | الاشتقاق من الأبعاد، حسب نوع وحدة الرصيد | لوح 2000×95×18 مم = 2 م = 0.19 م² = 0.00342 م³ |
+  | 3 | معامل صريح في جدول وحدات البيع والشراء | ربطة = 12 لوحًا |
+  | 4 | لا قاعدة ← **غير قابلة للتحويل** | لا تُعرض ولا تُعدّ صفرًا |
+
+- **الاشتقاق يختلف بنوع وحدة الرصيد:** عدد ← القطعة بأبعادها الثلاثة؛ طول ← متر واحد من المقطع نفسه (خشب 100×50 مم = 0.1 م² و0.005 م³ لكل متر طولي)؛ مساحة ← متر مربع واحد بالسماكة؛ حجم ← لا يُشتق منه شيء. والوحدة من نوع "عدد" لا تُشتق أبدًا، لأن الأبعاد لا تقول كم قطعة في اللوح [70].
+- **مصدر واحد لكل رقم:** يُرفض إدخال معامل صريح لوحدة تحسبها الأبعاد؛ الرسالة تطلب تعديل الأبعاد [16].
+- **الدقة:** التحويل يُحسب بدقة `Decimal` كاملة، والتقريب لثلاث خانات يقع عند تخزين كمية رصيد وحده. السبب صريح: لوح 2000×95×18 مم حجمه 0.003420 م³، وتقريبه إلى 0.003 يضيّع 12.28% من قيمته لو سُعِّر بالمتر المكعب [70][75].
+- **حدّ الدقة لوحدة الرصيد:** إن كانت أبعاد الصنف تعرّف قطعة ثابتة، تُرفض وحدة رصيد يضيع فيها أكثر من **0.1%** بثلاث خانات. فالمتر المكعب مرفوض وحدةَ رصيدٍ لتلك القطعة، ويبقى وحدة بيع وشراء بالتحويل. أما خشب سائب بلا أبعاد فالمتر المكعب وحدة رصيده بلا مانع [70][75].
+- **البيانات الموجودة:** أمران منفصلان عن الـ migrations. `unit_values` للقراءة وحدها: كل قيمة نصية حالية وعدد الأصناف فيها، والفعّالة، والتي لها حركات، مع تنبيه للقيم التي تختلف بالكتابة وحدها [71]. ثم `convert_units --mapping <ملف>` بجدول مطابقة يراجعه المالك: وضعه الافتراضي **تجربة** تعرض ما سيتغيّر بلا أي كتابة، و`--apply` للتنفيذ. لا يلمس صنفًا له وحدة رصيد أصلًا، وأي رفض يُرجع كل شيء [72].
+- **ما لم يُنفَّذ بعد في هذه الجولة:** إدخال بند فاتورة بيع بوحدة غير وحدة الرصيد من شاشة البيع، وحفظ معامل التحويل نسخةً في البند. وحدة الرصيد لا تزال تقبل الفراغ في القاعدة (`null=True`) حتى تُحوَّل كل الأصناف على قاعدة العمل، ثم تصير إلزامية بـ migration لاحقة [16].
 
 ## 4. السلوك المشترك
 
@@ -344,7 +370,7 @@ flowchart LR
 
 - **الوقت:** المنطقة `Asia/Amman`؛ "اليوم" = `timezone.localdate()` ويُقارن بتاريخ المستند لا بوقت إدخاله [1][11]. المطبوع يعرض التاريخ دون الوقت [33].
 - **العملة:** لا حقل عملة ولا اسم عملة في الكود؛ كل المبالغ `numeric(12,3)` [22][41]. التنسيق `3,591.250` [50]. **عملة واحدة ضمنية**: لا خلط عملات لأنه لا يوجد غير واحدة.
-- **الوحدات:** نص حر لكل صنف [16]؛ مجموع "الكمية" في تقرير يجمع أصنافًا مختلفة لا معنى له، والتقرير يعرض كل صنف في سطره [20].
+- **الوحدات:** لكل صنف **وحدة رصيد** واحدة من جدول الوحدات، وكل كمياته محفوظة بها [16]. لا تُجمع ولا تُحوَّل كمية بين وحدتين دون قاعدة صريحة (الأبعاد أو معامل)، وما لا قاعدة له يبقى **"غير قابلة للتحويل"** لا صفرًا [70]. ومجموع "الكمية" في تقرير يجمع أصنافًا مختلفة لا معنى له، والتقرير يعرض كل صنف في سطره [20]. تفصيل القواعد في §3.11.
 - **المجهول ≠ الصفر:** صنف لا حركة له في فرع يظهر رصيده 0 في صفحة الكميات [20] ولا يظهر في تنبيهات النفاد [11]؛ قيم `system_qty` و `difference` في بند الجرد فارغة (NULL) قبل الحفظ [18].
 
 ## 5. الرحلات من البداية للنهاية
@@ -412,6 +438,19 @@ stateDiagram-v2
 | 2 | لكل صنف الكمية المعدودة فعلًا (صفر = غير موجود) [18] | — |
 | 3 | الحفظ | `system_qty` = الرصيد حتى تاريخ السند، و`difference` = المعدود − النظام، وحركة `adjustment` (أو `opening`) بالفرق وحده [19] |
 
+### 5.7 من المقاس إلى التحويل بين الوحدات
+
+| الخطوة | المسؤول والإجراء | النتيجة |
+|---|---|---|
+| 1 | المدير يفتح شاشة "الوحدات" ويراجع القائمة الأساسية (قطعة، لوح، متر طولي، متر مربع، متر مكعب) [17][74] | كل وحدة بنوعها؛ ويضيف وحدة جديدة عند الحاجة |
+| 2 | يفتح صفحة الصنف ويختار **وحدة الرصيد**، ويُدخل الأبعاد بالمليمتر إن كانت ثابتة [17] | وحدة الرصيد تُقفل بعد أول حركة مخزون [16] |
+| 3 | وحدة رصيد تفقد أكثر من 0.1% بثلاث خانات (المتر المكعب لقطعة بأبعاد) | تُرفض برسالة تقترح وحدة من نوع "عدد"، وتبقى الوحدة الحجمية للبيع والشراء [70] |
+| 4 | النظام يعرض في صفحة الصنف "التحويلات المتاحة" ومصدر كل رقم: الأبعاد أو معامل صريح [17] | الوحدة التي لا قاعدة لها لا تُعرض أصلًا، فلا رقم مخترع |
+| 5 | وحدة لا تحسبها الأبعاد (ربطة = 12 لوحًا) | تُضاف في "وحدات بيع وشراء إضافية" بمعامل صريح [16] |
+| 6 | أصناف قديمة بوحدة نصية | `unit_values` يعرض القيم وأعدادها، ثم `convert_units` تجربةً، ثم `--apply` بعد مراجعة الجدول [71][72] |
+
+*ملاحظة: إدخال بند فاتورة بيع بوحدة غير وحدة الرصيد لم يُنفَّذ بعد في شاشة البيع (§3.11).*
+
 ## 6. التقارير والمقاييس
 
 | المجال | يُقرأ مع | تجنّب هذا الاستنتاج |
@@ -437,10 +476,10 @@ stateDiagram-v2
 
 | الحالة | العدد في الكتالوج |
 |---|---|
-| `missing` | 11 |
+| `missing` | 10 |
 | `implemented` | 3 |
 | `has_test` | 0 |
-| `tested` | 76 |
+| `tested` | 87 |
 | `blocked` | 0 |
 
 **قرارات مسجّلة في وثائق المستودع** (لا قرارات استُنتجت هنا): الشبكة المحلية عبر http [1]، الضريبة معلّقة حتى رد المحاسب [33]، عدم حصر البائع بفرعه [33]، تجربة الطابعة الحرارية قبل المرحلة الثالثة [33].
@@ -475,6 +514,11 @@ stateDiagram-v2
 | ملغى | مستند أُبطل أثره ويبقى للعرض | `cancelled` |
 | نشط | مستند نافذ | `active` |
 | حد إعادة الطلب | رصيد يظهر عنده التنبيه | `reorder_level` |
+| وحدة | وحدة قياس مضبوطة، لها نوع: عدد أو طول أو مساحة أو حجم | `Unit` / `dimension` |
+| وحدة الرصيد | الوحدة التي تُحفظ بها كل كميات الصنف، ولا تتغيّر بعد أول حركة | `Product.stock_unit` |
+| وحدة بيع وشراء | وحدة أخرى للصنف، بمعامل صريح لا تحسبه الأبعاد | `ProductUnit` / `per_stock_unit` |
+| الأبعاد | طول الصنف وعرضه وسماكته بالمليمتر، اختيارية | `length_mm` / `width_mm` / `thickness_mm` |
+| غير قابلة للتحويل | لا قاعدة تحويل بين وحدتين لهذا الصنف؛ لا تُعرض كميتها صفرًا | `None` في `catalog/units.py` |
 | الفروع المسندة | فروع مرتبطة بمستخدم | `Branch.users` / `assigned_branches` |
 | سجل التعديلات | أثر العمليات | `AuditLog` |
 
@@ -490,12 +534,12 @@ stateDiagram-v2
 
 | الحالة | العدد |
 |---|---|
-| `missing` | 11 |
+| `missing` | 10 |
 | `implemented` | 3 |
 | `has_test` | 0 |
-| `tested` | 76 |
+| `tested` | 87 |
 | `blocked` | 0 |
-| المجموع | 90 |
+| المجموع | 100 |
 
 #### الفروع
 
@@ -637,6 +681,22 @@ stateDiagram-v2
 | OPS-07 | أمر عدّ المستندات الملغاة التي حُذفت حركاتها قبل K-01 | للقراءة فقط (transaction READ ONLY)؛ العدد لكل نوع مستند والأرقام بـ --ids | `tested` | `core/management/commands/cancelled_without_movements.py`<br>`core/tests/test_cancelled_without_movements.py::test_counts_old_style_cancelled_document`<br>`core/tests/test_cancelled_without_movements.py::test_writes_are_refused_inside_the_command` |
 | OPS-08 | seed --clear لا يعمل على قاعدة العمل | يرفض إن كانت DEBUG=False أو القاعدة ocean_wood، و--force لا يتجاوز ذلك | `tested` | `core/management/commands/seed.py#PROTECTED_DATABASES`<br>`core/tests/test_cancel_reversal.py::test_clear_refused_when_debug_is_false_even_with_force`<br>`core/tests/test_cancel_reversal.py::test_clear_refused_on_ocean_wood_database` |
 
+#### الوحدات والأبعاد
+
+| المعرّف | الوظيفة | العرض المتوقع / النتيجة | الحالة الهندسية | الدليل (ملف/اختبار) |
+|---|---|---|---|---|
+| UNT-01 | جدول وحدات مضبوط بدل النص الحر | لكل وحدة نوع: عدد أو طول أو مساحة أو حجم؛ والوحدات الأساسية تُنشأ بـ migration بيانات | `tested` | `catalog/models.py#class Unit`<br>`catalog/migrations/0008_base_units.py#BASE_UNITS`<br>`catalog/tests/test_units.py::test_base_units_exist_with_dimensions` |
+| UNT-02 | وحدة رصيد لكل صنف | كل كميات الصنف محفوظة بها؛ والعرض يستعمل unit_label فيُظهر النص القديم ما دامت فارغة | `tested` | `catalog/models.py#def unit_label`<br>`catalog/tests/test_units.py::test_label_prefers_the_stock_unit`<br>`catalog/tests/test_units.py::test_label_falls_back_to_the_legacy_text` |
+| UNT-03 | أبعاد الصنف بالمليمتر (طول وعرض وسماكة) | اختيارية؛ منها يُحسب الطول والمساحة والحجم لوحدة الرصيد الواحدة | `tested` | `catalog/models.py#length_mm`<br>`catalog/tests/test_units.py::test_measures_of_one_board` |
+| UNT-04 | التحويل من الأبعاد حسب نوع وحدة الرصيد | عدد: القطعة بأبعادها. طول: متر من المقطع. مساحة: متر مربع بالسماكة. والنتيجة بدقة كاملة، والتقريب لثلاث خانات عند التخزين وحده | `tested` | `catalog/units.py#def derived_per_stock_unit`<br>`catalog/tests/test_units.py::test_from_stock_qty_keeps_full_precision`<br>`catalog/tests/test_units.py::test_one_linear_metre_has_area_and_volume` |
+| UNT-05 | وحدة بيع وشراء بمعامل صريح | لما لا تحسبه الأبعاد مثل ربطة = 12 لوحًا؛ ويُرفض المعامل لوحدة تحسبها الأبعاد منعًا لمصدرين للرقم نفسه | `tested` | `catalog/models.py#class ProductUnit`<br>`catalog/tests/test_units.py::test_explicit_factor_is_used`<br>`catalog/tests/test_units.py::test_factor_for_a_unit_the_dimensions_cover_is_refused` |
+| UNT-06 | الكمية بلا قاعدة تحويل تبقى غير قابلة للتحويل | الدوال تعيد None ولا تعيد صفرًا؛ وصفحة الصنف لا تعرض الوحدة التي لا قاعدة لها | `tested` | `catalog/units.py#غير قابلة للتحويل`<br>`catalog/tests/test_units.py::test_no_dimensions_means_no_conversion`<br>`catalog/tests/test_units.py::test_partial_dimensions_convert_only_what_they_cover` |
+| UNT-07 | منع وحدة رصيد تفقد دقة الكميات | أكثر من 0.1% ضياعًا بثلاث خانات مرفوض: قطعة 2000×95×18 مم لا تُخزَّن بالمتر المكعب (ضياع 12.28%) | `tested` | `catalog/units.py#def check_stock_unit`<br>`catalog/tests/test_units.py::test_cubic_metre_is_refused_as_stock_unit_for_a_dimensioned_piece`<br>`catalog/tests/test_units.py::test_units_without_precision_loss_are_accepted_as_stock_unit` |
+| UNT-08 | منع تغيير وحدة الرصيد بعد أول حركة مخزون | تغييرها يعيد تفسير كل الكميات المحفوظة؛ وتحديدها أول مرة لصنف قديم مسموح | `tested` | `catalog/models.py#STOCK_UNIT_LOCKED_MESSAGE`<br>`catalog/tests/test_units.py::test_change_refused_after_a_movement`<br>`catalog/tests/test_units.py::test_setting_a_unit_for_the_first_time_is_allowed_even_with_movements` |
+| UNT-09 | أمر عرض قيم الوحدة النصية الحالية | للقراءة فقط (transaction READ ONLY)؛ لكل قيمة عدد الأصناف والفعّالة والتي لها حركات، وتنبيه للقيم المختلفة بالكتابة وحدها | `tested` | `catalog/management/commands/unit_values.py#def unit_values`<br>`catalog/tests/test_unit_values.py::test_counts_per_value`<br>`catalog/tests/test_unit_values.py::test_writes_are_refused_inside_the_command` |
+| UNT-10 | أمر ربط الأصناف بوحدات الرصيد بجدول مطابقة | تجربة (dry-run) تعرض ما سيتغيّر بلا كتابة، و--apply للتنفيذ؛ ولا يلمس صنفًا له وحدة أصلًا، والرفض يُرجع كل شيء | `tested` | `catalog/management/commands/convert_units.py#def apply_mapping`<br>`catalog/tests/test_convert_units.py::test_dry_run_changes_nothing`<br>`catalog/tests/test_convert_units.py::test_apply_keeps_an_existing_link`<br>`catalog/tests/test_convert_units.py::test_precision_guard_refuses_and_rolls_back` |
+| UNT-11 | صفحة الصنف تعرض التحويلات المتاحة ومصدر كل رقم | الأبعاد أو معامل صريح؛ وقائمة الأصناف تنبّه على الصنف بلا وحدة رصيد | `tested` | `catalog/admin.py#def product_conversions`<br>`catalog/tests/test_units_admin.py::test_conversions_card_lists_what_one_stock_unit_equals`<br>`catalog/tests/test_units_admin.py::test_product_list_marks_a_product_without_a_stock_unit` |
+
 #### مؤجل
 
 | المعرّف | الوظيفة | العرض المتوقع / النتيجة | الحالة الهندسية | الدليل (ملف/اختبار) |
@@ -644,7 +704,6 @@ stateDiagram-v2
 | GAP-01 | الموردون وفواتير الشراء وأرصدة الموردين | المورد اليوم نص حر في سند التنزيل (source_note) | `missing` | `inventory/models.py#source_note`<br>`docs/REMAINING.md` |
 | GAP-02 | سعر الشراء والتكلفة وقيمة المخزون والأرباح | لا حقل تكلفة في الصنف ولا في بند سند التنزيل | `missing` | `docs/REMAINING.md` |
 | GAP-03 | ضريبة المبيعات والفوترة الإلكترونية (جوفوترة) | معلّق بقرار المالك؛ الرقم الضريبي نص على المطبوع فقط | `missing` | `docs/REMAINING.md`<br>`core/models.py#tax_number` |
-| GAP-04 | أبعاد الخشب والمتر المكعب وتحويل الوحدات | الوحدة نص حر لكل صنف بلا تحويل | `missing` | `catalog/models.py#unit`<br>`docs/REMAINING.md` |
 | GAP-05 | إغلاق الصندوق اليومي وسندات الصرف والمصاريف | "نقد الصندوق" رقم محسوب فقط | `missing` | `docs/REMAINING.md` |
 | GAP-06 | تقرير مبيعات بفترة لكل فرع وموظف | الرئيسية تعرض اليوم وآخر 30 يومًا فقط | `missing` | `docs/REMAINING.md` |
 | GAP-07 | كشف حساب مطبوع بفترة وأعمار الديون وحد الائتمان | الكشف داخل صفحة الزبون فقط | `missing` | `docs/REMAINING.md` |
@@ -659,7 +718,6 @@ stateDiagram-v2
 | GAP-01 | الموردون وفواتير الشراء | [33] بند 7 |
 | GAP-02 | التكلفة وقيمة المخزون والأرباح | [33] بند 6 |
 | GAP-03 | الضريبة وجوفوترة (معلّق بقرار المالك) | [33] بند 1 |
-| GAP-04 | أبعاد الخشب والمتر المكعب | [33] بند 8 |
 | GAP-05 | إغلاق الصندوق والمصاريف | [33] بند 4 |
 | GAP-06 | تقرير مبيعات بفترة | [33] بند 3 |
 | GAP-07 | كشف حساب مطبوع وأعمار الديون وحد الائتمان | [33] بند 5 |
@@ -669,6 +727,11 @@ stateDiagram-v2
 | PRN-06 | وقت الفاتورة على المطبوع | [33] بند 2 |
 
 كان SEC-06 (رفض `api/` بصيغة JSON، [33] بند 15) هنا، وأُصلح في `7bb71ed`؛ حالته في الكتالوج `tested`.
+
+وكان GAP-04 (أبعاد الخشب والمتر المكعب وتحويل الوحدات، [33] بند 8) هنا، ونُفِّذ على الفرع `feature/units`:
+الوحدات المضبوطة وأنواعها، ووحدة الرصيد، والأبعاد بالمليمتر، وقواعد التحويل، وأمرا `unit_values`
+و`convert_units`. معرّفاته في الكتالوج `UNT-01` إلى `UNT-11`، وتفصيله في §3.11. وبقي منه إدخال بند
+الفاتورة بوحدة أخرى من شاشة البيع.
 
 ---
 
@@ -748,7 +811,7 @@ ocean_wood/
 
 ## 5. الشاشات والـ API والتكامل
 
-125 رابطًا: 17 مخصّصة للمشروع، و82 لصفحات النماذج في اللوحة، و26 صفحات عامة للوحة [42]. نقاط JSON الأربع تحت `/dashboard/sales/api/` تخدم شاشة البيع وحدها وتتطلب جلسة موظف وصلاحية `sales.add_sale` [24][26]. الرفض فيها JSON لا صفحة: 401 مع `login_url` لغير المسجّل أو المعطّل، و403 لغير الموظف أو بلا صلاحية (`api_permission` في `sales/views.py`، و`api()` بدل `admin_view` في `sales/urls.py` مع `csrf_protect` و`never_cache`) [24][26][66]. بقية صفحات `sales/` كما هي: تحويل لصفحة الدخول أو صفحة 403 [66]. الروابط القديمة `/admin/` و `/sales/` و `/inventory/` تُحوَّل دائمًا إلى `/dashboard/` (301 لـ GET، و308 لغيره) [13]. **لا تكاملات خارجية.** الجرد الكامل في الفصل 10.
+131 رابطًا: 17 مخصّصة للمشروع، و87 لصفحات النماذج في اللوحة، و27 صفحات عامة للوحة [42]. نقاط JSON الأربع تحت `/dashboard/sales/api/` تخدم شاشة البيع وحدها وتتطلب جلسة موظف وصلاحية `sales.add_sale` [24][26]. الرفض فيها JSON لا صفحة: 401 مع `login_url` لغير المسجّل أو المعطّل، و403 لغير الموظف أو بلا صلاحية (`api_permission` في `sales/views.py`، و`api()` بدل `admin_view` في `sales/urls.py` مع `csrf_protect` و`never_cache`) [24][26][66]. بقية صفحات `sales/` كما هي: تحويل لصفحة الدخول أو صفحة 403 [66]. الروابط القديمة `/admin/` و `/sales/` و `/inventory/` تُحوَّل دائمًا إلى `/dashboard/` (301 لـ GET، و308 لغيره) [13]. **لا تكاملات خارجية.** الجرد الكامل في الفصل 10.
 
 ## 6. نموذج الإعدادات
 
@@ -808,6 +871,9 @@ ocean_wood/
 | 11 | فحص الإعدادات | `venv\Scripts\python.exe manage.py check --deploy` [34] | `System check identified no issues` |
 | 12 | التشغيل والتجربة | `Start-ScheduledTask -TaskName 'OceanWood Server'`، ثم من جهاز آخر: الدخول، فتح فاتورة قديمة وطباعتها، بحث صنف في شاشة البيع، صفحة الكميات [34] | كل ذلك يعمل |
 | 13 | فحوص التحديث الخاصة | ما تذكره ملاحظات التحديث، مثل `manage.py cancelled_without_movements` بعد `inventory.0008` [67] | الناتج مسجّل |
+| 14 | ربط الأصناف بوحدات الرصيد (بعد `catalog.0007` و`0008` فقط) | `venv\Scripts\python.exe manage.py unit_values` [71]، ثم جدول مطابقة يراجعه المالك، ثم `venv\Scripts\python.exe manage.py convert_units --mapping mapping.csv` (تجربة) وبعد مراجعة الناتج `... --apply` [72] | التجربة تعرض ما سيتغيّر، والتنفيذ يذكر عدد الأصناف المربوطة وكم بقي بلا وحدة |
+
+**عن الخطوة 14:** الخطوتان 1 و2 (`unit_values` وجدول المطابقة) للقراءة وحدهما ويمكن تشغيلهما قبل التحديث بأيام. والتنفيذ (`--apply`) خطوة بيانات منفصلة عن `migrate` عمدًا، فيمكن تأجيلها: الأصناف غير المربوطة تعمل كما قبل التحديث، وتعرض وحدتها النصية القديمة، ولا تدخل أي تحويل.
 
 **خطة التراجع:**
 
@@ -827,11 +893,13 @@ ocean_wood/
 | إعادة توليد التوثيق | `scripts\document_database.py`، `document_system.py`، `document_functions.py`، ثم `build_documentation.py` [54][55][56][57] |
 | فحص التوثيق | كل سكربت بـ `--check`؛ و`build_documentation.py --check` يشغّل الثلاثة ويفحص الاستشهادات [57] |
 
-**الاختبارات:** 32 ملف اختبار، و550 دالة `test_` (بالعدّ النصي): `core` 283، `catalog` 16، `inventory` 100، `sales` 151. نتيجة تشغيل 2026-12-15 أدناه [64].
+**الاختبارات:** 36 ملف اختبار، و602 دالة `test_` (بالعدّ النصي): `core` 283، `catalog` 68، `inventory` 100، `sales` 151. نتيجة تشغيل 2026-12-15 أدناه [64].
 
 ### نتيجة تشغيل الاختبارات
 
-**لا اختبار فاشل.** الاختبار الذي كان الفاشل الوحيد في تشغيل 2026-12-14، `core/tests/test_url_audit.py::AuditFindingTests.test_finding_api_denials_are_not_json` (4 اختبارات فرعية: ردّ `text/html` بدل JSON للموظف بلا صلاحية، وتحويل 302 للزائر)، ينجح الآن بعد إصلاح SEC-06 [49][66]. اختبارات K-01 الجديدة في `core/tests/test_cancel_reversal.py` [65]، واختبارات الأمر في `core/tests/test_cancelled_without_movements.py` [67].
+**لا اختبار فاشل.** الاختبار الذي كان الفاشل الوحيد في تشغيل 2026-12-14، `core/tests/test_url_audit.py::AuditFindingTests.test_finding_api_denials_are_not_json` (4 اختبارات فرعية: ردّ `text/html` بدل JSON للموظف بلا صلاحية، وتحويل 302 للزائر)، ينجح الآن بعد إصلاح SEC-06 [49][66]. اختبارات K-01 في `core/tests/test_cancel_reversal.py` [65]، واختبارات الأمر في `core/tests/test_cancelled_without_movements.py` [67].
+
+اختبارات الوحدات الجديدة في هذه الجولة: `catalog/tests/test_units.py` (قواعد التحويل الأربع، والاشتقاق بأنواع وحدة الرصيد الثلاثة، وحدّ الدقة 0.1% بمثال قطعة 2000×95×18 مم، وقفل وحدة الرصيد بعد أول حركة) [75]، و`catalog/tests/test_unit_values.py` و`catalog/tests/test_convert_units.py` (التجربة لا تغيّر شيئًا، والرفض يُرجع كل شيء) [71][72]، و`catalog/tests/test_units_admin.py` (بطاقة التحويلات ومصدر كل رقم).
 
 #### نتيجة تشغيل الاختبارات
 
@@ -840,11 +908,11 @@ ocean_wood/
 | البند | القيمة |
 |---|---|
 | التاريخ | 2026-12-15 |
-| المراجعة | `355bfa64474a18b7788c5794f645ed43e33e564c` (master 9844407 مع تغييرات commit التوثيق: التوثيق وتعليقان في الكود فقط) |
-| قاعدة الاختبار | PostgreSQL 19.0 مؤقت ومستقل (initdb في مجلد مؤقت، منفذ 55432، يُحذف بعد التشغيل). Docker غير مثبّت على الجهاز. ليس قاعدة ocean_wood الحقيقية. |
+| المراجعة | `5a84e17aa78b41be9c0d1de962ed80cbc77a7b92` (الفرع feature/units (البند 1: الوحدات والأبعاد)) |
+| قاعدة الاختبار | PostgreSQL 19 مؤقتة (ocean_wood_tmp)، Python 3.15، Django 6.1.3 |
 | الأمر | `manage.py test -v 2 --noinput` مع `DB_HOST/DB_PORT/DB_USER/DB_NAME` موجّهة للقاعدة المؤقتة |
-| Django: Ran | 550 اختبارًا في 319.418 ثانية |
-| ناجح `passed` | 550 |
+| Django: Ran | 602 اختبارًا في 340.767 ثانية |
+| ناجح `passed` | 602 |
 | فاشل `failed` | 0 |
 | خطأ `error` | 0 |
 | متخطّى `skipped` | 0 |
@@ -865,11 +933,11 @@ ocean_wood/
 | البند | العدد |
 |---|---|
 | التطبيقات المثبتة (منها تطبيقات المشروع) | 13 (4) |
-| كل الروابط (URL patterns) | 125 |
+| كل الروابط (URL patterns) | 131 |
 | روابط المشروع المخصّصة (شاشات و JSON) | 17 |
-| روابط صفحات النماذج في لوحة الإدارة | 82 |
-| روابط لوحة الإدارة العامة (دخول، خروج، فهرس...) | 26 |
-| أوامر manage.py الخاصة بالمشروع | 7 |
+| روابط صفحات النماذج في لوحة الإدارة | 87 |
+| روابط لوحة الإدارة العامة (دخول، خروج، فهرس...) | 27 |
+| أوامر manage.py الخاصة بالمشروع | 9 |
 | أسماء متغيرات البيئة | 13 |
 
 - [apps.md](system/generated/apps.md) · [urls.md](system/generated/urls.md) · [commands.md](system/generated/commands.md) · [environment.md](system/generated/environment.md) · [system.json](system/generated/system.json)
@@ -888,14 +956,14 @@ ocean_wood/
 | `staticfiles` | الملفات الثابتة | `django.contrib.staticfiles` (مكتبة) | 0 | — | — | — | — |
 | `axes` | Axes | `axes` (مكتبة) | 4 | — | — | — | — |
 | `core` | النظام | `core/` | 2 | 4 | 3 | 14 | 16 / 283 |
-| `catalog` | البيانات الأساسية | `catalog/` | 3 | 6 | 2 | 0 | 2 / 16 |
+| `catalog` | البيانات الأساسية | `catalog/` | 5 | 8 | 2 | 0 | 6 / 68 |
 | `inventory` | المخزون | `inventory/` | 7 | 8 | 4 | 0 | 6 / 100 |
 | `sales` | المبيعات والحسابات | `sales/` | 6 | 9 | 11 | 5 | 8 / 151 |
 
 #### ملفات Python في كل تطبيق من المشروع
 
 - `core`: `__init__.py`, `admin.py`, `admin_mixins.py`, `apps.py`, `audit.py`, `dashboard.py`, `kpis.py`, `models.py`, `permissions.py`, `roles.py`, `services.py`, `text.py`, `views.py`
-- `catalog`: `__init__.py`, `admin.py`, `apps.py`, `models.py`
+- `catalog`: `__init__.py`, `admin.py`, `apps.py`, `models.py`, `units.py`
 - `inventory`: `__init__.py`, `admin.py`, `apps.py`, `models.py`, `services.py`, `urls.py`, `views.py`
 - `sales`: `__init__.py`, `admin.py`, `apps.py`, `forms.py`, `models.py`, `services.py`, `urls.py`, `views.py`
 
@@ -905,10 +973,12 @@ ocean_wood/
 |---|---|---|---|---|
 | `cancelled_without_movements` | `core` | `core/management/commands/cancelled_without_movements.py` | `--ids` | يعدّ المستندات الملغاة التي لا حركات مخزون لها (حُذفت حركاتها قبل K-01). للقراءة فقط. |
 | `compile_translations` | `core` | `core/management/commands/compile_translations.py` | — | يحوّل ملفات .po في LOCALE_PATHS إلى .mo (بلا gettext). |
+| `convert_units` | `catalog` | `catalog/management/commands/convert_units.py` | `--mapping`, `--apply` | يربط الأصناف بوحدات الرصيد حسب جدول مطابقة. تجربة بلا كتابة ما لم يُذكر --apply. |
 | `normalize_phones` | `core` | `core/management/commands/normalize_phones.py` | `--apply` | يوحّد صيغة هواتف الزبائن. للقراءة فقط ما لم يُمرَّر --apply. |
 | `seed` | `core` | `core/management/commands/seed.py` | `--clear`, `--force` | يضيف سطرين من البيانات التجريبية في كل جدول (آمن للتكرار)، أو يحذفها بـ --clear. |
 | `serve` | `core` | `core/management/commands/serve.py` | `--host`, `--port` | تشغيل النظام بخادم waitress على المنفذ PORT من ملف .env (الافتراضي 8080). |
 | `setup_roles` | `core` | `core/management/commands/setup_roles.py` | `--reset` | ينشئ مجموعات المدير والمحاسب والبائع مع صلاحياتها (آمن للتكرار). |
+| `unit_values` | `catalog` | `catalog/management/commands/unit_values.py` | `--names` | يعرض قيم الوحدة النصية الحالية وعدد الأصناف لكل قيمة، أساسًا لجدول المطابقة. للقراءة فقط. |
 | `users_without_branch` | `core` | `core/management/commands/users_without_branch.py` | — | يعرض الموظفين النشطين بلا فرع مسند ممن لا يرون كل الفروع (لإسناد فروعهم قبل النشر). |
 
 أوامر من مكتبات أخرى متاحة أيضًا (django، axes، unfold، whitenoise...): `axes`, `django.contrib.auth`, `django.contrib.contenttypes`, `django.contrib.sessions`, `django.contrib.staticfiles`, `django.core`
@@ -979,6 +1049,7 @@ ocean_wood/
 | `/dashboard/core/companysettings/<path:object_id>/` | `` | `django.views.generic.base.RedirectView` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) |  |
 | `/dashboard/core/loginlock/<path:object_id>/` | `` | `django.views.generic.base.RedirectView` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) |  |
 | `/dashboard/catalog/branch/<path:object_id>/` | `` | `django.views.generic.base.RedirectView` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) |  |
+| `/dashboard/catalog/unit/<path:object_id>/` | `` | `django.views.generic.base.RedirectView` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) |  |
 | `/dashboard/catalog/product/<path:object_id>/` | `` | `django.views.generic.base.RedirectView` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) |  |
 | `/dashboard/catalog/customer/<path:object_id>/` | `` | `django.views.generic.base.RedirectView` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) |  |
 | `/dashboard/inventory/stockmovement/<path:object_id>/` | `` | `django.views.generic.base.RedirectView` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) |  |
@@ -1026,6 +1097,11 @@ ocean_wood/
 | `/dashboard/catalog/branch/<path:object_id>/history/` | `admin:catalog_branch_history` | `catalog.admin.BranchAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.branch`: عرض أو تعديل (view/change) |
 | `/dashboard/catalog/branch/<path:object_id>/delete/` | `admin:catalog_branch_delete` | `catalog.admin.BranchAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.branch`: حذف (delete) |
 | `/dashboard/catalog/branch/<path:object_id>/change/` | `admin:catalog_branch_change` | `catalog.admin.BranchAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.branch`: عرض أو تعديل (view/change) |
+| `/dashboard/catalog/unit/` | `admin:catalog_unit_changelist` | `catalog.admin.UnitAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.unit`: عرض أو تعديل (view/change) |
+| `/dashboard/catalog/unit/add/` | `admin:catalog_unit_add` | `catalog.admin.UnitAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.unit`: إضافة (add) |
+| `/dashboard/catalog/unit/<path:object_id>/history/` | `admin:catalog_unit_history` | `catalog.admin.UnitAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.unit`: عرض أو تعديل (view/change) |
+| `/dashboard/catalog/unit/<path:object_id>/delete/` | `admin:catalog_unit_delete` | `catalog.admin.UnitAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.unit`: حذف (delete) |
+| `/dashboard/catalog/unit/<path:object_id>/change/` | `admin:catalog_unit_change` | `catalog.admin.UnitAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.unit`: عرض أو تعديل (view/change) |
 | `/dashboard/catalog/product/` | `admin:catalog_product_changelist` | `catalog.admin.ProductAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.product`: عرض أو تعديل (view/change) |
 | `/dashboard/catalog/product/add/` | `admin:catalog_product_add` | `catalog.admin.ProductAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.product`: إضافة (add) |
 | `/dashboard/catalog/product/<path:object_id>/history/` | `admin:catalog_product_history` | `catalog.admin.ProductAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.product`: عرض أو تعديل (view/change) |
@@ -1090,8 +1166,8 @@ ocean_wood/
 
 | النطاق | الجداول (منها ربط تلقائي) | الأعمدة | المفاتيح الأجنبية | الـ migrations |
 |---|---|---|---|---|
-| تطبيقات المشروع | 19 (1) | 156 | 42 | 27 |
-| كل التطبيقات المثبتة | 32 (4) | 225 | 52 | 56 |
+| تطبيقات المشروع | 21 (1) | 168 | 45 | 29 |
+| كل التطبيقات المثبتة | 34 (4) | 237 | 55 | 58 |
 
 نماذج Proxy بلا جدول: 1 (`core.LoginLock` على جدول axes) [4].
 
@@ -1171,7 +1247,7 @@ flowchart LR
 | الإلغاء | تحديث `status` وحقول الإلغاء، وإضافة صف `StockMovement` عكسي لكل حركة؛ لا حذف. `clear_movements` ترفض حذف حركات مستند ملغى أو أي حركة عكسية أو معكوسة، و`PROTECT` على `reverses` يمنع حذف حركة لها عكس [5][19][18] |
 | التاريخ والتدقيق | `core_auditlog` لكل إنشاء/تعديل/إلغاء/حذف من اللوحة وشاشة البيع والمرتجع [6][9][24][23] |
 | النسخ والاستعادة | `scripts/backup.ps1` و README [31][32] |
-| إجراء تطبيق الـ migrations | `manage.py migrate` ضمن خطوات التحديث في README [32]. migration القيود `sales.0006` تفحص البيانات الموجودة أولًا (`RunPython check_existing_data`) وتتوقف برسالة عربية إن وُجدت صفوف مخالفة [51]. `inventory.0008` تغيير بنية فقط (حقل `reverses` وقيد ونوع جديد)، والصفوف السابقة توافق قيدها لأنها كلها بلا `reverses` وليست `reversal` [18]. الإجراء الكامل في الجزء الثالث 8.1. لا نمط expand → backfill → validate → contract موثّق غير هذا |
+| إجراء تطبيق الـ migrations | `manage.py migrate` ضمن خطوات التحديث في README [32]. migration القيود `sales.0006` تفحص البيانات الموجودة أولًا (`RunPython check_existing_data`) وتتوقف برسالة عربية إن وُجدت صفوف مخالفة [51]. `inventory.0008` تغيير بنية فقط (حقل `reverses` وقيد ونوع جديد)، والصفوف السابقة توافق قيدها لأنها كلها بلا `reverses` وليست `reversal` [18]. و`catalog.0007` تغيير بنية بحقول تقبل الفراغ، و`catalog.0008` بيانات (إنشاء الوحدات الأساسية) منفصلة عنها، وربط الأصناف خارج الـ migrations كليًا في أمر بوضع تجربة [73][74][72]. الإجراء الكامل في الجزء الثالث 8.1. لا نمط expand → backfill → validate → contract موثّق غير هذا |
 
 ## 4. جداول خارج نماذج المشروع
 
@@ -1317,11 +1393,49 @@ flowchart LR
 | `name` | `name` CharField | `varchar(150)` | NOT NULL | UNIQUE |  |  |  |
 | `search_name` | `search_name` CharField (blank) (غير قابل للتعديل في النماذج) | `varchar(150)` | NOT NULL | INDEX |  |  |  |
 | `category` | `category` CharField (blank) | `varchar(100)` | NOT NULL |  |  |  |  |
-| `unit` | `unit` CharField | `varchar(30)` | NOT NULL |  | Python: `'لوح'` |  |  |
+| `unit` | `unit` CharField (غير قابل للتعديل في النماذج) | `varchar(30)` | NOT NULL |  | Python: `'لوح'` |  |  |
+| `stock_unit_id` | `stock_unit` ForeignKey | `bigint` | NULL | FK INDEX |  | ForeignKey → `catalog_unit.id` (PROTECT) |  |
+| `length_mm` | `length_mm` DecimalField (blank) | `numeric(10, 2)` | NULL |  |  |  |  |
+| `width_mm` | `width_mm` DecimalField (blank) | `numeric(10, 2)` | NULL |  |  |  |  |
+| `thickness_mm` | `thickness_mm` DecimalField (blank) | `numeric(10, 2)` | NULL |  |  |  |  |
 | `default_price` | `default_price` DecimalField | `numeric(12, 3)` | NOT NULL |  | Python: `0` |  |  |
 | `reorder_level` | `reorder_level` DecimalField | `numeric(12, 3)` | NOT NULL |  | Python: `0` |  |  |
 | `is_active` | `is_active` BooleanField | `boolean` | NOT NULL |  | Python: `True` |  |  |
 | `notes` | `notes` TextField (blank) | `text` | NOT NULL |  |  |  |  |
+
+#### `catalog_productunit`
+
+- **النموذج:** `catalog.ProductUnit` (وحدة بيع وشراء)
+- **المصدر:** `catalog/models.py`
+- **الوصف (docstring):** وحدة بيع أو شراء إضافية لصنف، بمعامل صريح يُدخله المستخدم. تُستعمل حين لا تكفي الأبعاد: مثل "ربطة = 12 لوحًا". أما ما تحسبه الأبعاد (الطول والمساحة والحجم) فيُرفض إدخاله هنا، حتى لا يوجد مصدران للرقم نفسه.
+- **الترتيب الافتراضي (ordering):** `product, unit`
+
+| العمود | حقل Django | نوع PostgreSQL | Null | مفاتيح/فهرس | الافتراضي | العلاقة و on_delete | الخيارات |
+|---|---|---|---|---|---|---|---|
+| `id` | `id` BigAutoField (blank) | `bigint` | NOT NULL | PK |  |  |  |
+| `product_id` | `product` ForeignKey | `bigint` | NOT NULL | FK INDEX |  | ForeignKey → `catalog_product.id` (CASCADE) |  |
+| `unit_id` | `unit` ForeignKey | `bigint` | NOT NULL | FK INDEX |  | ForeignKey → `catalog_unit.id` (PROTECT) |  |
+| `per_stock_unit` | `per_stock_unit` DecimalField | `numeric(18, 9)` | NOT NULL |  |  |  |  |
+
+**القيود المركّبة:**
+
+| الاسم | النوع | الحقول | الشرط |
+|---|---|---|---|
+| `unique_product_unit` | UniqueConstraint | product, unit |  |
+
+#### `catalog_unit`
+
+- **النموذج:** `catalog.Unit` (وحدة)
+- **المصدر:** `catalog/models.py`
+- **الوصف (docstring):** وحدة قياس مضبوطة، بدل النص الحر. النوع (عدد/طول/مساحة/حجم) هو ما يسمح بالتحويل من الأبعاد. لا يُجمع شيء بين وحدتين من نوعين مختلفين إلا عبر أبعاد الصنف أو معامل صريح له (catalog/units.py).
+- **الترتيب الافتراضي (ordering):** `dimension, name`
+
+| العمود | حقل Django | نوع PostgreSQL | Null | مفاتيح/فهرس | الافتراضي | العلاقة و on_delete | الخيارات |
+|---|---|---|---|---|---|---|---|
+| `id` | `id` BigAutoField (blank) | `bigint` | NOT NULL | PK |  |  |  |
+| `name` | `name` CharField | `varchar(30)` | NOT NULL | UNIQUE |  |  |  |
+| `dimension` | `dimension` CharField | `varchar(10)` | NOT NULL |  | Python: `'count'` |  | `count`=عدد, `length`=طول, `area`=مساحة, `volume`=حجم |
+| `is_active` | `is_active` BooleanField | `boolean` | NOT NULL |  | Python: `True` |  |  |
 
 ### قاموس البيانات: `inventory`
 
@@ -1650,7 +1764,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   core0001[core.0001] --> core0004[core.0004 login_lock]
-  catalog0001[catalog.0001] --> catalog0006[catalog.0006 grant_view_all_branches]
+  catalog0001[catalog.0001] --> catalog0008[catalog.0008 base_units]
   inventory0001[inventory.0001] --> inventory0008[inventory.0008 stockmovement_reversal]
   sales0001[sales.0001] --> sales0009[sales.0009 allow_negative_stock_permission]
   catalog0001 --> inventory0001
@@ -1669,7 +1783,7 @@ flowchart LR
 - `admin.0003_logentry_add_action_flag_choices`
 - `auth.0013_alter_permission_options`
 - `axes.0010_accessattemptexpiration`
-- `catalog.0006_grant_view_all_branches`
+- `catalog.0008_base_units`
 - `contenttypes.0002_remove_content_type_name`
 - `core.0004_login_lock`
 - `inventory.0008_stockmovement_reversal`
@@ -1743,7 +1857,7 @@ flowchart LR
 | `0003_company_settings` | `core/migrations/0003_company_settings.py` | `core.0002_alter_auditlog_action` | CreateModel: Create model CompanySettings |
 | `0004_login_lock` | `core/migrations/0004_login_lock.py` | `axes.0010_accessattemptexpiration`, `core.0003_company_settings` | CreateModel: Create proxy model LoginLock |
 
-### `catalog` (6)
+### `catalog` (8)
 
 | الـ migration | الملف | يعتمد على | العمليات |
 |---|---|---|---|
@@ -1753,6 +1867,8 @@ flowchart LR
 | `0004_branch_users` | `catalog/migrations/0004_branch_users.py` | `catalog.0003_search_name`, `auth.__first__` | AddField: Add field users to branch |
 | `0005_alter_branch_options_product_reorder_level` | `catalog/migrations/0005_alter_branch_options_product_reorder_level.py` | `catalog.0004_branch_users` | AlterModelOptions: Change Meta options on branch<br>AddField: Add field reorder_level to product |
 | `0006_grant_view_all_branches` | `catalog/migrations/0006_grant_view_all_branches.py` | `auth.0012_alter_user_first_name_max_length`, `contenttypes.0002_remove_content_type_name`, `catalog.0005_alter_branch_options_product_reorder_level`, `sales.0005_payment_payment_date_idx_sale_sale_date_idx` | RunPython `grant` |
+| `0007_units_and_dimensions` | `catalog/migrations/0007_units_and_dimensions.py` | `catalog.0006_grant_view_all_branches` | CreateModel: Create model Unit<br>AddField: Add field length_mm to product<br>AddField: Add field thickness_mm to product<br>AddField: Add field width_mm to product<br>AlterField: Alter field unit on product<br>AddField: Add field stock_unit to product<br>CreateModel: Create model ProductUnit |
+| `0008_base_units` | `catalog/migrations/0008_base_units.py` | `catalog.0007_units_and_dimensions` | RunPython `create_units` |
 
 ### `inventory` (8)
 
@@ -1897,3 +2013,9 @@ flowchart LR
 67. أمر عدّ المستندات الملغاة بلا حركات — `core/management/commands/cancelled_without_movements.py`
 68. أمر البيانات التجريبية — `core/management/commands/seed.py`
 69. migration الحركات العكسية — `inventory/migrations/0008_stockmovement_reversal.py`
+70. قواعد تحويل الوحدات — `catalog/units.py`
+71. أمر قيم الوحدة النصية الحالية — `catalog/management/commands/unit_values.py`
+72. أمر ربط الأصناف بوحدات الرصيد — `catalog/management/commands/convert_units.py`
+73. migration الوحدات والأبعاد — `catalog/migrations/0007_units_and_dimensions.py`
+74. migration إنشاء الوحدات الأساسية — `catalog/migrations/0008_base_units.py`
+75. اختبارات الوحدات والأبعاد والتحويل — `catalog/tests/test_units.py`
