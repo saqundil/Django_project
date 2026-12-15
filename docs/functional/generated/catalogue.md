@@ -25,7 +25,7 @@
 
 | المعرّف | الوظيفة | العرض المتوقع / النتيجة | الحالة الهندسية | الدليل (ملف/اختبار) |
 |---|---|---|---|---|
-| PRD-01 | إضافة صنف بالاسم والفئة والوحدة والسعر الافتراضي وحد إعادة الطلب | صنف يظهر في البحث وشاشة البيع | `implemented` | `catalog/models.py#class Product`<br>`catalog/admin.py#class ProductAdmin` |
+| PRD-01 | إضافة صنف بالاسم والفئة ووحدة الرصيد والأبعاد والسعر الافتراضي وحد إعادة الطلب | صنف يظهر في البحث وشاشة البيع | `implemented` | `catalog/models.py#class Product`<br>`catalog/admin.py#class ProductAdmin` |
 | PRD-02 | بحث عربي يتجاهل فروق الإملاء (أ/ا، ة/ه، ى/ي، التشكيل) | البحث عن "احمد" يجد "أحمد" | `tested` | `core/text.py#def normalize_arabic`<br>`core/tests/test_text.py::test_alef_forms`<br>`core/tests/test_text.py::test_product_changelist` |
 | PRD-03 | تعديل السعر الافتراضي من القائمة مع تسجيله | سطر في سجل التعديلات بالسعر القديم والجديد | `tested` | `catalog/admin.py#list_editable`<br>`core/tests/test_cancel_and_audit.py::test_product_price_change_from_list_is_logged` |
 | PRD-04 | إخفاء السعر وسجل التعديلات عن مشاهد المخزن | المشاهد لا يرى عمود السعر ولا صفحة التاريخ | `tested` | `catalog/admin.py#hidden_from_warehouse_viewer`<br>`inventory/tests/test_warehouse_viewer.py::test_price_and_audit_hidden_from_viewer` |
