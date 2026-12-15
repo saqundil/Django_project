@@ -5,13 +5,15 @@ from django.contrib.admin.utils import unquote
 from django.core.exceptions import PermissionDenied
 from django.utils.formats import localize
 from django.utils.html import format_html, format_html_join
-from unfold.admin import ModelAdmin
+from unfold.admin import ModelAdmin, TabularInline
 
 from core.admin_mixins import ArabicSearchMixin, AuditAdminMixin, NoHistoryForWarehouseViewerMixin
 from core.permissions import is_warehouse_viewer
 from sales.services import customer_balance, customer_statement
 
-from .models import Branch, Customer, Product
+from .units import derived_per_stock_unit, measure_per_stock_unit
+
+from .models import Branch, Customer, Product, ProductUnit, Unit
 
 
 @admin.register(Branch)
@@ -21,13 +23,69 @@ class BranchAdmin(ModelAdmin):
     filter_horizontal = ['users']
 
 
+@admin.register(Unit)
+class UnitAdmin(ModelAdmin):
+    list_display = ['name', 'dimension', 'products_count', 'is_active']
+    list_filter = ['dimension', 'is_active']
+    search_fields = ['name']
+
+    @admin.display(description='الأصناف برصيدها')
+    def products_count(self, obj):
+        return obj.products.count()
+
+
+def product_conversions(product):
+    """ما تساويه وحدة رصيد واحدة بكل وحدة أخرى فعّالة، ومن أين جاء الرقم. للعرض في صفحة الصنف.
+
+    الوحدة التي لا قاعدة لها لا تظهر أصلًا: لا يُعرض عنها صفر ولا رقم مخترع.
+    """
+    if not product.stock_unit_id:
+        return []
+    rows = []
+    for unit in Unit.objects.filter(is_active=True).exclude(pk=product.stock_unit_id):
+        measure = measure_per_stock_unit(product, unit)
+        if measure is None:
+            continue
+        source = 'الأبعاد' if derived_per_stock_unit(product, unit) is not None else 'معامل صريح'
+        rows.append({'unit': unit.name, 'measure': f'{measure.normalize():f}', 'source': source})
+    return rows
+
+
+class ProductUnitInline(TabularInline):
+    """وحدات البيع والشراء الإضافية: ما لا تحسبه الأبعاد وحده (مثل "ربطة = 12 لوحًا")."""
+
+    model = ProductUnit
+    extra = 0
+    fields = ['unit', 'per_stock_unit']
+    verbose_name = 'وحدة بيع وشراء'
+    verbose_name_plural = 'وحدات بيع وشراء إضافية (بمعامل صريح)'
+
+
 @admin.register(Product)
 class ProductAdmin(NoHistoryForWarehouseViewerMixin, ArabicSearchMixin, AuditAdminMixin, ModelAdmin):
-    list_display = ['name', 'category', 'unit', 'default_price', 'is_active']
-    list_filter = ['category', 'is_active']
+    list_display = ['name', 'category', 'unit_column', 'dimensions_column', 'default_price', 'is_active']
+    list_filter = ['category', 'stock_unit', 'is_active']
     search_fields = ['search_name']   # البحث الفعلي في ArabicSearchMixin
     list_editable = ['default_price']
+    list_select_related = ['stock_unit']
+    inlines = [ProductUnitInline]
     change_form_template = 'admin/catalog/product/change_form.html'
+
+    @admin.display(description='الوحدة', ordering='stock_unit__name')
+    def unit_column(self, obj):
+        """وحدة الرصيد، أو النص القديم مع تنبيه ما دام الصنف لم يُربط بوحدة بعد (أمر convert_units)."""
+        if obj.stock_unit_id:
+            return obj.stock_unit.name
+        return format_html('<span title="لم تُحدَّد وحدة رصيد بعد">{} ⚠</span>', obj.unit)
+
+    @admin.display(description='الأبعاد (مم)')
+    def dimensions_column(self, obj):
+        values = [obj.length_mm, obj.width_mm, obj.thickness_mm]
+        if not any(values):
+            return '—'
+        # normalize ثم :f تحذف الأصفار الزائدة بلا صيغة أسية: 2000.00 ← 2000، و0.50 ← 0.5
+        return format_html('<span dir="ltr">{}</span>',
+                           '×'.join(f'{v.normalize():f}' if v else '?' for v in values))
     # ما يُخفى عن "مشاهد المخزن فقط": السعر، وسجل التعديلات لأنه يعرض تغييرات السعر.
     # وصفحة "التاريخ" ممنوعة عنه للسبب نفسه (NoHistoryForWarehouseViewerMixin).
     hidden_from_warehouse_viewer = ('default_price', 'audit_history')
@@ -58,13 +116,14 @@ class ProductAdmin(NoHistoryForWarehouseViewerMixin, ArabicSearchMixin, AuditAdm
         return queryset, may_have_duplicates
 
     def change_view(self, request, object_id, form_url='', extra_context=None):
-        """المشاهد يرى في صفحة الصنف رصيده في فروعه المسندة."""
+        """المشاهد يرى في صفحة الصنف رصيده في فروعه المسندة، والجميع يرى التحويلات المتاحة."""
         extra_context = dict(extra_context or {})
-        if is_warehouse_viewer(request.user):
+        product = self.get_object(request, unquote(object_id))
+        if product is not None:
+            extra_context['conversions'] = product_conversions(product)
+        if product is not None and is_warehouse_viewer(request.user):
             from inventory.views import product_stock_by_branch   # تجنّب استيراد دائري catalog ↔ inventory
-            obj = self.get_object(request, unquote(object_id))
-            if obj is not None:
-                extra_context['stock_by_branch'] = product_stock_by_branch(request.user, obj)
+            extra_context['stock_by_branch'] = product_stock_by_branch(request.user, product)
         return super().change_view(request, object_id, form_url, extra_context)
 
 

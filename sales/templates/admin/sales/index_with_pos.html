@@ -198,13 +198,13 @@
               {% for row in kpi.stock.out|slice:":8" %}
                 <li class="kpi-alert-out">
                   <span><bdi>{{ row.product__name }}</bdi><small class="dash-muted">{{ row.branch__name }}</small></span>
-                  <span class="kpi-alert-qty"><span class="num" dir="ltr">{{ row.qty|qty }}</span> {{ row.product__unit }}<span class="dash-badge dash-badge-danger">نافد</span></span>
+                  <span class="kpi-alert-qty"><span class="num" dir="ltr">{{ row.qty|qty }}</span> {{ row.unit_label }}<span class="dash-badge dash-badge-danger">نافد</span></span>
                 </li>
               {% endfor %}
               {% for row in kpi.stock.low|slice:":8" %}
                 <li class="kpi-alert-low">
                   <span><bdi>{{ row.product__name }}</bdi><small class="dash-muted">{{ row.branch__name }} · الحد <span class="num">{{ row.product__reorder_level|qty }}</span></small></span>
-                  <span class="kpi-alert-qty"><span class="num" dir="ltr">{{ row.qty|qty }}</span> {{ row.product__unit }}<span class="dash-badge dash-badge-warning">قارب النفاد</span></span>
+                  <span class="kpi-alert-qty"><span class="num" dir="ltr">{{ row.qty|qty }}</span> {{ row.unit_label }}<span class="dash-badge dash-badge-warning">قارب النفاد</span></span>
                 </li>
               {% endfor %}
             </ul>

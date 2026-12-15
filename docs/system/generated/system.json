@@ -107,18 +107,19 @@
    "verbose_name": "البيانات الأساسية",
    "path": "catalog",
    "project": true,
-   "models": 3,
+   "models": 5,
    "files": [
     "__init__.py",
     "admin.py",
     "apps.py",
-    "models.py"
+    "models.py",
+    "units.py"
    ],
    "templates": 2,
    "static": 0,
-   "tests": 16,
-   "test_files": 2,
-   "migrations": 6
+   "tests": 68,
+   "test_files": 6,
+   "migrations": 8
   },
   {
    "label": "inventory",
@@ -843,6 +844,72 @@
    "group": "framework"
   },
   {
+   "path": "/dashboard/catalog/unit/",
+   "name": "admin:catalog_unit_changelist",
+   "view": "catalog.admin.UnitAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.unit`: عرض أو تعديل (view/change)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/unit/add/",
+   "name": "admin:catalog_unit_add",
+   "view": "catalog.admin.UnitAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.unit`: إضافة (add)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/unit/<path:object_id>/history/",
+   "name": "admin:catalog_unit_history",
+   "view": "catalog.admin.UnitAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.unit`: عرض أو تعديل (view/change)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/unit/<path:object_id>/delete/",
+   "name": "admin:catalog_unit_delete",
+   "view": "catalog.admin.UnitAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.unit`: حذف (delete)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/unit/<path:object_id>/change/",
+   "name": "admin:catalog_unit_change",
+   "view": "catalog.admin.UnitAdmin",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "ModelAdmin `catalog.unit`: عرض أو تعديل (view/change)",
+   "methods": "كل الطرق",
+   "group": "admin-model"
+  },
+  {
+   "path": "/dashboard/catalog/unit/<path:object_id>/",
+   "name": "",
+   "view": "django.views.generic.base.RedirectView",
+   "checks": [
+    "admin_view: موظف نشط (is_active + is_staff)"
+   ],
+   "permission": "",
+   "methods": "كل الطرق",
+   "group": "framework"
+  },
+  {
    "path": "/dashboard/catalog/product/",
    "name": "admin:catalog_product_changelist",
    "view": "catalog.admin.ProductAdmin",
@@ -1552,6 +1619,16 @@
    "options": []
   },
   {
+   "command": "convert_units",
+   "app": "catalog",
+   "file": "catalog/management/commands/convert_units.py",
+   "help": "يربط الأصناف بوحدات الرصيد حسب جدول مطابقة. تجربة بلا كتابة ما لم يُذكر --apply.",
+   "options": [
+    "--mapping",
+    "--apply"
+   ]
+  },
+  {
    "command": "normalize_phones",
    "app": "core",
    "file": "core/management/commands/normalize_phones.py",
@@ -1587,6 +1664,15 @@
    "help": "ينشئ مجموعات المدير والمحاسب والبائع مع صلاحياتها (آمن للتكرار).",
    "options": [
     "--reset"
+   ]
+  },
+  {
+   "command": "unit_values",
+   "app": "catalog",
+   "file": "catalog/management/commands/unit_values.py",
+   "help": "يعرض قيم الوحدة النصية الحالية وعدد الأصناف لكل قيمة، أساسًا لجدول المطابقة. للقراءة فقط.",
+   "options": [
+    "--names"
    ]
   },
   {

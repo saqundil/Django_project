@@ -32,7 +32,7 @@
     {% for item in items %}
       <div class="item">
         <div class="name"><bdi>{{ item.product }}</bdi></div>
-        <div class="row"><span><bdi class="num">{{ item.qty|qty }}</bdi> {{ item.product.unit }}</span><b class="num">{{ item.line_total|money }}</b></div>
+        <div class="row"><span><bdi class="num">{{ item.qty|qty }}</bdi> {{ item.product.unit_label }}</span><b class="num">{{ item.line_total|money }}</b></div>
       </div>
     {% endfor %}
     <hr>

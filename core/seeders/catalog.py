@@ -1,4 +1,4 @@
-from catalog.models import Branch, Customer, Product
+from catalog.models import Branch, Customer, Product, Unit
 
 from .auth import seed_users
 from .base import D, Seeder
@@ -30,12 +30,19 @@ class BranchSeeder(Seeder):
 
 
 class ProductSeeder(Seeder):
+    """الصنفان يغطيان حالتي الوحدات: لوح بأبعاده الثلاثة (وحدة رصيده "لوح")، وخشب يُباع بالمتر الطولي
+    بمقطع 100×50 مم (وحدة رصيده "متر طولي"). في الحالتين تحسب الأبعاد المساحة والحجم للبيع والشراء."""
+
     def run(self):
+        board = Unit.objects.get(name='لوح')
+        metre = Unit.objects.get(name='متر طولي')
         Product.objects.get_or_create(name=MDF, defaults={
-            'category': 'ألواح مصنّعة', 'unit': 'لوح', 'default_price': D('15.250'),
+            'category': 'ألواح مصنّعة', 'unit': 'لوح', 'stock_unit': board, 'default_price': D('15.250'),
+            'length_mm': D('2440'), 'width_mm': D('1220'), 'thickness_mm': D('18'),
             'notes': 'مقاس 122×244 سم، مناسب للخزائن والمطابخ'})
         Product.objects.get_or_create(name=SWEDISH, defaults={
-            'category': 'خشب طبيعي', 'unit': 'متر', 'default_price': D('3.600'),
+            'category': 'خشب طبيعي', 'unit': 'متر', 'stock_unit': metre, 'default_price': D('3.600'),
+            'width_mm': D('100'), 'thickness_mm': D('50'),
             'notes': 'خشب سويدي مجفف، للهياكل والأسقف'})
 
 

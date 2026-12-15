@@ -3,6 +3,28 @@
 
 {% block after_field_sets %}
   {{ block.super }}
+  {% if conversions %}
+    {# ما تساويه وحدة رصيد واحدة بكل وحدة أخرى، من الأبعاد أو من معامل صريح (ProductAdmin.change_view) #}
+    {% component "unfold/components/card.html" with title="التحويلات المتاحة" title_icon="straighten" %}
+      <table class="dash-table" id="unit-conversions">
+        <thead><tr><th>الوحدة</th><th class="num">في وحدة الرصيد الواحدة</th><th>المصدر</th></tr></thead>
+        <tbody>
+          {% for row in conversions %}
+            <tr>
+              <td>{{ row.unit }}</td>
+              <td class="num"><span dir="ltr">{{ row.measure }}</span></td>
+              <td>{{ row.source }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endcomponent %}
+  {% elif original.stock_unit_id %}
+    {% component "unfold/components/card.html" with title="التحويلات المتاحة" title_icon="straighten" %}
+      <p class="dash-muted">لا تحويل متاح: أكمل أبعاد الصنف، أو أضف وحدة بيع وشراء بمعامل صريح.
+        الكمية بوحدة أخرى تبقى "غير قابلة للتحويل".</p>
+    {% endcomponent %}
+  {% endif %}
   {% if stock_by_branch %}
     {# لـ "مشاهد المخزن فقط": رصيد الصنف في فروعه المسندة (ProductAdmin.change_view) #}
     {% component "unfold/components/card.html" with title="الرصيد حسب الفرع" title_icon="warehouse" %}
@@ -10,7 +32,7 @@
         <thead><tr><th>الفرع</th><th class="num">الكمية</th></tr></thead>
         <tbody>
           {% for row in stock_by_branch %}
-            <tr><td>{{ row.branch }}</td><td class="num"><span dir="ltr">{{ row.qty|floatformat:"3g" }}</span> {{ original.unit }}</td></tr>
+            <tr><td>{{ row.branch }}</td><td class="num"><span dir="ltr">{{ row.qty|floatformat:"3g" }}</span> {{ original.unit_label }}</td></tr>
           {% endfor %}
         </tbody>
       </table>

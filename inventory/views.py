@@ -127,7 +127,7 @@ def stock_export(request):
     writer.writerow(['الصنف', 'الفئة', 'الوحدة', *[b.name for b in table['branches']], 'المجموع'])
     for row in table['rows']:
         product = row['product']
-        writer.writerow([product.name, product.category, product.unit,
+        writer.writerow([product.name, product.category, product.unit_label,
                          *[f'{v:.3f}' for v in row['balances']], f'{row["total"]:.3f}'])
     return response
 

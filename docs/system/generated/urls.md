@@ -44,6 +44,7 @@
 | `/dashboard/core/companysettings/<path:object_id>/` | `` | `django.views.generic.base.RedirectView` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) |  |
 | `/dashboard/core/loginlock/<path:object_id>/` | `` | `django.views.generic.base.RedirectView` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) |  |
 | `/dashboard/catalog/branch/<path:object_id>/` | `` | `django.views.generic.base.RedirectView` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) |  |
+| `/dashboard/catalog/unit/<path:object_id>/` | `` | `django.views.generic.base.RedirectView` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) |  |
 | `/dashboard/catalog/product/<path:object_id>/` | `` | `django.views.generic.base.RedirectView` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) |  |
 | `/dashboard/catalog/customer/<path:object_id>/` | `` | `django.views.generic.base.RedirectView` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) |  |
 | `/dashboard/inventory/stockmovement/<path:object_id>/` | `` | `django.views.generic.base.RedirectView` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) |  |
@@ -91,6 +92,11 @@
 | `/dashboard/catalog/branch/<path:object_id>/history/` | `admin:catalog_branch_history` | `catalog.admin.BranchAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.branch`: عرض أو تعديل (view/change) |
 | `/dashboard/catalog/branch/<path:object_id>/delete/` | `admin:catalog_branch_delete` | `catalog.admin.BranchAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.branch`: حذف (delete) |
 | `/dashboard/catalog/branch/<path:object_id>/change/` | `admin:catalog_branch_change` | `catalog.admin.BranchAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.branch`: عرض أو تعديل (view/change) |
+| `/dashboard/catalog/unit/` | `admin:catalog_unit_changelist` | `catalog.admin.UnitAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.unit`: عرض أو تعديل (view/change) |
+| `/dashboard/catalog/unit/add/` | `admin:catalog_unit_add` | `catalog.admin.UnitAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.unit`: إضافة (add) |
+| `/dashboard/catalog/unit/<path:object_id>/history/` | `admin:catalog_unit_history` | `catalog.admin.UnitAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.unit`: عرض أو تعديل (view/change) |
+| `/dashboard/catalog/unit/<path:object_id>/delete/` | `admin:catalog_unit_delete` | `catalog.admin.UnitAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.unit`: حذف (delete) |
+| `/dashboard/catalog/unit/<path:object_id>/change/` | `admin:catalog_unit_change` | `catalog.admin.UnitAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.unit`: عرض أو تعديل (view/change) |
 | `/dashboard/catalog/product/` | `admin:catalog_product_changelist` | `catalog.admin.ProductAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.product`: عرض أو تعديل (view/change) |
 | `/dashboard/catalog/product/add/` | `admin:catalog_product_add` | `catalog.admin.ProductAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.product`: إضافة (add) |
 | `/dashboard/catalog/product/<path:object_id>/history/` | `admin:catalog_product_history` | `catalog.admin.ProductAdmin` | كل الطرق | admin_view: موظف نشط (is_active + is_staff) | ModelAdmin `catalog.product`: عرض أو تعديل (view/change) |

@@ -3,22 +3,22 @@
  "note": "Inferred from Django models and migrations for the PostgreSQL backend; not read from a live database.",
  "summary": {
   "all": {
-   "tables": 32,
+   "tables": 34,
    "auto_through_tables": 4,
-   "columns": 225,
-   "foreign_keys": 52,
-   "migrations": 56
+   "columns": 237,
+   "foreign_keys": 55,
+   "migrations": 58
   },
   "project": {
-   "tables": 19,
+   "tables": 21,
    "auto_through_tables": 1,
-   "columns": 156,
-   "foreign_keys": 42,
-   "migrations": 27
+   "columns": 168,
+   "foreign_keys": 45,
+   "migrations": 29
   },
   "proxy_models": 1,
-  "source_fingerprint_sha256": "39df1ded3c96744ce9849b035ec3c4964ed8e0ab8fe0ef90b0a37b28c7708edc",
-  "fingerprint_files": 35
+  "source_fingerprint_sha256": "45ed4da1a790faafa09539b223ebc1c5aeef4102cca0d93140e83fb49bdca425",
+  "fingerprint_files": 37
  },
  "tables": [
   {
@@ -2155,7 +2155,72 @@
      "python_default": "`'لوح'`",
      "db_default": "",
      "choices": [],
-     "verbose_name": "الوحدة",
+     "verbose_name": "الوحدة (النص القديم)",
+     "editable": false
+    },
+    {
+     "column": "stock_unit_id",
+     "field": "stock_unit",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": true,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "وحدة الرصيد",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_unit",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "length_mm",
+     "field": "length_mm",
+     "django_type": "DecimalField",
+     "db_type": "numeric(10, 2)",
+     "null": true,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الطول (مم)",
+     "editable": true
+    },
+    {
+     "column": "width_mm",
+     "field": "width_mm",
+     "django_type": "DecimalField",
+     "db_type": "numeric(10, 2)",
+     "null": true,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "العرض (مم)",
+     "editable": true
+    },
+    {
+     "column": "thickness_mm",
+     "field": "thickness_mm",
+     "django_type": "DecimalField",
+     "db_type": "numeric(10, 2)",
+     "null": true,
+     "blank": true,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "السماكة (مم)",
      "editable": true
     },
     {
@@ -2212,6 +2277,206 @@
      "db_default": "",
      "choices": [],
      "verbose_name": "ملاحظات",
+     "editable": true
+    }
+   ],
+   "constraints": [],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "catalog_productunit",
+   "model": "catalog.ProductUnit",
+   "app_label": "catalog",
+   "verbose_name": "وحدة بيع وشراء",
+   "auto_created_through": false,
+   "source": "catalog/models.py",
+   "doc": "وحدة بيع أو شراء إضافية لصنف، بمعامل صريح يُدخله المستخدم. تُستعمل حين لا تكفي الأبعاد: مثل \"ربطة = 12 لوحًا\". أما ما تحسبه الأبعاد (الطول والمساحة والحجم) فيُرفض إدخاله هنا، حتى لا يوجد مصدران للرقم نفسه.",
+   "ordering": [
+    "product",
+    "unit"
+   ],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "product_id",
+     "field": "product",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الصنف",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_product",
+      "target_column": "id",
+      "on_delete": "CASCADE"
+     }
+    },
+    {
+     "column": "unit_id",
+     "field": "unit",
+     "django_type": "ForeignKey",
+     "db_type": "bigint",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "FK",
+      "INDEX"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الوحدة",
+     "editable": true,
+     "relation": {
+      "kind": "ForeignKey",
+      "target_table": "catalog_unit",
+      "target_column": "id",
+      "on_delete": "PROTECT"
+     }
+    },
+    {
+     "column": "per_stock_unit",
+     "field": "per_stock_unit",
+     "django_type": "DecimalField",
+     "db_type": "numeric(18, 9)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "المقدار في وحدة رصيد واحدة",
+     "editable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "unique_product_unit",
+     "type": "UniqueConstraint",
+     "fields": [
+      "product",
+      "unit"
+     ]
+    }
+   ],
+   "indexes": [],
+   "generic_relations": [],
+   "custom_permissions": []
+  },
+  {
+   "table": "catalog_unit",
+   "model": "catalog.Unit",
+   "app_label": "catalog",
+   "verbose_name": "وحدة",
+   "auto_created_through": false,
+   "source": "catalog/models.py",
+   "doc": "وحدة قياس مضبوطة، بدل النص الحر. النوع (عدد/طول/مساحة/حجم) هو ما يسمح بالتحويل من الأبعاد. لا يُجمع شيء بين وحدتين من نوعين مختلفين إلا عبر أبعاد الصنف أو معامل صريح له (catalog/units.py).",
+   "ordering": [
+    "dimension",
+    "name"
+   ],
+   "columns": [
+    {
+     "column": "id",
+     "field": "id",
+     "django_type": "BigAutoField",
+     "db_type": "bigint",
+     "null": false,
+     "blank": true,
+     "keys": [
+      "PK"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "ID",
+     "editable": true
+    },
+    {
+     "column": "name",
+     "field": "name",
+     "django_type": "CharField",
+     "db_type": "varchar(30)",
+     "null": false,
+     "blank": false,
+     "keys": [
+      "UNIQUE"
+     ],
+     "python_default": "",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "الاسم",
+     "editable": true
+    },
+    {
+     "column": "dimension",
+     "field": "dimension",
+     "django_type": "CharField",
+     "db_type": "varchar(10)",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`'count'`",
+     "db_default": "",
+     "choices": [
+      {
+       "value": "count",
+       "label": "عدد"
+      },
+      {
+       "value": "length",
+       "label": "طول"
+      },
+      {
+       "value": "area",
+       "label": "مساحة"
+      },
+      {
+       "value": "volume",
+       "label": "حجم"
+      }
+     ],
+     "verbose_name": "النوع",
+     "editable": true
+    },
+    {
+     "column": "is_active",
+     "field": "is_active",
+     "django_type": "BooleanField",
+     "db_type": "boolean",
+     "null": false,
+     "blank": false,
+     "keys": [],
+     "python_default": "`True`",
+     "db_default": "",
+     "choices": [],
+     "verbose_name": "فعّال",
      "editable": true
     }
    ],
@@ -5355,6 +5620,63 @@
    ]
   },
   {
+   "app": "catalog",
+   "name": "0007_units_and_dimensions",
+   "file": "catalog/migrations/0007_units_and_dimensions.py",
+   "initial": false,
+   "dependencies": [
+    "catalog.0006_grant_view_all_branches"
+   ],
+   "operations": [
+    {
+     "type": "CreateModel",
+     "describe": "Create model Unit"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field length_mm to product"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field thickness_mm to product"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field width_mm to product"
+    },
+    {
+     "type": "AlterField",
+     "describe": "Alter field unit on product"
+    },
+    {
+     "type": "AddField",
+     "describe": "Add field stock_unit to product"
+    },
+    {
+     "type": "CreateModel",
+     "describe": "Create model ProductUnit"
+    }
+   ]
+  },
+  {
+   "app": "catalog",
+   "name": "0008_base_units",
+   "file": "catalog/migrations/0008_base_units.py",
+   "initial": false,
+   "dependencies": [
+    "catalog.0007_units_and_dimensions"
+   ],
+   "operations": [
+    {
+     "type": "RunPython",
+     "describe": "Raw Python operation",
+     "code": "create_units",
+     "reversible": true,
+     "reverse_code": "remove_unused_units"
+    }
+   ]
+  },
+  {
    "app": "contenttypes",
    "name": "0001_initial",
    "file": "venv/Lib/site-packages/django/contrib/contenttypes/migrations/0001_initial.py",
@@ -5923,7 +6245,7 @@
   "admin.0003_logentry_add_action_flag_choices",
   "auth.0013_alter_permission_options",
   "axes.0010_accessattemptexpiration",
-  "catalog.0006_grant_view_all_branches",
+  "catalog.0008_base_units",
   "contenttypes.0002_remove_content_type_name",
   "core.0004_login_lock",
   "inventory.0008_stockmovement_reversal",

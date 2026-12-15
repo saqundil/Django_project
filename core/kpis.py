@@ -146,12 +146,14 @@ def stock_alerts(scope):
     rows = (StockMovement.objects
             .filter(scope.q(), branch__is_active=True, product__is_active=True)
             .values('branch_id', 'branch__name', 'product_id', 'product__name', 'product__unit',
-                    'product__reorder_level')
+                    'product__stock_unit__name', 'product__reorder_level')
             .annotate(qty=Sum('qty'))
             .filter(Q(qty__lte=0) | Q(qty__lte=F('product__reorder_level')))
             .order_by('qty', 'product__name'))
     out, low = [], []
     for row in rows:
+        # نفس قاعدة Product.unit_label: وحدة الرصيد إن وُجدت، وإلا النص القديم
+        row['unit_label'] = row['product__stock_unit__name'] or row['product__unit']
         (out if row['qty'] <= 0 else low).append(row)
     return {'out': out, 'low': low}
 

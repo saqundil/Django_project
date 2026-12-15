@@ -50,7 +50,7 @@
           <tr>
             <td>{{ forloop.counter }}</td>
             <td><bdi>{{ item.product }}</bdi></td>
-            <td>{{ item.product.unit }}</td>
+            <td>{{ item.product.unit_label }}</td>
             <td class="num">{{ item.qty|qty }}</td>
             <td class="num">{{ item.unit_price|money }}</td>
             <td class="num">{{ item.line_total|money }}</td>

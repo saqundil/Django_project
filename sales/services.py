@@ -233,7 +233,7 @@ def price_sale_return(sale, quantities, date, reason):
             errors[f'qty_{item.pk}'] = 'الكمية لا يمكن أن تكون سالبة.'
         elif qty > line['available']:
             errors[f'qty_{item.pk}'] = (
-                f'لا يمكن إرجاع {_num(qty)} {item.product.unit} من "{item.product}": بيع منه {_num(line["sold"])}'
+                f'لا يمكن إرجاع {_num(qty)} {item.product.unit_label} من "{item.product}": بيع منه {_num(line["sold"])}'
                 + (f' وأُرجع {_num(line["returned"])}' if line['returned'] else '')
                 + f'، فالمتبقي {_num(line["available"])}.')
         elif qty > 0:

@@ -6,12 +6,12 @@
 
 | الحالة | العدد |
 |---|---|
-| `missing` | 11 |
+| `missing` | 10 |
 | `implemented` | 3 |
 | `has_test` | 0 |
-| `tested` | 76 |
+| `tested` | 87 |
 | `blocked` | 0 |
-| المجموع | 90 |
+| المجموع | 100 |
 
 ## الفروع
 
@@ -25,7 +25,7 @@
 
 | المعرّف | الوظيفة | العرض المتوقع / النتيجة | الحالة الهندسية | الدليل (ملف/اختبار) |
 |---|---|---|---|---|
-| PRD-01 | إضافة صنف بالاسم والفئة والوحدة والسعر الافتراضي وحد إعادة الطلب | صنف يظهر في البحث وشاشة البيع | `implemented` | `catalog/models.py#class Product`<br>`catalog/admin.py#class ProductAdmin` |
+| PRD-01 | إضافة صنف بالاسم والفئة ووحدة الرصيد والأبعاد والسعر الافتراضي وحد إعادة الطلب | صنف يظهر في البحث وشاشة البيع | `implemented` | `catalog/models.py#class Product`<br>`catalog/admin.py#class ProductAdmin` |
 | PRD-02 | بحث عربي يتجاهل فروق الإملاء (أ/ا، ة/ه، ى/ي، التشكيل) | البحث عن "احمد" يجد "أحمد" | `tested` | `core/text.py#def normalize_arabic`<br>`core/tests/test_text.py::test_alef_forms`<br>`core/tests/test_text.py::test_product_changelist` |
 | PRD-03 | تعديل السعر الافتراضي من القائمة مع تسجيله | سطر في سجل التعديلات بالسعر القديم والجديد | `tested` | `catalog/admin.py#list_editable`<br>`core/tests/test_cancel_and_audit.py::test_product_price_change_from_list_is_logged` |
 | PRD-04 | إخفاء السعر وسجل التعديلات عن مشاهد المخزن | المشاهد لا يرى عمود السعر ولا صفحة التاريخ | `tested` | `catalog/admin.py#hidden_from_warehouse_viewer`<br>`inventory/tests/test_warehouse_viewer.py::test_price_and_audit_hidden_from_viewer` |
@@ -153,6 +153,22 @@
 | OPS-07 | أمر عدّ المستندات الملغاة التي حُذفت حركاتها قبل K-01 | للقراءة فقط (transaction READ ONLY)؛ العدد لكل نوع مستند والأرقام بـ --ids | `tested` | `core/management/commands/cancelled_without_movements.py`<br>`core/tests/test_cancelled_without_movements.py::test_counts_old_style_cancelled_document`<br>`core/tests/test_cancelled_without_movements.py::test_writes_are_refused_inside_the_command` |
 | OPS-08 | seed --clear لا يعمل على قاعدة العمل | يرفض إن كانت DEBUG=False أو القاعدة ocean_wood، و--force لا يتجاوز ذلك | `tested` | `core/management/commands/seed.py#PROTECTED_DATABASES`<br>`core/tests/test_cancel_reversal.py::test_clear_refused_when_debug_is_false_even_with_force`<br>`core/tests/test_cancel_reversal.py::test_clear_refused_on_ocean_wood_database` |
 
+## الوحدات والأبعاد
+
+| المعرّف | الوظيفة | العرض المتوقع / النتيجة | الحالة الهندسية | الدليل (ملف/اختبار) |
+|---|---|---|---|---|
+| UNT-01 | جدول وحدات مضبوط بدل النص الحر | لكل وحدة نوع: عدد أو طول أو مساحة أو حجم؛ والوحدات الأساسية تُنشأ بـ migration بيانات | `tested` | `catalog/models.py#class Unit`<br>`catalog/migrations/0008_base_units.py#BASE_UNITS`<br>`catalog/tests/test_units.py::test_base_units_exist_with_dimensions` |
+| UNT-02 | وحدة رصيد لكل صنف | كل كميات الصنف محفوظة بها؛ والعرض يستعمل unit_label فيُظهر النص القديم ما دامت فارغة | `tested` | `catalog/models.py#def unit_label`<br>`catalog/tests/test_units.py::test_label_prefers_the_stock_unit`<br>`catalog/tests/test_units.py::test_label_falls_back_to_the_legacy_text` |
+| UNT-03 | أبعاد الصنف بالمليمتر (طول وعرض وسماكة) | اختيارية؛ منها يُحسب الطول والمساحة والحجم لوحدة الرصيد الواحدة | `tested` | `catalog/models.py#length_mm`<br>`catalog/tests/test_units.py::test_measures_of_one_board` |
+| UNT-04 | التحويل من الأبعاد حسب نوع وحدة الرصيد | عدد: القطعة بأبعادها. طول: متر من المقطع. مساحة: متر مربع بالسماكة. والنتيجة بدقة كاملة، والتقريب لثلاث خانات عند التخزين وحده | `tested` | `catalog/units.py#def derived_per_stock_unit`<br>`catalog/tests/test_units.py::test_from_stock_qty_keeps_full_precision`<br>`catalog/tests/test_units.py::test_one_linear_metre_has_area_and_volume` |
+| UNT-05 | وحدة بيع وشراء بمعامل صريح | لما لا تحسبه الأبعاد مثل ربطة = 12 لوحًا؛ ويُرفض المعامل لوحدة تحسبها الأبعاد منعًا لمصدرين للرقم نفسه | `tested` | `catalog/models.py#class ProductUnit`<br>`catalog/tests/test_units.py::test_explicit_factor_is_used`<br>`catalog/tests/test_units.py::test_factor_for_a_unit_the_dimensions_cover_is_refused` |
+| UNT-06 | الكمية بلا قاعدة تحويل تبقى غير قابلة للتحويل | الدوال تعيد None ولا تعيد صفرًا؛ وصفحة الصنف لا تعرض الوحدة التي لا قاعدة لها | `tested` | `catalog/units.py#غير قابلة للتحويل`<br>`catalog/tests/test_units.py::test_no_dimensions_means_no_conversion`<br>`catalog/tests/test_units.py::test_partial_dimensions_convert_only_what_they_cover` |
+| UNT-07 | منع وحدة رصيد تفقد دقة الكميات | أكثر من 0.1% ضياعًا بثلاث خانات مرفوض: قطعة 2000×95×18 مم لا تُخزَّن بالمتر المكعب (ضياع 12.28%) | `tested` | `catalog/units.py#def check_stock_unit`<br>`catalog/tests/test_units.py::test_cubic_metre_is_refused_as_stock_unit_for_a_dimensioned_piece`<br>`catalog/tests/test_units.py::test_units_without_precision_loss_are_accepted_as_stock_unit` |
+| UNT-08 | منع تغيير وحدة الرصيد بعد أول حركة مخزون | تغييرها يعيد تفسير كل الكميات المحفوظة؛ وتحديدها أول مرة لصنف قديم مسموح | `tested` | `catalog/models.py#STOCK_UNIT_LOCKED_MESSAGE`<br>`catalog/tests/test_units.py::test_change_refused_after_a_movement`<br>`catalog/tests/test_units.py::test_setting_a_unit_for_the_first_time_is_allowed_even_with_movements` |
+| UNT-09 | أمر عرض قيم الوحدة النصية الحالية | للقراءة فقط (transaction READ ONLY)؛ لكل قيمة عدد الأصناف والفعّالة والتي لها حركات، وتنبيه للقيم المختلفة بالكتابة وحدها | `tested` | `catalog/management/commands/unit_values.py#def unit_values`<br>`catalog/tests/test_unit_values.py::test_counts_per_value`<br>`catalog/tests/test_unit_values.py::test_writes_are_refused_inside_the_command` |
+| UNT-10 | أمر ربط الأصناف بوحدات الرصيد بجدول مطابقة | تجربة (dry-run) تعرض ما سيتغيّر بلا كتابة، و--apply للتنفيذ؛ ولا يلمس صنفًا له وحدة أصلًا، والرفض يُرجع كل شيء | `tested` | `catalog/management/commands/convert_units.py#def apply_mapping`<br>`catalog/tests/test_convert_units.py::test_dry_run_changes_nothing`<br>`catalog/tests/test_convert_units.py::test_apply_keeps_an_existing_link`<br>`catalog/tests/test_convert_units.py::test_precision_guard_refuses_and_rolls_back` |
+| UNT-11 | صفحة الصنف تعرض التحويلات المتاحة ومصدر كل رقم | الأبعاد أو معامل صريح؛ وقائمة الأصناف تنبّه على الصنف بلا وحدة رصيد | `tested` | `catalog/admin.py#def product_conversions`<br>`catalog/tests/test_units_admin.py::test_conversions_card_lists_what_one_stock_unit_equals`<br>`catalog/tests/test_units_admin.py::test_product_list_marks_a_product_without_a_stock_unit` |
+
 ## مؤجل
 
 | المعرّف | الوظيفة | العرض المتوقع / النتيجة | الحالة الهندسية | الدليل (ملف/اختبار) |
@@ -160,7 +176,6 @@
 | GAP-01 | الموردون وفواتير الشراء وأرصدة الموردين | المورد اليوم نص حر في سند التنزيل (source_note) | `missing` | `inventory/models.py#source_note`<br>`docs/REMAINING.md` |
 | GAP-02 | سعر الشراء والتكلفة وقيمة المخزون والأرباح | لا حقل تكلفة في الصنف ولا في بند سند التنزيل | `missing` | `docs/REMAINING.md` |
 | GAP-03 | ضريبة المبيعات والفوترة الإلكترونية (جوفوترة) | معلّق بقرار المالك؛ الرقم الضريبي نص على المطبوع فقط | `missing` | `docs/REMAINING.md`<br>`core/models.py#tax_number` |
-| GAP-04 | أبعاد الخشب والمتر المكعب وتحويل الوحدات | الوحدة نص حر لكل صنف بلا تحويل | `missing` | `catalog/models.py#unit`<br>`docs/REMAINING.md` |
 | GAP-05 | إغلاق الصندوق اليومي وسندات الصرف والمصاريف | "نقد الصندوق" رقم محسوب فقط | `missing` | `docs/REMAINING.md` |
 | GAP-06 | تقرير مبيعات بفترة لكل فرع وموظف | الرئيسية تعرض اليوم وآخر 30 يومًا فقط | `missing` | `docs/REMAINING.md` |
 | GAP-07 | كشف حساب مطبوع بفترة وأعمار الديون وحد الائتمان | الكشف داخل صفحة الزبون فقط | `missing` | `docs/REMAINING.md` |

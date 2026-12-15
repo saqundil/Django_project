@@ -8,7 +8,7 @@
 - `admin.0003_logentry_add_action_flag_choices`
 - `auth.0013_alter_permission_options`
 - `axes.0010_accessattemptexpiration`
-- `catalog.0006_grant_view_all_branches`
+- `catalog.0008_base_units`
 - `contenttypes.0002_remove_content_type_name`
 - `core.0004_login_lock`
 - `inventory.0008_stockmovement_reversal`
@@ -82,7 +82,7 @@
 | `0003_company_settings` | `core/migrations/0003_company_settings.py` | `core.0002_alter_auditlog_action` | CreateModel: Create model CompanySettings |
 | `0004_login_lock` | `core/migrations/0004_login_lock.py` | `axes.0010_accessattemptexpiration`, `core.0003_company_settings` | CreateModel: Create proxy model LoginLock |
 
-## `catalog` (6)
+## `catalog` (8)
 
 | الـ migration | الملف | يعتمد على | العمليات |
 |---|---|---|---|
@@ -92,6 +92,8 @@
 | `0004_branch_users` | `catalog/migrations/0004_branch_users.py` | `catalog.0003_search_name`, `auth.__first__` | AddField: Add field users to branch |
 | `0005_alter_branch_options_product_reorder_level` | `catalog/migrations/0005_alter_branch_options_product_reorder_level.py` | `catalog.0004_branch_users` | AlterModelOptions: Change Meta options on branch<br>AddField: Add field reorder_level to product |
 | `0006_grant_view_all_branches` | `catalog/migrations/0006_grant_view_all_branches.py` | `auth.0012_alter_user_first_name_max_length`, `contenttypes.0002_remove_content_type_name`, `catalog.0005_alter_branch_options_product_reorder_level`, `sales.0005_payment_payment_date_idx_sale_sale_date_idx` | RunPython `grant` |
+| `0007_units_and_dimensions` | `catalog/migrations/0007_units_and_dimensions.py` | `catalog.0006_grant_view_all_branches` | CreateModel: Create model Unit<br>AddField: Add field length_mm to product<br>AddField: Add field thickness_mm to product<br>AddField: Add field width_mm to product<br>AlterField: Alter field unit on product<br>AddField: Add field stock_unit to product<br>CreateModel: Create model ProductUnit |
+| `0008_base_units` | `catalog/migrations/0008_base_units.py` | `catalog.0007_units_and_dimensions` | RunPython `create_units` |
 
 ## `inventory` (8)
 

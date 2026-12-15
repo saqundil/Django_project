@@ -9,7 +9,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from catalog.models import Branch, Customer, Product
+from catalog.models import Branch, Customer, Product, Unit
 from core.permissions import WAREHOUSE_VIEWER_GROUP, WAREHOUSE_VIEWER_PERMISSIONS
 from sales.models import Sale
 
@@ -27,8 +27,11 @@ class WarehouseViewerTestBase(TestCase):
         cls.warehouse = Branch.objects.create(name='المستودع الرئيسي', kind=Branch.Kind.WAREHOUSE)
         cls.shop = Branch.objects.create(name='فرع المدينة')
         cls.other = Branch.objects.create(name='فرع الزرقاء')   # غير مسند للمشاهد
-        cls.pine = Product.objects.create(name='خشب صنوبر', default_price=Decimal('12.345'))
-        cls.mdf = Product.objects.create(name='لوح MDF', default_price=Decimal('7.5'))
+        board = Unit.objects.get(name='لوح')
+        cls.pine = Product.objects.create(name='خشب صنوبر', stock_unit=board,
+                                         default_price=Decimal('12.345'))
+        cls.mdf = Product.objects.create(name='لوح MDF', stock_unit=board,
+                                         default_price=Decimal('7.5'))
         cls.customer = Customer.objects.create(name='زبون تجريبي')
 
         cls.m_warehouse = add_opening_stock(cls.warehouse, cls.pine, Decimal('10'), today)
@@ -385,8 +388,12 @@ class ReviewFixesTests(WarehouseViewerTestBase):
     def test_product_history_is_blocked_for_viewer(self):
         self.login(self.manager)
         change_url = self.admin_url('catalog_product_change', self.pine.pk)
-        self.client.post(change_url, {'name': self.pine.name, 'unit': 'لوح', 'default_price': '99.125',
-                                      'reorder_level': '0', 'category': '', 'is_active': 'on'})
+        self.client.post(change_url, {'name': self.pine.name, 'stock_unit': self.pine.stock_unit_id,
+                                      'default_price': '99.125', 'reorder_level': '0', 'category': '',
+                                      'is_active': 'on', 'length_mm': '', 'width_mm': '', 'thickness_mm': '',
+                                      'notes': '',
+                                      'alt_units-TOTAL_FORMS': '0', 'alt_units-INITIAL_FORMS': '0',
+                                      'alt_units-MIN_NUM_FORMS': '0', 'alt_units-MAX_NUM_FORMS': '1000'})
         history_url = self.admin_url('catalog_product_history', self.pine.pk)
         manager_history = self.client.get(history_url)
         self.assertContains(manager_history, 'السعر الافتراضي')   # المدير يراها كما كان
