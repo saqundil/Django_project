@@ -1,6 +1,7 @@
 import re
 from decimal import Decimal
 
+from django.apps import apps
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
@@ -48,12 +49,52 @@ class Branch(models.Model):
         return self.name
 
 
+class Unit(models.Model):
+    """وحدة قياس مضبوطة، بدل النص الحر. النوع (عدد/طول/مساحة/حجم) هو ما يسمح بالتحويل من الأبعاد.
+
+    لا يُجمع شيء بين وحدتين من نوعين مختلفين إلا عبر أبعاد الصنف أو معامل صريح له (catalog/units.py).
+    """
+
+    class Dimension(models.TextChoices):
+        COUNT = 'count', 'عدد'
+        LENGTH = 'length', 'طول'
+        AREA = 'area', 'مساحة'
+        VOLUME = 'volume', 'حجم'
+
+    name = models.CharField('الاسم', max_length=30, unique=True)
+    dimension = models.CharField('النوع', max_length=10, choices=Dimension.choices, default=Dimension.COUNT,
+                                 help_text='عدد: قطعة أو لوح. طول: متر طولي. مساحة: متر مربع. حجم: متر مكعب.')
+    is_active = models.BooleanField('فعّال', default=True)
+
+    class Meta:
+        verbose_name = 'وحدة'
+        verbose_name_plural = 'الوحدات'
+        ordering = ['dimension', 'name']
+
+    def __str__(self):
+        return self.name
+
+
 class Product(models.Model):
     name = models.CharField('اسم الصنف', max_length=150, unique=True)
     search_name = models.CharField('الاسم للبحث', max_length=150, blank=True, editable=False, db_index=True,
                                    help_text='الاسم بعد توحيد الحروف العربية، يُملأ تلقائيًا')
     category = models.CharField('الفئة', max_length=100, blank=True)
-    unit = models.CharField('الوحدة', max_length=30, default='لوح')
+    # الوحدة النصية القديمة: تبقى للقراءة وحدها حتى تُحوَّل كل الأصناف (أمر convert_units)، ثم تصير سجلًا
+    # تاريخيًا لا غير. العرض يستعمل unit_label، فيُظهرها ما دامت وحدة الرصيد فارغة.
+    unit = models.CharField('الوحدة (النص القديم)', max_length=30, default='لوح', editable=False)
+    stock_unit = models.ForeignKey(
+        Unit, verbose_name='وحدة الرصيد', on_delete=models.PROTECT, null=True, related_name='products',
+        help_text='كل كميات هذا الصنف محفوظة بها: الرصيد والسندات والفواتير. '
+                  'الوحدات الأخرى (متر طولي أو مربع أو مكعب) للبيع والشراء بالتحويل. '
+                  'لا تتغيّر بعد أول حركة مخزون.',
+    )
+    length_mm = models.DecimalField('الطول (مم)', max_digits=10, decimal_places=2, null=True, blank=True,
+                                    validators=[MinValueValidator(Decimal('0.01'), 'القياس يجب أن يكون أكبر من صفر.')])
+    width_mm = models.DecimalField('العرض (مم)', max_digits=10, decimal_places=2, null=True, blank=True,
+                                   validators=[MinValueValidator(Decimal('0.01'), 'القياس يجب أن يكون أكبر من صفر.')])
+    thickness_mm = models.DecimalField('السماكة (مم)', max_digits=10, decimal_places=2, null=True, blank=True,
+                                       validators=[MinValueValidator(Decimal('0.01'), 'القياس يجب أن يكون أكبر من صفر.')])
     default_price = models.DecimalField('السعر الافتراضي', max_digits=12, decimal_places=3, default=0)
     reorder_level = models.DecimalField(
         'حد إعادة الطلب', max_digits=12, decimal_places=3, default=0,
@@ -77,6 +118,71 @@ class Product(models.Model):
         if update_fields is not None and 'name' in update_fields:
             kwargs['update_fields'] = {*update_fields, 'search_name'}
         super().save(*args, **kwargs)
+
+    @property
+    def unit_label(self):
+        """اسم الوحدة للعرض: وحدة الرصيد إن وُجدت، وإلا النص القديم. تُستعمل في كل الشاشات والطباعة."""
+        return self.stock_unit.name if self.stock_unit_id else self.unit
+
+    def has_movements(self):
+        movement = apps.get_model('inventory', 'StockMovement')
+        return movement.objects.filter(product=self).exists()
+
+    def clean(self):
+        from .units import check_stock_unit   # تجنّب استيراد دائري: units يستورد النماذج
+
+        if self.pk and self.stock_unit_id is not None:
+            before = Product.objects.filter(pk=self.pk).values_list('stock_unit_id', flat=True).first()
+            # تغيير وحدة الرصيد يعيد تفسير كل الكميات المحفوظة، فيُمنع بعد أول حركة.
+            if before is not None and before != self.stock_unit_id and self.has_movements():
+                raise ValidationError({'stock_unit': STOCK_UNIT_LOCKED_MESSAGE})
+        error = check_stock_unit(self)
+        if error:
+            raise ValidationError({'stock_unit': error})
+
+
+STOCK_UNIT_LOCKED_MESSAGE = (
+    'لا يمكن تغيير وحدة الرصيد لصنف له حركات مخزون، لأن كل الكميات المحفوظة مسجّلة بها. '
+    'أنشئ صنفًا جديدًا بالوحدة المطلوبة، أو أضف الوحدة الأخرى كوحدة بيع وشراء بالتحويل.'
+)
+
+
+class ProductUnit(models.Model):
+    """وحدة بيع أو شراء إضافية لصنف، بمعامل صريح يُدخله المستخدم.
+
+    تُستعمل حين لا تكفي الأبعاد: مثل "ربطة = 12 لوحًا". أما ما تحسبه الأبعاد (الطول والمساحة والحجم)
+    فيُرفض إدخاله هنا، حتى لا يوجد مصدران للرقم نفسه.
+    """
+
+    product = models.ForeignKey(Product, verbose_name='الصنف', on_delete=models.CASCADE, related_name='alt_units')
+    unit = models.ForeignKey(Unit, verbose_name='الوحدة', on_delete=models.PROTECT, related_name='product_units')
+    per_stock_unit = models.DecimalField(
+        'المقدار في وحدة رصيد واحدة', max_digits=18, decimal_places=9,
+        validators=[MinValueValidator(Decimal('0.000000001'), 'المعامل يجب أن يكون أكبر من صفر.')],
+        help_text='كم من هذه الوحدة في وحدة رصيد واحدة. مثال: وحدة الرصيد "لوح" والوحدة "ربطة" '
+                  'والربطة 12 لوحًا ← المقدار 0.083333333 (ربطة واحدة لكل لوح).',
+    )
+
+    class Meta:
+        verbose_name = 'وحدة بيع وشراء'
+        verbose_name_plural = 'وحدات البيع والشراء'
+        ordering = ['product', 'unit']
+        constraints = [
+            models.UniqueConstraint(fields=['product', 'unit'], name='unique_product_unit',
+                                    violation_error_message='هذه الوحدة مضافة لهذا الصنف أصلًا.'),
+        ]
+
+    def __str__(self):
+        return f'{self.product} / {self.unit}'
+
+    def clean(self):
+        from .units import derived_per_stock_unit
+
+        if self.product_id and self.unit_id:
+            if self.product.stock_unit_id == self.unit_id:
+                raise ValidationError({'unit': 'هذه وحدة الرصيد نفسها، ولا تحتاج معاملًا.'})
+            if derived_per_stock_unit(self.product, self.unit) is not None:
+                raise ValidationError({'unit': 'أبعاد الصنف تحسب هذه الوحدة وحدها. عدّل الأبعاد بدل إدخال معامل.'})
 
 
 class Customer(models.Model):
