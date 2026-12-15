@@ -103,7 +103,7 @@ def _product_json(product, branch):
     return {
         'id': product.pk,
         'name': product.name,
-        'unit': product.unit,
+        'unit': product.unit_label,
         'default_price': _dec(product.default_price),
         'available': _dec(stock_balance(branch, product)) if branch else None,
     }

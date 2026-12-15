@@ -26,7 +26,7 @@ from django.urls import URLResolver, get_resolver, reverse
 from django.urls.exceptions import NoReverseMatch
 from django.utils import timezone
 
-from catalog.models import Branch, Customer, Product
+from catalog.models import Branch, Customer, Product, ProductUnit, Unit
 from core.models import CompanySettings, LoginLock
 from inventory.models import Receipt, ReceiptItem, StockMovement, Transfer, TransferItem
 from inventory.services import add_opening_stock, post_receipt, post_transfer
@@ -162,7 +162,12 @@ class AuditData(TestCase):
         today = timezone.localdate()
         cls.b1 = Branch.objects.create(name='فرع أول')
         cls.b2 = Branch.objects.create(name='فرع ثانٍ')
-        cls.product = Product.objects.create(name='خشب زان', default_price=Decimal('10'))
+        cls.unit = Unit.objects.get(name='لوح')
+        cls.product = Product.objects.create(name='خشب زان', stock_unit=cls.unit,
+                                            default_price=Decimal('10'))
+        cls.product_unit = ProductUnit.objects.create(
+            product=cls.product, unit=Unit.objects.get(name='متر طولي'),
+            per_stock_unit=Decimal('2'))
         cls.customer = Customer.objects.create(name='أبو سالم', phone='0790000001')
         add_opening_stock(cls.b1, cls.product, Decimal('100'), today)
         add_opening_stock(cls.b2, cls.product, Decimal('100'), today)
@@ -238,6 +243,8 @@ class AuditData(TestCase):
             ('core', 'companysettings'): CompanySettings.load(),
             ('core', 'loginlock'): self.loginlock,
             ('catalog', 'branch'): self.b1,
+            ('catalog', 'unit'): self.unit,
+            ('catalog', 'productunit'): self.product_unit,
             ('catalog', 'product'): self.product,
             ('catalog', 'customer'): self.customer,
             ('inventory', 'stockmovement'): self.movement,

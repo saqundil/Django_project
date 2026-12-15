@@ -66,6 +66,7 @@ def sidebar_navigation(request):
                 {'title': 'الكميات المتوفرة', 'icon': 'warehouse', 'link': reverse_lazy('inventory:stock'),
                  'permission': _has_perm('inventory.view_stockmovement')},
                 _model_item('الأصناف', 'inventory_2', 'catalog', 'product'),
+                _model_item('الوحدات', 'straighten', 'catalog', 'unit'),
                 _model_item('سندات التنزيل', 'move_to_inbox', 'inventory', 'receipt'),
                 _model_item('التحويلات بين الفروع', 'swap_horiz', 'inventory', 'transfer'),
                 _model_item('الجرد والرصيد الافتتاحي', 'fact_check', 'inventory', 'stockcount'),
@@ -92,7 +93,8 @@ def sidebar_navigation(request):
 # أيقونة كل نموذج في نتائج البحث، كما في القائمة الجانبية
 MODEL_ICONS = {
     'sales.sale': 'receipt_long', 'sales.payment': 'payments', 'sales.salereturn': 'assignment_return', 'catalog.customer': 'group',
-    'catalog.product': 'inventory_2', 'catalog.branch': 'store', 'inventory.receipt': 'move_to_inbox',
+    'catalog.product': 'inventory_2', 'catalog.unit': 'straighten', 'catalog.branch': 'store',
+    'inventory.receipt': 'move_to_inbox',
     'inventory.transfer': 'swap_horiz', 'inventory.stockcount': 'fact_check', 'inventory.stockmovement': 'sync_alt', 'auth.user': 'person',
     'auth.group': 'shield_person', 'core.auditlog': 'history', 'core.companysettings': 'business', 'core.loginlock': 'lock_person',
 }

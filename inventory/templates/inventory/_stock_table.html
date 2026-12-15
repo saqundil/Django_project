@@ -13,7 +13,7 @@
       <tr>
         <td>{% if link_products %}<a href="{% url 'admin:catalog_product_change' row.product.pk %}">{{ row.product }}</a>{% else %}{{ row.product }}{% endif %}</td>
         <td>{{ row.product.category }}</td>
-        <td>{{ row.product.unit }}</td>
+        <td>{{ row.product.unit_label }}</td>
         {% for qty in row.balances %}
           <td class="qty"><span dir="ltr" {% if qty < 0 %}class="negative"{% endif %}>{{ qty|floatformat:"3g" }}</span></td>
         {% endfor %}

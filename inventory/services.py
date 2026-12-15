@@ -116,7 +116,7 @@ def stock_shortages(branch, lines, action):
         available = stock_balance(from_branch, product)
         if qty > available:
             messages.append(
-                f'لا يمكن {action} {_qty_text(qty)} {product.unit} من "{product}": المتوفر في {from_branch} '
+                f'لا يمكن {action} {_qty_text(qty)} {product.unit_label} من "{product}": المتوفر في {from_branch} '
                 f'{_qty_text(available)} فقط.')
     return messages
 
