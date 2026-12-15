@@ -9,7 +9,7 @@
 | روابط المشروع المخصّصة (شاشات و JSON) | 17 |
 | روابط صفحات النماذج في لوحة الإدارة | 82 |
 | روابط لوحة الإدارة العامة (دخول، خروج، فهرس...) | 26 |
-| أوامر manage.py الخاصة بالمشروع | 6 |
+| أوامر manage.py الخاصة بالمشروع | 7 |
 | أسماء متغيرات البيئة | 13 |
 
 - [apps.md](apps.md) · [urls.md](urls.md) · [commands.md](commands.md) · [environment.md](environment.md) · [system.json](system.json)

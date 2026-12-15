@@ -8,10 +8,10 @@
 |---|---|
 | `missing` | 11 |
 | `implemented` | 3 |
-| `has_test` | 1 |
-| `tested` | 71 |
+| `has_test` | 0 |
+| `tested` | 76 |
 | `blocked` | 0 |
-| المجموع | 86 |
+| المجموع | 90 |
 
 ## الفروع
 
@@ -112,10 +112,12 @@
 
 | المعرّف | الوظيفة | العرض المتوقع / النتيجة | الحالة الهندسية | الدليل (ملف/اختبار) |
 |---|---|---|---|---|
-| DOC-01 | إلغاء مستند بسبب إلزامي بدل حذفه | الحالة cancelled، تُحذف حركات مخزونه، ويُسجَّل الإلغاء | `tested` | `core/services.py#def cancel_document`<br>`core/tests/test_cancel_and_audit.py::test_cancel_requires_reason`<br>`core/tests/test_cancel_and_audit.py::test_cancel_sale_reverses_stock_balance_and_statement` |
+| DOC-01 | إلغاء مستند بسبب إلزامي بدل حذفه | الحالة cancelled، وتُسجَّل لكل حركة مخزون حركة عكسية بتاريخ الإلغاء (الحركة الأصلية تبقى)، ويُسجَّل الإلغاء مع عدد الحركات العكسية | `tested` | `core/services.py#def cancel_document`<br>`inventory/services.py#def reverse_movements`<br>`core/tests/test_cancel_and_audit.py::test_cancel_requires_reason`<br>`core/tests/test_cancel_and_audit.py::test_cancel_sale_reverses_stock_balance_and_statement`<br>`core/tests/test_cancel_reversal.py::test_original_movements_stay_unchanged` |
 | DOC-02 | تحذير قبل الإلغاء إن صار رصيد سالبًا | صفحة التأكيد تعرض الرصيد المتوقع؛ الإلغاء لا يُمنع | `tested` | `core/services.py#def preview_cancel_stock_effect`<br>`core/tests/test_cancel_and_audit.py::test_confirmation_warns_when_sold_receipt_is_cancelled_and_cancel_still_works` |
 | DOC-03 | صلاحية إلغاء منفصلة لكل نوع مستند (cancel_<model>) | بلا الصلاحية لا زر و 403 | `tested` | `core/admin_mixins.py#def has_cancel_permission`<br>`core/tests/test_cancel_and_audit.py::test_staff_without_permission_sees_no_button_and_gets_403` |
 | DOC-04 | سجل التعديلات (إنشاء/تعديل/إلغاء/حذف) للقراءة فقط | سطر لكل عملية بالقيم القديمة والجديدة | `tested` | `core/audit.py#def record`<br>`core/tests/test_cancel_and_audit.py::test_audit_log_admin_is_read_only`<br>`core/tests/test_fixes.py::test_single_delete_is_logged_with_full_copy` |
+| DOC-05 | الإلغاء لا يغيّر أرصدة الأيام السابقة له (K-01) | رصيد أي يوم قبل الإلغاء وفرق الجرد القديم كما كانا؛ الرصيد الحالي يعود كما قبل المستند | `tested` | `inventory/services.py#def reverse_movements`<br>`core/tests/test_cancel_reversal.py::test_current_balance_after_cancel_equals_balance_before_document`<br>`core/tests/test_cancel_reversal.py::test_balance_of_a_day_before_cancel_is_unchanged`<br>`core/tests/test_cancel_reversal.py::test_old_stock_count_difference_still_matches` |
+| DOC-06 | الحركة العكسية لا تُكرَّر ولا تُحذف | الإلغاء المكرر مرفوض؛ قيد في القاعدة يمنع عكسًا ثانيًا؛ clear_movements ترفض حذف الحركات العكسية؛ لا حذف للحركات من اللوحة؛ إلغاء يفشل في منتصفه لا يترك شيئًا | `tested` | `inventory/models.py#stockmovement_reversal_has_source`<br>`inventory/services.py#def clear_movements`<br>`core/tests/test_cancel_reversal.py::test_repeated_cancel_is_rejected_without_duplicate_reversals`<br>`core/tests/test_cancel_reversal.py::test_database_rejects_second_reversal_of_same_movement`<br>`core/tests/test_cancel_reversal.py::test_clear_movements_refuses_reversal_movements`<br>`core/tests/test_cancel_reversal.py::test_admin_cannot_delete_any_movement`<br>`core/tests/test_cancel_reversal.py::test_cancel_failing_midway_leaves_nothing`<br>`core/tests/test_cancel_reversal.py::test_reversal_without_source_is_rejected` |
 
 ## الرئيسية
 
@@ -136,7 +138,7 @@
 | SEC-03 | قفل الدخول بعد 5 محاولات خاطئة لمدة 30 دقيقة (اسم + جهاز) | المحاولة الخامسة تقفل؛ المدير يفك القفل مع سجل | `tested` | `config/settings.py#AXES_FAILURE_LIMIT`<br>`core/tests/test_login_lock.py::test_fifth_failure_locks_even_correct_password`<br>`core/tests/test_login_lock.py::test_manager_unlocks_and_it_is_audited` |
 | SEC-04 | حماية CSRF على النماذج ونقاط POST | POST بلا رمز CSRF مرفوض | `tested` | `config/settings.py#CsrfViewMiddleware`<br>`core/tests/test_url_audit.py::test_post_without_csrf_is_rejected` |
 | SEC-05 | انتهاء الجلسة بعد 10 ساعات | SESSION_COOKIE_AGE = 10 ساعات | `implemented` | `config/settings.py#SESSION_COOKIE_AGE` |
-| SEC-06 | رفض نقاط api/ بصيغة JSON | 403 أو 401 بصيغة JSON لروابط api/. الاختبار test_finding_api_denials_are_not_json فشل في 4 اختبارات فرعية: sales:api_products و sales:api_customers و sales:api_prices للموظف بلا صلاحية (الرد text/html بدل application/json)، والزائر غير المسجّل (تحويل 302 لصفحة الدخول بدل 401/403). السبب: login_required و permission_required(raise_exception=True) في pos_permission (sales/views.py). L1 في docs/REMAINING.md | `has_test` | `sales/views.py#def pos_permission`<br>`docs/REMAINING.md`<br>`core/tests/test_url_audit.py::test_finding_api_denials_are_not_json` |
+| SEC-06 | رفض نقاط api/ بصيغة JSON | 401 JSON لغير المسجّل مع رابط الدخول، و403 JSON للموظف بلا صلاحية؛ الصفحات العادية كما هي؛ شاشة البيع تعرض "انتهت الجلسة، سجّل الدخول" عند 401. L1 في docs/REMAINING.md | `tested` | `sales/views.py#def api_permission`<br>`sales/urls.py#def api(`<br>`core/tests/test_url_audit.py::test_finding_api_denials_are_not_json`<br>`sales/tests/test_api_denials.py::test_anonymous_gets_401_json_with_login_link`<br>`sales/tests/test_api_denials.py::test_staff_without_permission_gets_403_json`<br>`sales/tests/test_api_denials.py::test_normal_pages_unchanged` |
 
 ## التشغيل
 
@@ -148,6 +150,8 @@
 | OPS-04 | سجل أخطاء يدور يوميًا ويُحتفظ به 60 يومًا | logs/ocean_wood.log | `tested` | `config/settings.py#TimedRotatingFileHandler`<br>`core/tests/test_deploy.py::test_file_handler_rotates_daily_and_keeps_60_days` |
 | OPS-05 | صفحات خطأ عربية 403/404/500 | صفحات RTL بلا تفاصيل تقنية | `tested` | `templates/404.html`<br>`core/tests/test_deploy.py::test_404_page_is_arabic_and_rtl` |
 | OPS-06 | بيانات تجريبية للتطوير (seed) ممنوعة عند DEBUG=0 إلا بـ --force | سطرين لكل جدول | `implemented` | `core/management/commands/seed.py` |
+| OPS-07 | أمر عدّ المستندات الملغاة التي حُذفت حركاتها قبل K-01 | للقراءة فقط (transaction READ ONLY)؛ العدد لكل نوع مستند والأرقام بـ --ids | `tested` | `core/management/commands/cancelled_without_movements.py`<br>`core/tests/test_cancelled_without_movements.py::test_counts_old_style_cancelled_document`<br>`core/tests/test_cancelled_without_movements.py::test_writes_are_refused_inside_the_command` |
+| OPS-08 | seed --clear لا يعمل على قاعدة العمل | يرفض إن كانت DEBUG=False أو القاعدة ocean_wood، و--force لا يتجاوز ذلك | `tested` | `core/management/commands/seed.py#PROTECTED_DATABASES`<br>`core/tests/test_cancel_reversal.py::test_clear_refused_when_debug_is_false_even_with_force`<br>`core/tests/test_cancel_reversal.py::test_clear_refused_on_ocean_wood_database` |
 
 ## مؤجل
 

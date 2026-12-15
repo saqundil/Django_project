@@ -26,6 +26,7 @@ inventory_stockcountitem,product_id,catalog_product,id,ForeignKey,PROTECT,no,inv
 inventory_stockmovement,branch_id,catalog_branch,id,ForeignKey,PROTECT,no,inventory.StockMovement,branch
 inventory_stockmovement,product_id,catalog_product,id,ForeignKey,PROTECT,no,inventory.StockMovement,product
 inventory_stockmovement,content_type_id,django_content_type,id,ForeignKey,PROTECT,yes,inventory.StockMovement,content_type
+inventory_stockmovement,reverses_id,inventory_stockmovement,id,OneToOne,PROTECT,yes,inventory.StockMovement,reverses
 inventory_transfer,cancelled_by_id,auth_user,id,ForeignKey,PROTECT,yes,inventory.Transfer,cancelled_by
 inventory_transfer,from_branch_id,catalog_branch,id,ForeignKey,PROTECT,no,inventory.Transfer,from_branch
 inventory_transfer,to_branch_id,catalog_branch,id,ForeignKey,PROTECT,no,inventory.Transfer,to_branch

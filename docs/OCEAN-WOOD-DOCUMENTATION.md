@@ -7,9 +7,9 @@
 | البند | القيمة |
 |---|---|
 | الشركة | عبر المحيط للأخشاب |
-| تاريخ التوثيق | 2026-12-14 |
-| المراجعة الموثَّقة | commit `ad4d286745eed22fa1c77e4c6958421a018ae197` على الفرع `master` (2026-12-12) |
-| بصمة المصدر (SHA-256 لـ models.py و migrations في تطبيقات المشروع، 34 ملفًا) | `d1c5c1b2422ba17773671d4c9eb0f0571fabdb25c5d6d17d312de2cc73f92678` |
+| تاريخ التوثيق | 2026-12-15 |
+| المراجعة الموثَّقة | commit `9844407df0a8e8a65062bdb1e4505bcf497aa9b7` على الفرع `master` (2026-12-14)، وفيه إصلاح K-01 و SEC-06 |
+| بصمة المصدر (SHA-256 لـ models.py و migrations في تطبيقات المشروع، 35 ملفًا) | `39df1ded3c96744ce9849b035ec3c4964ed8e0ab8fe0ef90b0a37b28c7708edc` |
 | نوع التوثيق | توثيق من المصدر، وأدلة مسجّلة |
 
 > **هذا المجلد يصف الكود المصدري للمستودع؛ ليس فحصًا لنظام يعمل، ولا تقريرًا عن الجاهزية للإنتاج.**
@@ -22,7 +22,7 @@
 | الحالة | المعنى | ما لا تعنيه |
 |---|---|---|
 | موجود في الكود | الملف أو الدالة موجودة في هذه المراجعة | أنه يعمل على جهاز الشركة |
-| له اختبار ناجح (`tested`) | كل اختبار يغطيه نجح في تشغيل 2026-12-14 على قاعدة مؤقتة [64] | أنه يعمل على جهاز الشركة |
+| له اختبار ناجح (`tested`) | كل اختبار يغطيه نجح في تشغيل 2026-12-15 على قاعدة مؤقتة [64] | أنه يعمل على جهاز الشركة |
 | له اختبار غير ناجح (`has_test`) | يغطيه اختبار فشل أو لم يُشغَّل [64] | أن الوظيفة غير موجودة كليًا |
 | يعمل في بيئة | منشور ومستعمل على خادم | **لم يُفحص أي خادم**، فلا يُدّعى هنا |
 | معتمد من المستخدم | قرار صريح من المالك | لا يُستعمل في هذا المجلد إلا ما ذكرته وثيقة في المستودع |
@@ -31,10 +31,10 @@
 
 - **الجزء الأول: النظرة التنفيذية:** 1. الملخص التنفيذي · 2. القيمة والحدود · 3. بيئة التشغيل · 4. الوحدات · 5. البنية · 6. البيانات ومعناها · 7. الضوابط والمساءلة · 8. التقارير · 9. موقف التسليم · 10. إجراءات مقترحة
 - **الجزء الثاني: التوثيق الوظيفي:** 1. خريطة القراءة · 2. الأدوار والوصول · 3. مرجع الوحدات · 4. السلوك المشترك · 5. الرحلات من البداية للنهاية · 6. التقارير والمقاييس · 7. النطاق والقرارات · 8. المسرد · 9. كتالوج الوظائف · 10. الوظائف المؤجلة
-- **الجزء الثالث: التوثيق التقني:** 1. البنية · 2. هيكل المستودع · 3. الخادم (Backend) · 4. الواجهة والطباعة · 5. الشاشات والتكامل · 6. نموذج الإعدادات · 7. نموذج الأمان · 8. النشر والتشغيل · 9. التطوير والصيانة · 10. الجرد المولَّد
+- **الجزء الثالث: التوثيق التقني:** 1. البنية · 2. هيكل المستودع · 3. الخادم (Backend) · 4. الواجهة والطباعة · 5. الشاشات والتكامل · 6. نموذج الإعدادات · 7. نموذج الأمان · 8. النشر والتشغيل (ومنه إجراء تطبيق تحديث) · 9. التطوير والصيانة · 10. الجرد المولَّد
 - **الجزء الرابع: قاعدة البيانات:** 1. المرجع · 2. دليل المجالات · 3. الأمان والتشغيل للبيانات · 4. جداول خارج النماذج · 5. قاموس البيانات
 - **الجزء الخامس: جرد الـ migrations و SQL**
-- **الملحق أ: المشكلات المعروفة** (K-01: الإلغاء يحذف حركات المخزون)
+- **الملحق أ: المشكلات المعروفة والفحوص** (K-01 أُصلح، SEC-06 أُصلح، K-02 فحص بلا مشكلة، H-01 لا فجوة تاريخية)
 - **دليل المصادر**
 
 ---
@@ -49,11 +49,11 @@
 
 **لمن:** موظفو الشركة بأربعة أدوار معرّفة في الكود: مدير، ومحاسب، وبائع (مجموعات يُنشئها الأمر `setup_roles`) [8][15]، و"مشاهد المخزن فقط" (`warehouse_viewer`، تُنشئه migration) [39][7]. إدارة المستخدمين للمدير العام (superuser) وحده [8].
 
-**ما هو مكتمل في الكود:** من 86 وظيفة في كتالوج الوظائف: 71 لها اختبارات نجحت كلها (`tested`)، و1 لها اختبار فشل (`has_test`)، و3 موجودة بلا اختبار (`implemented`)، و11 غير موجودة (`missing`)، و0 معطّلة (`blocked`) [43][44].
+**ما هو مكتمل في الكود:** من 90 وظيفة في كتالوج الوظائف: 76 لها اختبارات نجحت كلها (`tested`)، و0 لها اختبار غير ناجح (`has_test`)، و3 موجودة بلا اختبار (`implemented`)، و11 غير موجودة (`missing`)، و0 معطّلة (`blocked`) [43][44].
 
 **ما هو غير مكتمل أو مؤجل:** الموردون وفواتير الشراء، والتكلفة وقيمة المخزون والأرباح، والضريبة والفوترة الإلكترونية (معلّقة بقرار المالك)، وأبعاد الخشب وتحويل الوحدات، وإغلاق الصندوق والمصاريف، وتقرير مبيعات بفترة، وكشف حساب مطبوع بفترة، وعرض السعر، وترقيم الفواتير لكل فرع [33].
 
-**الاكتمال الوظيفي ≠ الجاهزية للتشغيل.** هذا المجلد لم يفحص خادمًا ولا قاعدة حية. الاختبارات شُغّلت مرة على قاعدة PostgreSQL مؤقتة مستقلة: 515 ناجح و1 فاشل من 516 [64]. الفاشل اختبار واحد بأربعة اختبارات فرعية، يخص رفض روابط `api/` (البند L1) [33][49]. المستودع فيه دليل تنصيب يدوي [34][32].
+**الاكتمال الوظيفي ≠ الجاهزية للتشغيل.** هذا المجلد لم يفحص خادمًا ولا قاعدة حية. الاختبارات شُغّلت مرة على قاعدة PostgreSQL مؤقتة مستقلة: 550 ناجح و0 فاشل من 550 [64]. الاختبار الذي كان يفشل (رفض روابط `api/`، البند L1) ينجح بعد إصلاح SEC-06 [33][49]. المستودع فيه دليل تنصيب يدوي [34][32].
 
 ## 2. القيمة والحدود
 
@@ -123,7 +123,7 @@ flowchart LR
 | بيانات أساسية | الفروع، الأصناف، الزبائن، بيانات الشركة، المستخدمون [16][4] | تُعطَّل ولا تُحذف حين يكون لها أثر [17] |
 | المستندات | فواتير البيع وبنودها، الدفعات، المرتجعات، سندات التنزيل، التحويلات، سندات الجرد [22][18] | المستند المحفوظ للقراءة فقط؛ التصحيح بالإلغاء ثم مستند جديد [9] |
 | الحركات | `StockMovement`: كل تغيّر في كمية صنف في فرع [18] | الرصيد ليس عمودًا مخزّنًا؛ هو مجموع الحركات [19] |
-| التدقيق | `AuditLog` (إنشاء/تعديل/إلغاء/حذف) وحقول الإلغاء في كل مستند [4][6] | إلغاء المستند يحذف حركات مخزونه من جدول الحركات؛ يبقى المستند وسجله [5][19] |
+| التدقيق | `AuditLog` (إنشاء/تعديل/إلغاء/حذف) وحقول الإلغاء في كل مستند [4][6] | إلغاء المستند لا يحذف شيئًا: تبقى حركاته وتُضاف حركات عكسية بتاريخ الإلغاء، ويبقى المستند وسجله [5][19] |
 
 ## 7. الضوابط والمساءلة
 
@@ -131,7 +131,7 @@ flowchart LR
 |---|---|---|
 | الصلاحيات | مجموعات Django بثلاثة أدوار صريحة في `core/roles.py`، ودور مشاهد المخزن من migration [8][39] | الدور يحدد الشاشات؛ تغيير الدور بإعادة `setup_roles` [15] |
 | البيع دون اعتماد | لا مرحلة مسودة ولا اعتماد: الفاتورة نافذة لحظة الحفظ بحالة `active` [4][24] | لا يوجد "مراجعة قبل الاعتماد" |
-| الإلغاء | سبب إلزامي، وصلاحية `cancel_<model>` لكل نوع، والمستند يبقى [5][9] | المدير يملك كل صلاحيات الإلغاء؛ المحاسب إلغاء الدفعات فقط [8] |
+| الإلغاء | سبب إلزامي، وصلاحية `cancel_<model>` لكل نوع، والمستند وحركاته تبقى، وتُسجَّل حركات عكسية بتاريخ الإلغاء [5][9][19] | المدير يملك كل صلاحيات الإلغاء؛ المحاسب إلغاء الدفعات فقط [8] |
 | المرتجع | للمدير وحده (`add_salereturn` ضمن تطبيق sales كاملًا) [8][46] | البائع لا يرى المرتجعات |
 | تاريخ الفاتورة | لا مستقبل؛ رجوع 3 أيام إلا بصلاحية `sales.backdate_sale` [25][1] | الفواتير القديمة يدخلها المدير |
 | البيع بلا رصيد | ممنوع إلا لمن يملك `sales.allow_negative_stock` (المدير)، مع تحذير [23][45] | — |
@@ -167,8 +167,8 @@ flowchart LR
 |---|---|---|---|
 | 1 | حسم الضريبة والفوترة الإلكترونية | المالك مع المحاسب | قرار مكتوب: مسجّل أم لا، النسبة، إلزامية الربط [33] |
 | 1 | تجربة الطابعة الحرارية على الجهاز الفعلي | المالك / المبرمج | إيصال مقروء بعرض 80mm [34][33] |
-| 1 | قرار في الاختبار الفاشل الوحيد (رفض `api/` بصيغة JSON) | المالك / المبرمج | إصلاحه، أو قبوله وتعليمه كفشل متوقع [64][33] |
 | 2 | إثبات النسخ الاحتياطي بتجربة استعادة | المالك / المبرمج | استعادة ناجحة على قاعدة تجربة [32][34] |
+| 2 | اتباع "إجراء تطبيق تحديث" (الجزء الثالث 8.1) في كل تحديث | المبرمج | نسخة مجرَّبة قبل كل migration، وخطة تراجع جاهزة [32][34] |
 | 2 | تحديد الأولوية بين تقرير الفترة وإغلاق الصندوق والتكلفة | المالك | ترتيب المرحلة التالية [33] |
 
 ---
@@ -243,11 +243,12 @@ flowchart LR
 `SOURCE · inventory/models.py · inventory/services.py · inventory/admin.py`
 
 - **الغرض:** كل تغيّر في الكمية حركة `StockMovement` موجبة أو سالبة، والرصيد مجموعها [18][19].
-- **أنواع الحركة (`StockMovement.Kind`):** `opening` (رصيد افتتاحي)، `receipt` (تنزيل بضاعة)، `transfer_in` (تحويل وارد)، `transfer_out` (تحويل صادر)، `sale` (بيع)، `adjustment` (تسوية جرد)، `sale_return` (مرتجع مبيعات) [18].
+- **أنواع الحركة (`StockMovement.Kind`):** `opening` (رصيد افتتاحي)، `receipt` (تنزيل بضاعة)، `transfer_in` (تحويل وارد)، `transfer_out` (تحويل صادر)، `sale` (بيع)، `adjustment` (تسوية جرد)، `sale_return` (مرتجع مبيعات)، `reversal` (عكس مستند ملغى) [18].
 - **المستندات:** سند التنزيل `Receipt` (فرع مستلِم، مصدر نصي، بنود بكمية فقط بلا سعر)، والتحويل `Transfer` (من فرع إلى فرع)، وسند الجرد `StockCount` بنوعين `opening` و `count` [18].
 - **التدفق:** بعد حفظ المستند وبنوده تُستدعى `post_receipt` أو `post_transfer` أو `post_stock_count` لتسجيل الحركات داخل transaction [21][19].
 - **الضوابط:** لا تحويل بأكثر من المتوفر في الفرع المرسِل ولا إلى الفرع نفسه [19][18]. الجرد يسجّل الفرق وحده بين المعدود ورصيد النظام في تاريخ السند، ويحفظ الرصيد والفرق في البند [19]. تاريخ الجرد لا يكون في المستقبل [18].
-- **الاستثناءات:** الحركات للقراءة فقط في اللوحة (لا إضافة ولا تعديل ولا حذف) [21]. **الكمية المسجّلة ≠ الوجود الفعلي في المستودع ≠ قيمة المخزون**: الجرد هو الطريق الوحيد لمطابقة المسجّل بالفعلي، ولا قيمة مالية للمخزون في النظام.
+- **الإلغاء:** لا يحذف حركة. لكل حركة من حركات المستند الملغى حركة `reversal` بالكمية المعاكسة، تشير للحركة الأصلية (`reverses`) وتاريخها يوم الإلغاء (أو تاريخ الحركة إن كان أحدث)، فالرصيد الحالي يعود كما قبل المستند، وأرصدة الأيام السابقة للإلغاء لا تتغير [19][5][65].
+- **الاستثناءات:** الحركات للقراءة فقط في اللوحة (لا إضافة ولا تعديل ولا حذف)، وعمود "يعكس الحركة" يعرض رقم الحركة الأصلية [21]. **الكمية المسجّلة ≠ الوجود الفعلي في المستودع ≠ قيمة المخزون**: الجرد هو الطريق الوحيد لمطابقة المسجّل بالفعلي، ولا قيمة مالية للمخزون في النظام.
 
 ### 3.4 المبيعات والفواتير
 
@@ -321,7 +322,7 @@ flowchart LR
 | مسودة (draft) | **غير موجود** | — |
 | حفظ / ترحيل (post) | حفظ المستند ثم `post_*` في نفس الطلب [21][24] | الحالة `active` فورًا، وتُسجَّل الحركات |
 | إصدار (issue) | هو الحفظ نفسه للفاتورة | لا فرق بين "إصدار" و"حفظ" |
-| إلغاء (cancel) | `cancel_document`: سبب إلزامي، الحالة `cancelled`، حذف حركات المستند، سطر في سجل التعديلات [5][47] | المستند يبقى للعرض فقط |
+| إلغاء (cancel) | `cancel_document`: سبب إلزامي، الحالة `cancelled`، حركة عكسية لكل حركة مخزون بتاريخ الإلغاء (لا حذف)، سطر في سجل التعديلات بالسبب وعدد الحركات العكسية [5][47][65] | المستند وحركاته تبقى للعرض فقط |
 | مرتجع (return) | مستند `SaleReturn` مستقل [22] | لا يغيّر الفاتورة الأصلية |
 | حذف (delete) | ممنوع للمستندات [21][27]؛ مسموح للزبون بلا أثر مالي وللصنف بلا مراجع [17] | يُسجَّل بنسخة كاملة في سجل التعديلات [9] |
 | تعطيل | `is_active = False` للفرع والصنف والزبون [16] | يختفي من نماذج الإدخال ويبقى في السجلات |
@@ -334,6 +335,8 @@ flowchart LR
 | ضغطتا حفظ على نفس الفاتورة | فاتورة واحدة، ورسالة "محفوظة من قبل" [24] | لا شيء |
 | بيعان متزامنان لآخر كمية | الثاني ينتظر قفل الفرع ثم يُرفض إن نفد الرصيد [19][45] | تعديل الكمية أو طلب المدير |
 | إلغاء يجعل رصيدًا سالبًا | تحذير في صفحة التأكيد، والإلغاء مسموح [5][9] | جرد لاحق |
+| إلغاءان متزامنان لنفس المستند | قفل سطر المستند؛ الثاني يُرفض "ملغى أصلًا"، ولا تتكرر الحركات العكسية (وقيد في القاعدة يمنعها) [5][65] | — |
+| انتهت جلسة البائع أثناء البيع | روابط البحث في شاشة البيع ترجع 401، وتظهر "انتهت الجلسة، سجّل الدخول" مع رابط الدخول في نافذة جديدة [24][66] | الدخول ثم إعادة المحاولة؛ الفاتورة المفتوحة لا تضيع |
 | مرتجعان متزامنان لنفس الفاتورة | قفل سطر الفاتورة، والثاني يُفحص بعد الأول [23] | — |
 | خطأ إدخال في الشاشة | الشاشة تعود بما أُدخل والرسائل تحت الحقول، ولا يُحفظ شيء [24] | التصحيح ثم الحفظ |
 
@@ -352,7 +355,7 @@ stateDiagram-v2
   active --> cancelled: إلغاء بسبب (cancel_document)
   active --> active: مرتجع جزئي (فاتورة فقط)
   cancelled --> [*]
-  note right of cancelled: تُحذف الحركات ويبقى المستند وسجله
+  note right of cancelled: تبقى الحركات وتُضاف حركات عكسية ويبقى المستند وسجله
 ```
 
 *دورة حياة كل مستند يرث `Cancellable` [4][5]. لا يدّعي وجود حالات أخرى.*
@@ -364,7 +367,7 @@ stateDiagram-v2
 | 1 | الشراء من المورد | **خارج النظام**: لا موردون ولا فواتير شراء [33] |
 | 2 | المدير يُدخل "سند تنزيل" بالفرع المستلِم والمصدر (نص) والبنود والكميات [18][21] | السند محفوظ للقراءة فقط |
 | 3 | النظام يسجّل حركة `receipt` موجبة لكل بند [19] | الرصيد يزيد في الفرع |
-| 4 | خطأ في السند | إلغاؤه (تُحذف حركاته) ثم سند جديد [5][21] |
+| 4 | خطأ في السند | إلغاؤه (تُعكس حركاته بتاريخ الإلغاء) ثم سند جديد [5][21] |
 
 ### 5.2 من البيع الكاش إلى إيصال 80mm
 
@@ -436,8 +439,8 @@ stateDiagram-v2
 |---|---|
 | `missing` | 11 |
 | `implemented` | 3 |
-| `has_test` | 1 |
-| `tested` | 71 |
+| `has_test` | 0 |
+| `tested` | 76 |
 | `blocked` | 0 |
 
 **قرارات مسجّلة في وثائق المستودع** (لا قرارات استُنتجت هنا): الشبكة المحلية عبر http [1]، الضريبة معلّقة حتى رد المحاسب [33]، عدم حصر البائع بفرعه [33]، تجربة الطابعة الحرارية قبل المرحلة الثالثة [33].
@@ -468,6 +471,7 @@ stateDiagram-v2
 | سند جرد | عدّ فعلي وتسوية الفرق | `StockCount` / `count` / `adjustment` |
 | رصيد افتتاحي | الكمية أو الدين عند بدء العمل | `opening` / `opening_balance` |
 | حركة مخزون | تغيّر في كمية صنف بفرع | `StockMovement` |
+| حركة عكسية | حركة تلغي أثر حركة مستند ملغى بتاريخ الإلغاء | `reversal` / `reverses` |
 | ملغى | مستند أُبطل أثره ويبقى للعرض | `cancelled` |
 | نشط | مستند نافذ | `active` |
 | حد إعادة الطلب | رصيد يظهر عنده التنبيه | `reorder_level` |
@@ -488,10 +492,10 @@ stateDiagram-v2
 |---|---|
 | `missing` | 11 |
 | `implemented` | 3 |
-| `has_test` | 1 |
-| `tested` | 71 |
+| `has_test` | 0 |
+| `tested` | 76 |
 | `blocked` | 0 |
-| المجموع | 86 |
+| المجموع | 90 |
 
 #### الفروع
 
@@ -592,10 +596,12 @@ stateDiagram-v2
 
 | المعرّف | الوظيفة | العرض المتوقع / النتيجة | الحالة الهندسية | الدليل (ملف/اختبار) |
 |---|---|---|---|---|
-| DOC-01 | إلغاء مستند بسبب إلزامي بدل حذفه | الحالة cancelled، تُحذف حركات مخزونه، ويُسجَّل الإلغاء | `tested` | `core/services.py#def cancel_document`<br>`core/tests/test_cancel_and_audit.py::test_cancel_requires_reason`<br>`core/tests/test_cancel_and_audit.py::test_cancel_sale_reverses_stock_balance_and_statement` |
+| DOC-01 | إلغاء مستند بسبب إلزامي بدل حذفه | الحالة cancelled، وتُسجَّل لكل حركة مخزون حركة عكسية بتاريخ الإلغاء (الحركة الأصلية تبقى)، ويُسجَّل الإلغاء مع عدد الحركات العكسية | `tested` | `core/services.py#def cancel_document`<br>`inventory/services.py#def reverse_movements`<br>`core/tests/test_cancel_and_audit.py::test_cancel_requires_reason`<br>`core/tests/test_cancel_and_audit.py::test_cancel_sale_reverses_stock_balance_and_statement`<br>`core/tests/test_cancel_reversal.py::test_original_movements_stay_unchanged` |
 | DOC-02 | تحذير قبل الإلغاء إن صار رصيد سالبًا | صفحة التأكيد تعرض الرصيد المتوقع؛ الإلغاء لا يُمنع | `tested` | `core/services.py#def preview_cancel_stock_effect`<br>`core/tests/test_cancel_and_audit.py::test_confirmation_warns_when_sold_receipt_is_cancelled_and_cancel_still_works` |
 | DOC-03 | صلاحية إلغاء منفصلة لكل نوع مستند (cancel_<model>) | بلا الصلاحية لا زر و 403 | `tested` | `core/admin_mixins.py#def has_cancel_permission`<br>`core/tests/test_cancel_and_audit.py::test_staff_without_permission_sees_no_button_and_gets_403` |
 | DOC-04 | سجل التعديلات (إنشاء/تعديل/إلغاء/حذف) للقراءة فقط | سطر لكل عملية بالقيم القديمة والجديدة | `tested` | `core/audit.py#def record`<br>`core/tests/test_cancel_and_audit.py::test_audit_log_admin_is_read_only`<br>`core/tests/test_fixes.py::test_single_delete_is_logged_with_full_copy` |
+| DOC-05 | الإلغاء لا يغيّر أرصدة الأيام السابقة له (K-01) | رصيد أي يوم قبل الإلغاء وفرق الجرد القديم كما كانا؛ الرصيد الحالي يعود كما قبل المستند | `tested` | `inventory/services.py#def reverse_movements`<br>`core/tests/test_cancel_reversal.py::test_current_balance_after_cancel_equals_balance_before_document`<br>`core/tests/test_cancel_reversal.py::test_balance_of_a_day_before_cancel_is_unchanged`<br>`core/tests/test_cancel_reversal.py::test_old_stock_count_difference_still_matches` |
+| DOC-06 | الحركة العكسية لا تُكرَّر ولا تُحذف | الإلغاء المكرر مرفوض؛ قيد في القاعدة يمنع عكسًا ثانيًا؛ clear_movements ترفض حذف الحركات العكسية؛ لا حذف للحركات من اللوحة؛ إلغاء يفشل في منتصفه لا يترك شيئًا | `tested` | `inventory/models.py#stockmovement_reversal_has_source`<br>`inventory/services.py#def clear_movements`<br>`core/tests/test_cancel_reversal.py::test_repeated_cancel_is_rejected_without_duplicate_reversals`<br>`core/tests/test_cancel_reversal.py::test_database_rejects_second_reversal_of_same_movement`<br>`core/tests/test_cancel_reversal.py::test_clear_movements_refuses_reversal_movements`<br>`core/tests/test_cancel_reversal.py::test_admin_cannot_delete_any_movement`<br>`core/tests/test_cancel_reversal.py::test_cancel_failing_midway_leaves_nothing`<br>`core/tests/test_cancel_reversal.py::test_reversal_without_source_is_rejected` |
 
 #### الرئيسية
 
@@ -616,7 +622,7 @@ stateDiagram-v2
 | SEC-03 | قفل الدخول بعد 5 محاولات خاطئة لمدة 30 دقيقة (اسم + جهاز) | المحاولة الخامسة تقفل؛ المدير يفك القفل مع سجل | `tested` | `config/settings.py#AXES_FAILURE_LIMIT`<br>`core/tests/test_login_lock.py::test_fifth_failure_locks_even_correct_password`<br>`core/tests/test_login_lock.py::test_manager_unlocks_and_it_is_audited` |
 | SEC-04 | حماية CSRF على النماذج ونقاط POST | POST بلا رمز CSRF مرفوض | `tested` | `config/settings.py#CsrfViewMiddleware`<br>`core/tests/test_url_audit.py::test_post_without_csrf_is_rejected` |
 | SEC-05 | انتهاء الجلسة بعد 10 ساعات | SESSION_COOKIE_AGE = 10 ساعات | `implemented` | `config/settings.py#SESSION_COOKIE_AGE` |
-| SEC-06 | رفض نقاط api/ بصيغة JSON | 403 أو 401 بصيغة JSON لروابط api/. الاختبار test_finding_api_denials_are_not_json فشل في 4 اختبارات فرعية: sales:api_products و sales:api_customers و sales:api_prices للموظف بلا صلاحية (الرد text/html بدل application/json)، والزائر غير المسجّل (تحويل 302 لصفحة الدخول بدل 401/403). السبب: login_required و permission_required(raise_exception=True) في pos_permission (sales/views.py). L1 في docs/REMAINING.md | `has_test` | `sales/views.py#def pos_permission`<br>`docs/REMAINING.md`<br>`core/tests/test_url_audit.py::test_finding_api_denials_are_not_json` |
+| SEC-06 | رفض نقاط api/ بصيغة JSON | 401 JSON لغير المسجّل مع رابط الدخول، و403 JSON للموظف بلا صلاحية؛ الصفحات العادية كما هي؛ شاشة البيع تعرض "انتهت الجلسة، سجّل الدخول" عند 401. L1 في docs/REMAINING.md | `tested` | `sales/views.py#def api_permission`<br>`sales/urls.py#def api(`<br>`core/tests/test_url_audit.py::test_finding_api_denials_are_not_json`<br>`sales/tests/test_api_denials.py::test_anonymous_gets_401_json_with_login_link`<br>`sales/tests/test_api_denials.py::test_staff_without_permission_gets_403_json`<br>`sales/tests/test_api_denials.py::test_normal_pages_unchanged` |
 
 #### التشغيل
 
@@ -628,6 +634,8 @@ stateDiagram-v2
 | OPS-04 | سجل أخطاء يدور يوميًا ويُحتفظ به 60 يومًا | logs/ocean_wood.log | `tested` | `config/settings.py#TimedRotatingFileHandler`<br>`core/tests/test_deploy.py::test_file_handler_rotates_daily_and_keeps_60_days` |
 | OPS-05 | صفحات خطأ عربية 403/404/500 | صفحات RTL بلا تفاصيل تقنية | `tested` | `templates/404.html`<br>`core/tests/test_deploy.py::test_404_page_is_arabic_and_rtl` |
 | OPS-06 | بيانات تجريبية للتطوير (seed) ممنوعة عند DEBUG=0 إلا بـ --force | سطرين لكل جدول | `implemented` | `core/management/commands/seed.py` |
+| OPS-07 | أمر عدّ المستندات الملغاة التي حُذفت حركاتها قبل K-01 | للقراءة فقط (transaction READ ONLY)؛ العدد لكل نوع مستند والأرقام بـ --ids | `tested` | `core/management/commands/cancelled_without_movements.py`<br>`core/tests/test_cancelled_without_movements.py::test_counts_old_style_cancelled_document`<br>`core/tests/test_cancelled_without_movements.py::test_writes_are_refused_inside_the_command` |
+| OPS-08 | seed --clear لا يعمل على قاعدة العمل | يرفض إن كانت DEBUG=False أو القاعدة ocean_wood، و--force لا يتجاوز ذلك | `tested` | `core/management/commands/seed.py#PROTECTED_DATABASES`<br>`core/tests/test_cancel_reversal.py::test_clear_refused_when_debug_is_false_even_with_force`<br>`core/tests/test_cancel_reversal.py::test_clear_refused_on_ocean_wood_database` |
 
 #### مؤجل
 
@@ -659,7 +667,8 @@ stateDiagram-v2
 | GAP-09 | ترقيم لكل فرع وسنة | [33] بند 12 |
 | GAP-10 | باقي قيود القاعدة | [33] بند 9 |
 | PRN-06 | وقت الفاتورة على المطبوع | [33] بند 2 |
-| SEC-06 | رفض `api/` بصيغة JSON | [33] بند 15 |
+
+كان SEC-06 (رفض `api/` بصيغة JSON، [33] بند 15) هنا، وأُصلح في `7bb71ed`؛ حالته في الكتالوج `tested`.
 
 ---
 
@@ -724,7 +733,7 @@ ocean_wood/
 - **المصادقة:** `AxesStandaloneBackend` ثم `ModelBackend`؛ الجلسة 10 ساعات [1].
 - **التفويض:** صلاحيات Django القياسية والمخصّصة (`cancel_*`، `backdate_sale`، `allow_negative_stock`، `view_all_branches`، `export_stock_report`) [22][18][16]؛ وقيد الفرع في `core/permissions.py` [7]؛ والـ decorators فوق كل view [24][20].
 - **مكان منطق الأعمال:** دوال خدمات صريحة (`sales/services.py`، `inventory/services.py`، `core/services.py`) تستدعيها الـ views والـ ModelAdmin بعد الحفظ؛ وقليل في `Model.save` (مجموع البند، توحيد الهاتف والاسم) و `Model.clean` [23][19][5][22][16].
-- **المعاملات والقفل:** `@transaction.atomic` على `post_sale` و `post_receipt` و `post_transfer` و `post_stock_count` و `create_sale_return` و `cancel_document` [23][19][5]. القفل: `select_for_update` على سطر الفرع في فحص الرصيد وفي الجرد [19]، وعلى الفاتورة في المرتجع [23]، وعلى المستند في الإلغاء [5].
+- **المعاملات والقفل:** `@transaction.atomic` على `post_sale` و `post_receipt` و `post_transfer` و `post_stock_count` و `create_sale_return` و `cancel_document` [23][19][5]؛ الإلغاء وحركاته العكسية وسطر السجل في transaction واحدة، فإن فشل جزء لا يبقى شيء [65]. القفل: `select_for_update` على سطر الفرع في فحص الرصيد وفي الجرد [19]، وعلى الفاتورة في المرتجع [23]، وعلى المستند في الإلغاء [5].
 - **Signals:** لا يوجد أي `signal` في تطبيقات المشروع.
 - **مهام خلفية:** لا يوجد (لا Celery ولا جدولة داخل الكود). النسخ الاحتياطي بمهمة Windows خارج Django [31][32].
 
@@ -739,7 +748,7 @@ ocean_wood/
 
 ## 5. الشاشات والـ API والتكامل
 
-125 رابطًا: 17 مخصّصة للمشروع، و82 لصفحات النماذج في اللوحة، و26 صفحات عامة للوحة [42]. نقاط JSON الأربع تحت `/dashboard/sales/api/` تخدم شاشة البيع وحدها وتتطلب جلسة موظف وصلاحية `sales.add_sale` [24][26]. الروابط القديمة `/admin/` و `/sales/` و `/inventory/` تُحوَّل دائمًا إلى `/dashboard/` (301 لـ GET، و308 لغيره) [13]. **لا تكاملات خارجية.** الجرد الكامل في الفصل 10.
+125 رابطًا: 17 مخصّصة للمشروع، و82 لصفحات النماذج في اللوحة، و26 صفحات عامة للوحة [42]. نقاط JSON الأربع تحت `/dashboard/sales/api/` تخدم شاشة البيع وحدها وتتطلب جلسة موظف وصلاحية `sales.add_sale` [24][26]. الرفض فيها JSON لا صفحة: 401 مع `login_url` لغير المسجّل أو المعطّل، و403 لغير الموظف أو بلا صلاحية (`api_permission` في `sales/views.py`، و`api()` بدل `admin_view` في `sales/urls.py` مع `csrf_protect` و`never_cache`) [24][26][66]. بقية صفحات `sales/` كما هي: تحويل لصفحة الدخول أو صفحة 403 [66]. الروابط القديمة `/admin/` و `/sales/` و `/inventory/` تُحوَّل دائمًا إلى `/dashboard/` (301 لـ GET، و308 لغيره) [13]. **لا تكاملات خارجية.** الجرد الكامل في الفصل 10.
 
 ## 6. نموذج الإعدادات
 
@@ -762,6 +771,7 @@ ocean_wood/
 | المصادقة | جلسة Django، صفحة دخول اللوحة، قفل axes (5 محاولات، 30 دقيقة، اسم + عنوان) | [1][62] |
 | عنوان الجهاز في القفل | من الاتصال (`REMOTE_ADDR`) فقط، لا من `X-Forwarded-For` | [1] |
 | CSRF | `CsrfViewMiddleware`؛ نقاط POST محمية | [1][49] |
+| رفض نقاط `api/` | JSON: 401 لغير المسجّل، 403 بلا صلاحية؛ بلا تحويل لصفحة الدخول | [24][66] |
 | HTTPS | مطفأ افتراضيًا على الشبكة المحلية | [1] |
 | الصلاحيات | على مستوى الـ view والـ ModelAdmin والسجل (فرع المشاهد) | [9][7] |
 | الثقة بالمتصفح | الخادم يحسب المجاميع ويتجاهل الأرقام المرسلة | [24][61] |
@@ -779,6 +789,33 @@ ocean_wood/
 - **السجلات:** ملف يومي لـ 60 يومًا [1].
 - **ما لم يُتحقق منه:** وجود المهام المجدولة، ونجاح نسخة فعلية، والإعدادات على جهاز الشركة.
 
+### 8.1 إجراء تطبيق تحديث على جهاز الشركة
+
+يجمع خطوات README و `docs/GO_LIVE.md` (القسم 2) [32][34] في ترتيب واحد، ويضيف تجربة الاستعادة قبل migrate وخطة التراجع. الأوامر من مجلد المشروع في PowerShell؛ `$bin` مجلد أدوات PostgreSQL على الجهاز.
+
+| # | الخطوة | الأمر أو الفعل | علامة النجاح |
+|---|---|---|---|
+| 1 | إبلاغ الموظفين ووقت هادئ | لا بيع أثناء التحديث | — |
+| 2 | إيقاف الخادم | `Stop-ScheduledTask -TaskName 'OceanWood Server'` [32] | العنوان لا يفتح من جهاز آخر |
+| 3 | نسخة احتياطية | `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\backup.ps1 -BackupDir D:\ocean_wood_backups` [31] | "نجح النسخ" وملف `.dump` جديد؛ اكتب اسمه |
+| 4 | تجربة استرجاع النسخة في قاعدة مؤقتة | `& "$bin\createdb.exe" -U postgres -O ocean_wood ocean_wood_test` ثم `& "$bin\pg_restore.exe" -U postgres --no-owner --role=ocean_wood -d ocean_wood_test <ملف النسخة>` ثم `& "$bin\psql.exe" -U postgres -d ocean_wood_test -c "select count(*) from sales_sale"` ثم `& "$bin\dropdb.exe" -U postgres ocean_wood_test` [32] | يظهر عدد الفواتير. **إن فشلت التجربة فلا تكمل** |
+| 5 | حفظ نسخة من الكود الحالي | انسخ مجلد المشروع (دون `venv` و`logs` و`staticfiles` و`backups`) أو سجّل رقم commit الحالي (`git rev-parse HEAD`) | مكان معروف للعودة إليه |
+| 6 | نقل الكود الجديد | `git pull` أو نسخ الملفات؛ **لا تستبدل** `.env` ولا `logs` و`staticfiles` و`backups` [32][34] | — |
+| 7 | المكتبات | `venv\Scripts\python.exe -m pip install -r requirements.txt` [32] | بلا خطأ |
+| 8 | عرض ثم تطبيق الـ migrations | `venv\Scripts\python.exe manage.py migrate --plan` ثم `venv\Scripts\python.exe manage.py migrate` [32] | كل سطر `OK`. إن رفضت migration برسالة عربية فالقاعدة لم تتغير: اتبع الرسالة [51] |
+| 9 | الأدوار | `venv\Scripts\python.exe manage.py setup_roles` [15] | — |
+| 10 | الملفات الثابتة | `venv\Scripts\python.exe manage.py collectstatic --noinput` [32] | يلزم كلما تغيّر CSS أو JS (مثل `pos.js` في SEC-06) |
+| 11 | فحص الإعدادات | `venv\Scripts\python.exe manage.py check --deploy` [34] | `System check identified no issues` |
+| 12 | التشغيل والتجربة | `Start-ScheduledTask -TaskName 'OceanWood Server'`، ثم من جهاز آخر: الدخول، فتح فاتورة قديمة وطباعتها، بحث صنف في شاشة البيع، صفحة الكميات [34] | كل ذلك يعمل |
+| 13 | فحوص التحديث الخاصة | ما تذكره ملاحظات التحديث، مثل `manage.py cancelled_without_movements` بعد `inventory.0008` [67] | الناتج مسجّل |
+
+**خطة التراجع:**
+
+- **فشل قبل الخطوة 8 (الـ migrations):** القاعدة لم تتغير. أعد الكود من الخطوة 5، ثم الخطوتين 10 و12.
+- **فشل في الخطوة 8 أو بعدها، وقبل أن يُدخل أحد بيانات:** أوقف الخادم، واستعد نسخة الخطوة 3 كما في README، "استعادة فعلية" [32]، وأعد الكود من الخطوة 5، ثم الخطوات 7 و10 و12.
+- **مشكلة اكتُشفت بعد إدخال بيانات جديدة:** الاستعادة تُضيّع كل ما أُدخل بعد النسخة؛ القرار للمالك مع المبرمج. لا تُرجَع migration للخلف (`migrate <app> <رقم أقدم>`) ولا يُعدَّل شيء في القاعدة يدويًا دون المبرمج: الكود القديم قد لا يفهم البيانات الجديدة، مثل الحركات العكسية بعد `inventory.0008` [18][65].
+- احتفظ بنسخة الخطوة 3 حتى يثبت التحديث أسبوعًا على الأقل (الحذف التلقائي بعد 30 يومًا [31]).
+
 ## 9. التطوير والصيانة
 
 | المهمة | الأمر |
@@ -786,23 +823,15 @@ ocean_wood/
 | تثبيت أدوات التطوير | `venv\Scripts\python.exe -m pip install -r requirements-dev.txt` [36] |
 | تشغيل الاختبارات | `venv\Scripts\python.exe manage.py test` (يحتاج PostgreSQL؛ ينشئ قاعدة اختبار) [32] |
 | إضافة migration | `manage.py makemigrations` ثم `manage.py migrate` ثم `setup_roles` إن أُضيفت صلاحيات [15] |
+| بيانات تجريبية | `manage.py seed` و`seed --clear`؛ `--clear` يرفض إن كانت `DEBUG=False` أو القاعدة `ocean_wood`، و`--force` لا يتجاوز ذلك [68] |
 | إعادة توليد التوثيق | `scripts\document_database.py`، `document_system.py`، `document_functions.py`، ثم `build_documentation.py` [54][55][56][57] |
 | فحص التوثيق | كل سكربت بـ `--check`؛ و`build_documentation.py --check` يشغّل الثلاثة ويفحص الاستشهادات [57] |
 
-**الاختبارات:** 29 ملف اختبار، و516 دالة `test_` (بالعدّ النصي): `core` 258، `catalog` 16، `inventory` 100، `sales` 142. نتيجة تشغيل 2026-12-14 أدناه [64].
+**الاختبارات:** 32 ملف اختبار، و550 دالة `test_` (بالعدّ النصي): `core` 283، `catalog` 16، `inventory` 100، `sales` 151. نتيجة تشغيل 2026-12-15 أدناه [64].
 
 ### نتيجة تشغيل الاختبارات
 
-**الاختبار الفاشل الوحيد:** `core/tests/test_url_audit.py::AuditFindingTests.test_finding_api_denials_are_not_json`، في 4 اختبارات فرعية [49]:
-
-| الاختبار الفرعي | المتوقع | الفعلي |
-|---|---|---|
-| `url='sales:api_products', who='staff'` | 403 بـ `application/json` | 403 بـ `text/html` |
-| `url='sales:api_customers', who='staff'` | 403 بـ `application/json` | 403 بـ `text/html` |
-| `url='sales:api_prices', who='staff'` | 403 بـ `application/json` | 403 بـ `text/html` |
-| `who='anon'` | 401 أو 403 بـ JSON | 302 تحويل لصفحة الدخول |
-
-**السبب:** `pos_permission` في `sales/views.py` يغلّف كل view بـ `login_required` (تحويل لصفحة الدخول) و`permission_required(raise_exception=True)` (صفحة 403 HTML)، وهذا يشمل نقاط `api/` [24]. الاختبار من نوع "finding" يصف السلوك المطلوب لا الحالي؛ واجهة شاشة البيع تتعامل مع الرد الحالي [49][33].
+**لا اختبار فاشل.** الاختبار الذي كان الفاشل الوحيد في تشغيل 2026-12-14، `core/tests/test_url_audit.py::AuditFindingTests.test_finding_api_denials_are_not_json` (4 اختبارات فرعية: ردّ `text/html` بدل JSON للموظف بلا صلاحية، وتحويل 302 للزائر)، ينجح الآن بعد إصلاح SEC-06 [49][66]. اختبارات K-01 الجديدة في `core/tests/test_cancel_reversal.py` [65]، واختبارات الأمر في `core/tests/test_cancelled_without_movements.py` [67].
 
 #### نتيجة تشغيل الاختبارات
 
@@ -810,22 +839,20 @@ ocean_wood/
 
 | البند | القيمة |
 |---|---|
-| التاريخ | 2026-12-14 |
-| المراجعة | `ad4d286745eed22fa1c77e4c6958421a018ae197` (الكود قبل commit التوثيق؛ الفرق تعليقان فقط) |
-| قاعدة الاختبار | PostgreSQL 19.0 مؤقت ومستقل (initdb في مجلد مؤقت، منفذ 55432، يُحذف بعد التشغيل). Docker غير مثبّت على الجهاز، فلم يُستعمل postgres:16. ليس قاعدة ocean_wood الحقيقية. |
+| التاريخ | 2026-12-15 |
+| المراجعة | `355bfa64474a18b7788c5794f645ed43e33e564c` (master 9844407 مع تغييرات commit التوثيق: التوثيق وتعليقان في الكود فقط) |
+| قاعدة الاختبار | PostgreSQL 19.0 مؤقت ومستقل (initdb في مجلد مؤقت، منفذ 55432، يُحذف بعد التشغيل). Docker غير مثبّت على الجهاز. ليس قاعدة ocean_wood الحقيقية. |
 | الأمر | `manage.py test -v 2 --noinput` مع `DB_HOST/DB_PORT/DB_USER/DB_NAME` موجّهة للقاعدة المؤقتة |
-| Django: Ran | 516 اختبارًا في 281.643 ثانية |
-| ناجح `passed` | 515 |
-| فاشل `failed` | 1 |
+| Django: Ran | 550 اختبارًا في 319.418 ثانية |
+| ناجح `passed` | 550 |
+| فاشل `failed` | 0 |
 | خطأ `error` | 0 |
 | متخطّى `skipped` | 0 |
 | لم تُعرف نتيجته `not_run` | 0 |
 
 ##### الاختبارات غير الناجحة
 
-| الاختبار | الملف | النتيجة | السبب (آخر سطر من الخطأ) |
-|---|---|---|---|
-| `AuditFindingTests.test_finding_api_denials_are_not_json` | `core/tests/test_url_audit.py` | `failed` | (url='sales:api_products', who='staff') AssertionError: 'text/html; charset=utf-8' != 'application/json' / (url='sales:api_customers', who='staff') AssertionError: 'text/html; charset=utf-8' != 'application/json' / (url='sales:api_prices', who='staff') AssertionError: 'text/html; charset=utf-8' != 'application/json' / (who='anon') AssertionError: 302 not found in (401, 403) |
+لا يوجد.
 
 النتيجة لكل اختبار في [test-results.csv](testing/test-results.csv).
 
@@ -842,7 +869,7 @@ ocean_wood/
 | روابط المشروع المخصّصة (شاشات و JSON) | 17 |
 | روابط صفحات النماذج في لوحة الإدارة | 82 |
 | روابط لوحة الإدارة العامة (دخول، خروج، فهرس...) | 26 |
-| أوامر manage.py الخاصة بالمشروع | 6 |
+| أوامر manage.py الخاصة بالمشروع | 7 |
 | أسماء متغيرات البيئة | 13 |
 
 - [apps.md](system/generated/apps.md) · [urls.md](system/generated/urls.md) · [commands.md](system/generated/commands.md) · [environment.md](system/generated/environment.md) · [system.json](system/generated/system.json)
@@ -860,10 +887,10 @@ ocean_wood/
 | `messages` | الرسائل | `django.contrib.messages` (مكتبة) | 0 | — | — | — | — |
 | `staticfiles` | الملفات الثابتة | `django.contrib.staticfiles` (مكتبة) | 0 | — | — | — | — |
 | `axes` | Axes | `axes` (مكتبة) | 4 | — | — | — | — |
-| `core` | النظام | `core/` | 2 | 4 | 3 | 14 | 14 / 258 |
+| `core` | النظام | `core/` | 2 | 4 | 3 | 14 | 16 / 283 |
 | `catalog` | البيانات الأساسية | `catalog/` | 3 | 6 | 2 | 0 | 2 / 16 |
-| `inventory` | المخزون | `inventory/` | 7 | 7 | 4 | 0 | 6 / 100 |
-| `sales` | المبيعات والحسابات | `sales/` | 6 | 9 | 11 | 5 | 7 / 142 |
+| `inventory` | المخزون | `inventory/` | 7 | 8 | 4 | 0 | 6 / 100 |
+| `sales` | المبيعات والحسابات | `sales/` | 6 | 9 | 11 | 5 | 8 / 151 |
 
 #### ملفات Python في كل تطبيق من المشروع
 
@@ -876,6 +903,7 @@ ocean_wood/
 
 | الأمر | التطبيق | الملف | الخيارات | الوصف (help) |
 |---|---|---|---|---|
+| `cancelled_without_movements` | `core` | `core/management/commands/cancelled_without_movements.py` | `--ids` | يعدّ المستندات الملغاة التي لا حركات مخزون لها (حُذفت حركاتها قبل K-01). للقراءة فقط. |
 | `compile_translations` | `core` | `core/management/commands/compile_translations.py` | — | يحوّل ملفات .po في LOCALE_PATHS إلى .mo (بلا gettext). |
 | `normalize_phones` | `core` | `core/management/commands/normalize_phones.py` | `--apply` | يوحّد صيغة هواتف الزبائن. للقراءة فقط ما لم يُمرَّر --apply. |
 | `seed` | `core` | `core/management/commands/seed.py` | `--clear`, `--force` | يضيف سطرين من البيانات التجريبية في كل جدول (آمن للتكرار)، أو يحذفها بـ --clear. |
@@ -923,10 +951,10 @@ ocean_wood/
 | `/dashboard/sales/<int:pk>/return/` | `sales:new_return` | `sales.views.new_return` | كل الطرق | admin_view: موظف نشط (is_active + is_staff)؛ login_required: مسجّل دخول | `sales.view_sale`, `sales.add_salereturn` |
 | `/dashboard/sales/returns/<int:pk>/print/a4/` | `sales:print_return_a4` | `sales.views.print_return_a4` | كل الطرق | admin_view: موظف نشط (is_active + is_staff)؛ login_required: مسجّل دخول | `sales.view_salereturn` |
 | `/dashboard/sales/returns/<int:pk>/print/receipt/` | `sales:print_return_receipt` | `sales.views.print_return_receipt` | كل الطرق | admin_view: موظف نشط (is_active + is_staff)؛ login_required: مسجّل دخول | `sales.view_salereturn` |
-| `/dashboard/sales/api/products/` | `sales:api_products` | `sales.views.api_products` | GET | admin_view: موظف نشط (is_active + is_staff)؛ login_required: مسجّل دخول | `sales.add_sale` |
-| `/dashboard/sales/api/customers/` | `sales:api_customers` | `sales.views.api_customers` | GET | admin_view: موظف نشط (is_active + is_staff)؛ login_required: مسجّل دخول | `sales.add_sale` |
-| `/dashboard/sales/api/customers/add/` | `sales:api_add_customer` | `sales.views.api_add_customer` | POST | admin_view: موظف نشط (is_active + is_staff)؛ login_required: مسجّل دخول | `sales.add_sale`, `catalog.add_customer` |
-| `/dashboard/sales/api/prices/` | `sales:api_prices` | `sales.views.api_prices` | GET | admin_view: موظف نشط (is_active + is_staff)؛ login_required: مسجّل دخول | `sales.add_sale` |
+| `/dashboard/sales/api/products/` | `sales:api_products` | `sales.views.api_products` | GET | — | `sales.add_sale` |
+| `/dashboard/sales/api/customers/` | `sales:api_customers` | `sales.views.api_customers` | GET | — | `sales.add_sale` |
+| `/dashboard/sales/api/customers/add/` | `sales:api_add_customer` | `sales.views.api_add_customer` | POST | — | `sales.add_sale`, `catalog.add_customer` |
+| `/dashboard/sales/api/prices/` | `sales:api_prices` | `sales.views.api_prices` | GET | — | `sales.add_sale` |
 | `/dashboard/inventory/stock/` | `inventory:stock` | `inventory.views.stock_report` | GET | staff_member_required: موظف نشط | `inventory.view_stockmovement` |
 | `/dashboard/inventory/stock/print/` | `inventory:stock_print` | `inventory.views.stock_print` | GET | staff_member_required: موظف نشط | `inventory.view_stockmovement`, `inventory.export_stock_report` |
 | `/dashboard/inventory/stock/export/` | `inventory:stock_export` | `inventory.views.stock_export` | GET | staff_member_required: موظف نشط | `inventory.view_stockmovement`, `inventory.export_stock_report` |
@@ -1062,8 +1090,8 @@ ocean_wood/
 
 | النطاق | الجداول (منها ربط تلقائي) | الأعمدة | المفاتيح الأجنبية | الـ migrations |
 |---|---|---|---|---|
-| تطبيقات المشروع | 19 (1) | 155 | 41 | 26 |
-| كل التطبيقات المثبتة | 32 (4) | 224 | 51 | 55 |
+| تطبيقات المشروع | 19 (1) | 156 | 42 | 27 |
+| كل التطبيقات المثبتة | 32 (4) | 225 | 52 | 56 |
 
 نماذج Proxy بلا جدول: 1 (`core.LoginLock` على جدول axes) [4].
 
@@ -1137,13 +1165,13 @@ flowchart LR
 | الموضوع | ما في المصدر |
 |---|---|
 | من يتصل بالقاعدة | مستخدم واحد من `DB_USER` للتطبيق [1]؛ لا فصل بين مستخدم قراءة وكتابة في الكود |
-| حماية السلامة | قيود `CheckConstraint` (مبالغ غير سالبة، كمية موجبة، الكاش بلا مدفوع عند البيع، دفعة موجبة، كمية جرد غير سالبة) و`UniqueConstraint` (هاتف الزبون غير الفارغ، الصنف مرة في سند الجرد، بند الفاتورة مرة في المرتجع) [22][18][16] |
+| حماية السلامة | قيود `CheckConstraint` (مبالغ غير سالبة، كمية موجبة، الكاش بلا مدفوع عند البيع، دفعة موجبة، كمية جرد غير سالبة، والحركة العكسية تشير لحركتها الأصلية وغيرها لا يشير `stockmovement_reversal_has_source`) و`UniqueConstraint` (هاتف الزبون غير الفارغ، الصنف مرة في سند الجرد، بند الفاتورة مرة في المرتجع، والحركة تُعكس مرة واحدة: `reverses` OneToOne) [22][18][16] |
 | الرصيد السالب | منعه في الكود (`stock_shortages` مع قفل الفرع)، لا بقيد في القاعدة؛ الرصيد ليس عمودًا [19] |
 | حذف الفواتير | لا يُحذف من اللوحة؛ `PROTECT` يمنع حذف الفرع أو الصنف أو الزبون المرتبط [27][22] |
-| الإلغاء | تحديث `status` وحقول الإلغاء، وحذف صفوف `StockMovement` للمستند [5][19] |
+| الإلغاء | تحديث `status` وحقول الإلغاء، وإضافة صف `StockMovement` عكسي لكل حركة؛ لا حذف. `clear_movements` ترفض حذف حركات مستند ملغى أو أي حركة عكسية أو معكوسة، و`PROTECT` على `reverses` يمنع حذف حركة لها عكس [5][19][18] |
 | التاريخ والتدقيق | `core_auditlog` لكل إنشاء/تعديل/إلغاء/حذف من اللوحة وشاشة البيع والمرتجع [6][9][24][23] |
 | النسخ والاستعادة | `scripts/backup.ps1` و README [31][32] |
-| إجراء تطبيق الـ migrations | `manage.py migrate` ضمن خطوات التحديث في README [32]. migration القيود `sales.0006` تفحص البيانات الموجودة أولًا (`RunPython check_existing_data`) وتتوقف برسالة عربية إن وُجدت صفوف مخالفة [51]. لا نمط expand → backfill → validate → contract موثّق غير هذا |
+| إجراء تطبيق الـ migrations | `manage.py migrate` ضمن خطوات التحديث في README [32]. migration القيود `sales.0006` تفحص البيانات الموجودة أولًا (`RunPython check_existing_data`) وتتوقف برسالة عربية إن وُجدت صفوف مخالفة [51]. `inventory.0008` تغيير بنية فقط (حقل `reverses` وقيد ونوع جديد)، والصفوف السابقة توافق قيدها لأنها كلها بلا `reverses` وليست `reversal` [18]. الإجراء الكامل في الجزء الثالث 8.1. لا نمط expand → backfill → validate → contract موثّق غير هذا |
 
 ## 4. جداول خارج نماذج المشروع
 
@@ -1336,7 +1364,7 @@ flowchart LR
 
 - **النموذج:** `inventory.StockCount` (سند جرد)
 - **المصدر:** `inventory/models.py`
-- **الوصف (docstring):** سند جرد: الرصيد الافتتاحي عند بدء العمل على النظام، أو تسوية بعد الجرد الدوري (C2 في تقرير الفحص). الموظف يكتب لكل صنف الكمية الموجودة فعلًا في الفرع في تاريخ السند. عند الحفظ يحسب النظام رصيده في ذلك التاريخ (رصيد النظام) ويسجّل الفرق وحده حركةَ مخزون: موجبة إن وُجد أكثر، وسالبة إن نقص. رصيد النظام والفرق يُحفظان في البند وقت الحفظ ولا يتغيّران بعدها. inventory/services.py: post_stock_count. السند للقراءة فقط بعد الحفظ؛ التصحيح بالإلغاء (تُحذف حركاته) ثم سند جديد.
+- **الوصف (docstring):** سند جرد: الرصيد الافتتاحي عند بدء العمل على النظام، أو تسوية بعد الجرد الدوري (C2 في تقرير الفحص). الموظف يكتب لكل صنف الكمية الموجودة فعلًا في الفرع في تاريخ السند. عند الحفظ يحسب النظام رصيده في ذلك التاريخ (رصيد النظام) ويسجّل الفرق وحده حركةَ مخزون: موجبة إن وُجد أكثر، وسالبة إن نقص. رصيد النظام والفرق يُحفظان في البند وقت الحفظ ولا يتغيّران بعدها. inventory/services.py: post_stock_count. السند للقراءة فقط بعد الحفظ؛ التصحيح بالإلغاء (تُعكس حركاته) ثم سند جديد.
 - **الترتيب الافتراضي (ordering):** `-date, -id`
 - **صلاحيات مخصّصة:** `cancel_stockcount`
 
@@ -1389,15 +1417,22 @@ flowchart LR
 | `product_id` | `product` ForeignKey | `bigint` | NOT NULL | FK INDEX |  | ForeignKey → `catalog_product.id` (PROTECT) |  |
 | `date` | `date` DateField | `date` | NOT NULL |  | Python: `django.utils.timezone.localdate()` |  |  |
 | `qty` | `qty` DecimalField | `numeric(12, 3)` | NOT NULL |  |  |  |  |
-| `kind` | `kind` CharField | `varchar(20)` | NOT NULL |  |  |  | `opening`=رصيد افتتاحي, `receipt`=تنزيل بضاعة, `transfer_in`=تحويل وارد, `transfer_out`=تحويل صادر, `sale`=بيع, `adjustment`=تسوية جرد, `sale_return`=مرتجع مبيعات |
+| `kind` | `kind` CharField | `varchar(20)` | NOT NULL |  |  |  | `opening`=رصيد افتتاحي, `receipt`=تنزيل بضاعة, `transfer_in`=تحويل وارد, `transfer_out`=تحويل صادر, `sale`=بيع, `adjustment`=تسوية جرد, `sale_return`=مرتجع مبيعات, `reversal`=عكس مستند ملغى |
 | `content_type_id` | `content_type` ForeignKey (blank) | `integer` | NULL | FK INDEX |  | ForeignKey → `django_content_type.id` (PROTECT) |  |
 | `object_id` | `object_id` PositiveBigIntegerField (blank) | `bigint` | NULL |  |  |  |  |
+| `reverses_id` | `reverses` OneToOneField (blank) (غير قابل للتعديل في النماذج) | `bigint` | NULL | UNIQUE FK |  | OneToOne → `inventory_stockmovement.id` (PROTECT) |  |
 | `note` | `note` CharField (blank) | `varchar(255)` | NOT NULL |  |  |  |  |
 | `created_at` | `created_at` DateTimeField (blank) (غير قابل للتعديل في النماذج) | `timestamp with time zone` | NOT NULL |  | Python: وقت الإنشاء (auto_now_add) |  |  |
 
 **روابط عامة (GenericForeignKey، بلا مفتاح أجنبي حقيقي في القاعدة):**
 
 - `source` = (`content_type`, `object_id`)
+
+**القيود المركّبة:**
+
+| الاسم | النوع | الحقول | الشرط |
+|---|---|---|---|
+| `stockmovement_reversal_has_source` | CheckConstraint |  | (OR: (AND: ('kind', 'reversal'), ('reverses__isnull', False)), (AND: (NOT (AND: ('kind', 'reversal'))), ('reverses__isnull', True))) |
 
 **الفهارس (Meta.indexes):**
 
@@ -1616,7 +1651,7 @@ flowchart LR
 flowchart LR
   core0001[core.0001] --> core0004[core.0004 login_lock]
   catalog0001[catalog.0001] --> catalog0006[catalog.0006 grant_view_all_branches]
-  inventory0001[inventory.0001] --> inventory0007[inventory.0007 sale_return]
+  inventory0001[inventory.0001] --> inventory0008[inventory.0008 stockmovement_reversal]
   sales0001[sales.0001] --> sales0009[sales.0009 allow_negative_stock_permission]
   catalog0001 --> inventory0001
   catalog0001 --> sales0001
@@ -1637,7 +1672,7 @@ flowchart LR
 - `catalog.0006_grant_view_all_branches`
 - `contenttypes.0002_remove_content_type_name`
 - `core.0004_login_lock`
-- `inventory.0007_sale_return`
+- `inventory.0008_stockmovement_reversal`
 - `sales.0009_allow_negative_stock_permission`
 - `sessions.0001_initial`
 
@@ -1719,7 +1754,7 @@ flowchart LR
 | `0005_alter_branch_options_product_reorder_level` | `catalog/migrations/0005_alter_branch_options_product_reorder_level.py` | `catalog.0004_branch_users` | AlterModelOptions: Change Meta options on branch<br>AddField: Add field reorder_level to product |
 | `0006_grant_view_all_branches` | `catalog/migrations/0006_grant_view_all_branches.py` | `auth.0012_alter_user_first_name_max_length`, `contenttypes.0002_remove_content_type_name`, `catalog.0005_alter_branch_options_product_reorder_level`, `sales.0005_payment_payment_date_idx_sale_sale_date_idx` | RunPython `grant` |
 
-### `inventory` (7)
+### `inventory` (8)
 
 | الـ migration | الملف | يعتمد على | العمليات |
 |---|---|---|---|
@@ -1730,6 +1765,7 @@ flowchart LR
 | `0005_warehouse_viewer_group` | `inventory/migrations/0005_warehouse_viewer_group.py` | `auth.0012_alter_user_first_name_max_length`, `contenttypes.0002_remove_content_type_name`, `catalog.0004_branch_users`, `inventory.0004_stockmovement_export_permission` | RunPython `create_group` |
 | `0006_stock_count` | `inventory/migrations/0006_stock_count.py` | `catalog.0006_grant_view_all_branches`, `inventory.0005_warehouse_viewer_group`, `auth.__first__` | CreateModel: Create model StockCount<br>CreateModel: Create model StockCountItem |
 | `0007_sale_return` | `inventory/migrations/0007_sale_return.py` | `inventory.0006_stock_count` | AlterField: Alter field kind on stockmovement |
+| `0008_stockmovement_reversal` | `inventory/migrations/0008_stockmovement_reversal.py` | `catalog.0006_grant_view_all_branches`, `contenttypes.0002_remove_content_type_name`, `inventory.0007_sale_return` | AddField: Add field reverses to stockmovement<br>AlterField: Alter field kind on stockmovement<br>AddConstraint: Create constraint stockmovement_reversal_has_source on model stockmovement |
 
 ### `sales` (9)
 
@@ -1747,24 +1783,46 @@ flowchart LR
 
 ---
 
-# الملحق أ: المشكلات المعروفة
+# الملحق أ: المشكلات المعروفة والفحوص
 
-`SOURCE · core/services.py · inventory/services.py`
+`SOURCE · core/services.py · inventory/services.py · inventory/models.py · sales/views.py`
 
-هذه مشكلات موثّقة كما هي في الكود، **دون إصلاح** في هذه المراجعة.
+مشكلات وُثّقت في مراجعة سابقة وأُصلحت، وفحوص تمّت. لا مشكلة معروفة مفتوحة في هذا الملحق.
 
-### K-01: الإلغاء يحذف حركات المخزون بدل عكسها
+### K-01: الإلغاء كان يحذف حركات المخزون بدل عكسها (أُصلح)
 
 | البند | التفصيل |
 |---|---|
-| المكان | `core/services.py: cancel_document` يستدعي `clear_movements(doc)` للمستند الذي له حركات (`has_stock_movements = True`) [5]؛ و`inventory/services.py: clear_movements` يحذف صفوف `StockMovement` التي تشير للمستند (`content_type` + `object_id`) [19]. ونفس الحذف في `post_sale` و`post_receipt` و`post_transfer` و`post_stock_count` حين يكون المستند ملغى [23][19] |
-| المستندات المتأثرة | فاتورة البيع، سند التنزيل، التحويل، سند الجرد، مرتجع المبيعات (كلها `has_stock_movements = True`) [22][18]. الدفعة لا حركات لها |
-| الأثر 1: تاريخ الحركات | قائمة "حركات المخزون" لا تعود تُظهر أن البضاعة دخلت أو خرجت ثم أُلغيت؛ لا قيد عكسي بتاريخ الإلغاء [19][21] |
-| الأثر 2: الأرصدة السابقة تتغير بأثر رجعي | الرصيد حتى تاريخ (`stock_balance(..., until=)`) يُحسب من الحركات الباقية [19]، فإلغاء سند تنزيل قديم يُنقص الرصيد في كل تاريخ منذ تاريخ السند، لا من يوم الإلغاء |
-| الأثر 3: سندات الجرد السابقة | `system_qty` و`difference` محفوظان في بند الجرد وقت الحفظ [18][19]؛ بعد إلغاء مستند أقدم لا يعود الفرق المحفوظ مطابقًا لإعادة حساب الحركات |
-| ما يبقى من الأثر | المستند نفسه بحالة `cancelled` ووقت الإلغاء ومن ألغاه والسبب [4]، وسطر `cancel` في سجل التعديلات (السبب فقط)، وسطر `create` فيه لقطة البنود [6][5] |
-| الاختبارات التي تثبت السلوك الحالي | `core/tests/test_cancel_and_audit.py::test_cancel_receipt_removes_its_stock` [47]، و`inventory/tests/test_stock_count.py::test_cancel_removes_adjustment` [63] |
-| الإجراء في هذه المراجعة | توثيق فقط؛ لم يُعدَّل السلوك |
+| المشكلة قبل الإصلاح | `cancel_document` كان يستدعي `clear_movements(doc)` فيحذف حركات المستند، فتتغير أرصدة الأيام السابقة بأثر رجعي، ولا يعود فرق الجرد المحفوظ مطابقًا |
+| الإصلاح | commit `4518efb`. `cancel_document` يستدعي `reverse_movements(doc, اليوم)`: لكل حركة أصلية حركة `reversal` بالكمية المعاكسة ونفس الفرع والصنف والمستند، و`reverses` = الحركة الأصلية، والتاريخ = يوم الإلغاء أو تاريخ الحركة إن كان أحدث. سطر السجل: `{'reason', 'reversals': العدد}` [5][19] |
+| ما لا يُحذف | `clear_movements` ترفض المستند الملغى وأي حركة عكسية أو معكوسة؛ `post_*` تعود قبل أي حذف إن كان المستند ملغى؛ لوحة الإدارة لا تحذف أي حركة [19][23][21] |
+| منع التكرار | قفل سطر المستند ورفض "ملغى أصلًا"، و`reverses` OneToOne (عكس واحد لكل حركة في القاعدة نفسها)، وقيد `stockmovement_reversal_has_source`: النوع `reversal` ⇔ `reverses` غير فارغ [5][18] |
+| الذرّية | الإلغاء والحركات العكسية وسطر السجل في transaction واحدة؛ فشل في المنتصف لا يترك حركة ولا يغيّر الحالة [5][65] |
+| القاعدة | migration `inventory.0008_stockmovement_reversal`، تغيير بنية فقط [69] |
+| الاختبارات | `core/tests/test_cancel_reversal.py`: الرصيد الحالي بعد الإلغاء = قبل المستند، رصيد يوم سابق لا يتغير، فرق جرد قديم يبقى مطابقًا، الإلغاء المكرر مرفوض، فشل في المنتصف لا يترك شيئًا، `clear_movements` ترفض الحركات العكسية، الحذف من اللوحة ممنوع، القيد [65]. والاختبارات القديمة التي كانت تثبت الحذف صارت تثبت العكس [47][63] |
+| ما لم يُفعل | لم تُسترجع حركات حُذفت قبل الإصلاح؛ عُدّت فقط بالأمر `cancelled_without_movements` (انظر H-01) [67] |
+
+### SEC-06: رفض نقاط `api/` كان صفحة HTML وتحويلًا (أُصلح)
+
+| البند | التفصيل |
+|---|---|
+| المشكلة قبل الإصلاح | `pos_permission` (`login_required` و`permission_required(raise_exception=True)`) مع `admin_view`: الزائر يُحوَّل لصفحة الدخول (302)، والموظف بلا صلاحية يأخذ صفحة 403 HTML [49] |
+| الإصلاح | commit `7bb71ed`. `api_permission` على الروابط الأربعة: 401 JSON مع `login_url` لغير المسجّل أو المعطّل، و403 JSON لغير الموظف أو بلا صلاحية. `api()` في `sales/urls.py` بدل `admin_view` لهذه الروابط وحدها، مع `csrf_protect` و`never_cache` [24][26] |
+| الواجهة | `readJSON` في `pos.js` تعرض عند 401 "انتهت الجلسة، سجّل الدخول" ورابط الدخول في نافذة جديدة |
+| الاختبارات | `test_finding_api_denials_are_not_json` ينجح، و`sales/tests/test_api_denials.py` (401 و403 JSON، الصفحات العادية كما هي، CSRF و never_cache باقيان) [49][66] |
+
+### K-02: هل تحدث "إعادة التسجيل" عند تعديل مستند محفوظ؟ (فحص تمّ، لا مشكلة)
+
+| البند | التفصيل |
+|---|---|
+| السؤال | `post_sale` و`post_receipt` و`post_transfer` و`post_stock_count` تحذف حركات المستند ثم تسجّلها من جديد. لو استُدعيت عند تعديل مستند فعّال قديم لتغيّر تاريخه بأثر رجعي |
+| النتيجة | **تحدث عند الحفظ الأول فقط.** المستدعون: `after_related_saved` في `DocumentAdmin` (`inventory/admin.py`، وإدارات المبيعات عبر `post_function` مثل `post_function = post_sale` في `sales/admin.py`)، وتُستدعى من `save_related` في `core/admin_mixins.py`؛ وشاشة البيع `new_sale` (إنشاء فقط)، وملفات البيانات التجريبية (إنشاء، للتطوير) [21][27][24] |
+| مكان منع التعديل | `CancellableAdminMixin.has_change_permission` في `core/admin_mixins.py` يرجع `False` للمستند المحفوظ (`read_only_after_save = True` في إدارات المستندات الست) أو الملغى قبل أي فحص صلاحية، فلا يصل طلب تعديل إلى `after_related_saved`، حتى للمدير العام [9][21][27]. الاختبار: `core/tests/test_fixes.py::test_post_to_change_is_forbidden` |
+| حد الفحص | دوال الخدمة نفسها لا تمنع إعادة التسجيل لمستند فعّال إن استُدعيت مباشرة من كود جديد؛ لكنها ترفض حذف أي حركة عكسية أو معكوسة [19] |
+
+### H-01: فجوة تاريخية قبل الإصلاح (لا يوجد)
+
+`manage.py cancelled_without_movements` شُغّل على القاعدة الحقيقية بعد تطبيق `inventory.0008`، وكان **المجموع 0**: لا مستند ملغى حُذفت حركاته قبل إصلاح K-01. فلا فجوة تاريخية: أرصدة الأيام السابقة مطابقة لحركاتها [67]. (الناتج نقله المالك؛ هذا المجلد لم يتصل بالقاعدة الحقيقية.)
 
 ---
 
@@ -1834,3 +1892,8 @@ flowchart LR
 62. اختبارات قفل الدخول — `core/tests/test_login_lock.py`
 63. اختبارات الجرد والرصيد الافتتاحي — `inventory/tests/test_stock_count.py`
 64. نتيجة تشغيل الاختبارات لكل اختبار — `docs/testing/README.md`
+65. اختبارات الإلغاء بالحركات العكسية (K-01) — `core/tests/test_cancel_reversal.py`
+66. اختبارات رفض نقاط api/ بصيغة JSON (SEC-06) — `sales/tests/test_api_denials.py`
+67. أمر عدّ المستندات الملغاة بلا حركات — `core/management/commands/cancelled_without_movements.py`
+68. أمر البيانات التجريبية — `core/management/commands/seed.py`
+69. migration الحركات العكسية — `inventory/migrations/0008_stockmovement_reversal.py`

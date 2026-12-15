@@ -11,10 +11,10 @@
 | `messages` | الرسائل | `django.contrib.messages` (مكتبة) | 0 | — | — | — | — |
 | `staticfiles` | الملفات الثابتة | `django.contrib.staticfiles` (مكتبة) | 0 | — | — | — | — |
 | `axes` | Axes | `axes` (مكتبة) | 4 | — | — | — | — |
-| `core` | النظام | `core/` | 2 | 4 | 3 | 14 | 14 / 258 |
+| `core` | النظام | `core/` | 2 | 4 | 3 | 14 | 16 / 283 |
 | `catalog` | البيانات الأساسية | `catalog/` | 3 | 6 | 2 | 0 | 2 / 16 |
-| `inventory` | المخزون | `inventory/` | 7 | 7 | 4 | 0 | 6 / 100 |
-| `sales` | المبيعات والحسابات | `sales/` | 6 | 9 | 11 | 5 | 7 / 142 |
+| `inventory` | المخزون | `inventory/` | 7 | 8 | 4 | 0 | 6 / 100 |
+| `sales` | المبيعات والحسابات | `sales/` | 6 | 9 | 11 | 5 | 8 / 151 |
 
 ## ملفات Python في كل تطبيق من المشروع
 

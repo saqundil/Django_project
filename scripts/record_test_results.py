@@ -69,6 +69,8 @@ def main():
     parser.add_argument('log')
     parser.add_argument('--env', required=True)
     parser.add_argument('--date', required=True)
+    parser.add_argument('--revision-note', default='الكود قبل commit التوثيق؛ الفرق تعليقان فقط',
+                        help='ملاحظة بجانب رقم المراجعة في الملخص.')
     args = parser.parse_args()
     log = Path(args.log).read_text(encoding='utf-8', errors='replace')
     results, ran, seconds = parse(log)
@@ -98,7 +100,7 @@ def main():
           '> مسجّلة بـ `scripts/record_test_results.py` من تشغيل واحد. لقطة لا تتجدد إلا بتشغيل جديد.', '',
           '| البند | القيمة |', '|---|---|',
           f'| التاريخ | {args.date} |',
-          f'| المراجعة | `{commit}` (الكود قبل commit التوثيق؛ الفرق تعليقان فقط) |',
+          f'| المراجعة | `{commit}` ({args.revision_note}) |',
           f'| قاعدة الاختبار | {args.env} |',
           '| الأمر | `manage.py test -v 2 --noinput` مع `DB_HOST/DB_PORT/DB_USER/DB_NAME` موجّهة للقاعدة المؤقتة |',
           f'| Django: Ran | {ran} اختبارًا في {seconds} ثانية |',

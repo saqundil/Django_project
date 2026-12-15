@@ -11,7 +11,7 @@
 - `catalog.0006_grant_view_all_branches`
 - `contenttypes.0002_remove_content_type_name`
 - `core.0004_login_lock`
-- `inventory.0007_sale_return`
+- `inventory.0008_stockmovement_reversal`
 - `sales.0009_allow_negative_stock_permission`
 - `sessions.0001_initial`
 
@@ -93,7 +93,7 @@
 | `0005_alter_branch_options_product_reorder_level` | `catalog/migrations/0005_alter_branch_options_product_reorder_level.py` | `catalog.0004_branch_users` | AlterModelOptions: Change Meta options on branch<br>AddField: Add field reorder_level to product |
 | `0006_grant_view_all_branches` | `catalog/migrations/0006_grant_view_all_branches.py` | `auth.0012_alter_user_first_name_max_length`, `contenttypes.0002_remove_content_type_name`, `catalog.0005_alter_branch_options_product_reorder_level`, `sales.0005_payment_payment_date_idx_sale_sale_date_idx` | RunPython `grant` |
 
-## `inventory` (7)
+## `inventory` (8)
 
 | الـ migration | الملف | يعتمد على | العمليات |
 |---|---|---|---|
@@ -104,6 +104,7 @@
 | `0005_warehouse_viewer_group` | `inventory/migrations/0005_warehouse_viewer_group.py` | `auth.0012_alter_user_first_name_max_length`, `contenttypes.0002_remove_content_type_name`, `catalog.0004_branch_users`, `inventory.0004_stockmovement_export_permission` | RunPython `create_group` |
 | `0006_stock_count` | `inventory/migrations/0006_stock_count.py` | `catalog.0006_grant_view_all_branches`, `inventory.0005_warehouse_viewer_group`, `auth.__first__` | CreateModel: Create model StockCount<br>CreateModel: Create model StockCountItem |
 | `0007_sale_return` | `inventory/migrations/0007_sale_return.py` | `inventory.0006_stock_count` | AlterField: Alter field kind on stockmovement |
+| `0008_stockmovement_reversal` | `inventory/migrations/0008_stockmovement_reversal.py` | `catalog.0006_grant_view_all_branches`, `contenttypes.0002_remove_content_type_name`, `inventory.0007_sale_return` | AddField: Add field reverses to stockmovement<br>AlterField: Alter field kind on stockmovement<br>AddConstraint: Create constraint stockmovement_reversal_has_source on model stockmovement |
 
 ## `sales` (9)
 

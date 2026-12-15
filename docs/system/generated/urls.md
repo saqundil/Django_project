@@ -16,10 +16,10 @@
 | `/dashboard/sales/<int:pk>/return/` | `sales:new_return` | `sales.views.new_return` | كل الطرق | admin_view: موظف نشط (is_active + is_staff)؛ login_required: مسجّل دخول | `sales.view_sale`, `sales.add_salereturn` |
 | `/dashboard/sales/returns/<int:pk>/print/a4/` | `sales:print_return_a4` | `sales.views.print_return_a4` | كل الطرق | admin_view: موظف نشط (is_active + is_staff)؛ login_required: مسجّل دخول | `sales.view_salereturn` |
 | `/dashboard/sales/returns/<int:pk>/print/receipt/` | `sales:print_return_receipt` | `sales.views.print_return_receipt` | كل الطرق | admin_view: موظف نشط (is_active + is_staff)؛ login_required: مسجّل دخول | `sales.view_salereturn` |
-| `/dashboard/sales/api/products/` | `sales:api_products` | `sales.views.api_products` | GET | admin_view: موظف نشط (is_active + is_staff)؛ login_required: مسجّل دخول | `sales.add_sale` |
-| `/dashboard/sales/api/customers/` | `sales:api_customers` | `sales.views.api_customers` | GET | admin_view: موظف نشط (is_active + is_staff)؛ login_required: مسجّل دخول | `sales.add_sale` |
-| `/dashboard/sales/api/customers/add/` | `sales:api_add_customer` | `sales.views.api_add_customer` | POST | admin_view: موظف نشط (is_active + is_staff)؛ login_required: مسجّل دخول | `sales.add_sale`, `catalog.add_customer` |
-| `/dashboard/sales/api/prices/` | `sales:api_prices` | `sales.views.api_prices` | GET | admin_view: موظف نشط (is_active + is_staff)؛ login_required: مسجّل دخول | `sales.add_sale` |
+| `/dashboard/sales/api/products/` | `sales:api_products` | `sales.views.api_products` | GET | — | `sales.add_sale` |
+| `/dashboard/sales/api/customers/` | `sales:api_customers` | `sales.views.api_customers` | GET | — | `sales.add_sale` |
+| `/dashboard/sales/api/customers/add/` | `sales:api_add_customer` | `sales.views.api_add_customer` | POST | — | `sales.add_sale`, `catalog.add_customer` |
+| `/dashboard/sales/api/prices/` | `sales:api_prices` | `sales.views.api_prices` | GET | — | `sales.add_sale` |
 | `/dashboard/inventory/stock/` | `inventory:stock` | `inventory.views.stock_report` | GET | staff_member_required: موظف نشط | `inventory.view_stockmovement` |
 | `/dashboard/inventory/stock/print/` | `inventory:stock_print` | `inventory.views.stock_print` | GET | staff_member_required: موظف نشط | `inventory.view_stockmovement`, `inventory.export_stock_report` |
 | `/dashboard/inventory/stock/export/` | `inventory:stock_export` | `inventory.views.stock_export` | GET | staff_member_required: موظف نشط | `inventory.view_stockmovement`, `inventory.export_stock_report` |

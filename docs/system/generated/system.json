@@ -97,8 +97,8 @@
    ],
    "templates": 3,
    "static": 14,
-   "tests": 258,
-   "test_files": 14,
+   "tests": 283,
+   "test_files": 16,
    "migrations": 4
   },
   {
@@ -140,7 +140,7 @@
    "static": 0,
    "tests": 100,
    "test_files": 6,
-   "migrations": 7
+   "migrations": 8
   },
   {
    "label": "sales",
@@ -161,8 +161,8 @@
    ],
    "templates": 11,
    "static": 5,
-   "tests": 142,
-   "test_files": 7,
+   "tests": 151,
+   "test_files": 8,
    "migrations": 9
   }
  ],
@@ -273,10 +273,7 @@
    "path": "/dashboard/sales/api/products/",
    "name": "sales:api_products",
    "view": "sales.views.api_products",
-   "checks": [
-    "admin_view: موظف نشط (is_active + is_staff)",
-    "login_required: مسجّل دخول"
-   ],
+   "checks": [],
    "permission": "`sales.add_sale`",
    "methods": "GET",
    "group": "project"
@@ -285,10 +282,7 @@
    "path": "/dashboard/sales/api/customers/",
    "name": "sales:api_customers",
    "view": "sales.views.api_customers",
-   "checks": [
-    "admin_view: موظف نشط (is_active + is_staff)",
-    "login_required: مسجّل دخول"
-   ],
+   "checks": [],
    "permission": "`sales.add_sale`",
    "methods": "GET",
    "group": "project"
@@ -297,10 +291,7 @@
    "path": "/dashboard/sales/api/customers/add/",
    "name": "sales:api_add_customer",
    "view": "sales.views.api_add_customer",
-   "checks": [
-    "admin_view: موظف نشط (is_active + is_staff)",
-    "login_required: مسجّل دخول"
-   ],
+   "checks": [],
    "permission": "`sales.add_sale`, `catalog.add_customer`",
    "methods": "POST",
    "group": "project"
@@ -309,10 +300,7 @@
    "path": "/dashboard/sales/api/prices/",
    "name": "sales:api_prices",
    "view": "sales.views.api_prices",
-   "checks": [
-    "admin_view: موظف نشط (is_active + is_staff)",
-    "login_required: مسجّل دخول"
-   ],
+   "checks": [],
    "permission": "`sales.add_sale`",
    "methods": "GET",
    "group": "project"
@@ -1547,6 +1535,15 @@
   }
  ],
  "commands": [
+  {
+   "command": "cancelled_without_movements",
+   "app": "core",
+   "file": "core/management/commands/cancelled_without_movements.py",
+   "help": "يعدّ المستندات الملغاة التي لا حركات مخزون لها (حُذفت حركاتها قبل K-01). للقراءة فقط.",
+   "options": [
+    "--ids"
+   ]
+  },
   {
    "command": "compile_translations",
    "app": "core",

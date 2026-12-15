@@ -39,7 +39,7 @@
 
 - **النموذج:** `inventory.StockCount` (سند جرد)
 - **المصدر:** `inventory/models.py`
-- **الوصف (docstring):** سند جرد: الرصيد الافتتاحي عند بدء العمل على النظام، أو تسوية بعد الجرد الدوري (C2 في تقرير الفحص). الموظف يكتب لكل صنف الكمية الموجودة فعلًا في الفرع في تاريخ السند. عند الحفظ يحسب النظام رصيده في ذلك التاريخ (رصيد النظام) ويسجّل الفرق وحده حركةَ مخزون: موجبة إن وُجد أكثر، وسالبة إن نقص. رصيد النظام والفرق يُحفظان في البند وقت الحفظ ولا يتغيّران بعدها. inventory/services.py: post_stock_count. السند للقراءة فقط بعد الحفظ؛ التصحيح بالإلغاء (تُحذف حركاته) ثم سند جديد.
+- **الوصف (docstring):** سند جرد: الرصيد الافتتاحي عند بدء العمل على النظام، أو تسوية بعد الجرد الدوري (C2 في تقرير الفحص). الموظف يكتب لكل صنف الكمية الموجودة فعلًا في الفرع في تاريخ السند. عند الحفظ يحسب النظام رصيده في ذلك التاريخ (رصيد النظام) ويسجّل الفرق وحده حركةَ مخزون: موجبة إن وُجد أكثر، وسالبة إن نقص. رصيد النظام والفرق يُحفظان في البند وقت الحفظ ولا يتغيّران بعدها. inventory/services.py: post_stock_count. السند للقراءة فقط بعد الحفظ؛ التصحيح بالإلغاء (تُعكس حركاته) ثم سند جديد.
 - **الترتيب الافتراضي (ordering):** `-date, -id`
 - **صلاحيات مخصّصة:** `cancel_stockcount`
 
@@ -92,15 +92,22 @@
 | `product_id` | `product` ForeignKey | `bigint` | NOT NULL | FK INDEX |  | ForeignKey → `catalog_product.id` (PROTECT) |  |
 | `date` | `date` DateField | `date` | NOT NULL |  | Python: `django.utils.timezone.localdate()` |  |  |
 | `qty` | `qty` DecimalField | `numeric(12, 3)` | NOT NULL |  |  |  |  |
-| `kind` | `kind` CharField | `varchar(20)` | NOT NULL |  |  |  | `opening`=رصيد افتتاحي, `receipt`=تنزيل بضاعة, `transfer_in`=تحويل وارد, `transfer_out`=تحويل صادر, `sale`=بيع, `adjustment`=تسوية جرد, `sale_return`=مرتجع مبيعات |
+| `kind` | `kind` CharField | `varchar(20)` | NOT NULL |  |  |  | `opening`=رصيد افتتاحي, `receipt`=تنزيل بضاعة, `transfer_in`=تحويل وارد, `transfer_out`=تحويل صادر, `sale`=بيع, `adjustment`=تسوية جرد, `sale_return`=مرتجع مبيعات, `reversal`=عكس مستند ملغى |
 | `content_type_id` | `content_type` ForeignKey (blank) | `integer` | NULL | FK INDEX |  | ForeignKey → `django_content_type.id` (PROTECT) |  |
 | `object_id` | `object_id` PositiveBigIntegerField (blank) | `bigint` | NULL |  |  |  |  |
+| `reverses_id` | `reverses` OneToOneField (blank) (غير قابل للتعديل في النماذج) | `bigint` | NULL | UNIQUE FK |  | OneToOne → `inventory_stockmovement.id` (PROTECT) |  |
 | `note` | `note` CharField (blank) | `varchar(255)` | NOT NULL |  |  |  |  |
 | `created_at` | `created_at` DateTimeField (blank) (غير قابل للتعديل في النماذج) | `timestamp with time zone` | NOT NULL |  | Python: وقت الإنشاء (auto_now_add) |  |  |
 
 **روابط عامة (GenericForeignKey، بلا مفتاح أجنبي حقيقي في القاعدة):**
 
 - `source` = (`content_type`, `object_id`)
+
+**القيود المركّبة:**
+
+| الاسم | النوع | الحقول | الشرط |
+|---|---|---|---|
+| `stockmovement_reversal_has_source` | CheckConstraint |  | (OR: (AND: ('kind', 'reversal'), ('reverses__isnull', False)), (AND: (NOT (AND: ('kind', 'reversal'))), ('reverses__isnull', True))) |
 
 **الفهارس (Meta.indexes):**
 
